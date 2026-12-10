@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Next.js build & generated types
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+
+# Environment variables & secrets (NEVER commit local keys or credentials)
+.env
+.env.local
+.env.*.local
+.env.*
+!.env.example
+
+# Local runtime data & deployment artifacts
+.data/
+.vercel/
+coverage/
+
+# Logs & OS metadata
+*.log
+npm-debug.log*
+.DS_Store
