@@ -167,7 +167,7 @@ export function ClientPortalShareModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -176,114 +176,121 @@ export function ClientPortalShareModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="share-portal-modal-title"
-        className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 shadow-2xl"
+        className="win98-window flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-none text-black shadow-[4px_4px_0_rgba(0,0,0,0.45)]"
       >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-zinc-800 px-6 py-4">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-cyan-500/35 bg-cyan-500/10 text-cyan-400">
-              <Share2 className="h-5 w-5" />
-            </div>
-            <div>
-              <h2
-                id="share-portal-modal-title"
-                className="text-base font-semibold text-zinc-100"
-              >
-                Share Integrator Client Portal
-              </h2>
-              <p className="text-xs text-zinc-400">
-                Mint a secure, tokenized link for interactive remediation &amp; PDF sign-off
-              </p>
-            </div>
+        {/* Classic Win98 Blue Title Bar */}
+        <div className="win98-titlebar flex items-center justify-between gap-2 px-2 py-1 text-xs">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <Share2 className="h-3.5 w-3.5 shrink-0 text-[#ffff80]" />
+            <h2
+              id="share-portal-modal-title"
+              className="truncate text-xs font-bold text-white"
+            >
+              Share Integrator Client Portal
+            </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-zinc-400 transition hover:bg-zinc-800 hover:text-zinc-100"
+            className="win98-btn flex h-5 w-5 shrink-0 items-center justify-center rounded-none p-0 text-black"
             aria-label="Close share modal"
           >
-            <X className="h-5 w-5" />
+            <X className="h-3 w-3 stroke-[2.5]" />
           </button>
         </div>
 
-        {/* Body */}
-        <div className="flex-1 space-y-4 overflow-y-auto p-6">
-          {/* Audit Target Summary */}
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3.5">
-            <div className="min-w-0">
-              <div className="truncate text-xs font-semibold text-zinc-100">
-                {audit.project.projectName}
+        {/* Sub-caption Strip */}
+        <div className="border-b border-[#808080] bg-[#c0c0c0] px-3 py-1.5 text-[11px] text-[#202020] shadow-[0_1px_0_#ffffff]">
+          Mint a secure, tokenized link for interactive remediation &amp; PDF sign-off
+        </div>
+
+        {/* Dialog Body */}
+        <div className="flex-1 space-y-3.5 overflow-y-auto p-3.5">
+          {/* Audit Target Summary GroupBox */}
+          <fieldset className="win98-groupbox rounded-none p-2.5">
+            <legend className="px-1 text-[10px] font-bold uppercase text-black">
+              Audit Target
+            </legend>
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <div className="truncate text-xs font-bold text-black">
+                  {audit.project.projectName}
+                </div>
+                <div className="mt-0.5 truncate text-[11px] text-[#404040]">
+                  {audit.integratorName} | {audit.clientName} |{" "}
+                  <span className="font-mono text-black">{audit.projectCode}</span>
+                </div>
               </div>
-              <div className="mt-0.5 truncate text-[11px] text-zinc-400">
-                {audit.integratorName} • {audit.clientName} •{" "}
-                <span className="font-mono text-zinc-500">{audit.projectCode}</span>
+              <div className="win98-sunken shrink-0 bg-white px-2.5 py-1 text-right font-mono">
+                <div className="text-xs font-bold text-[#000080]">
+                  {audit.healthScore}/100
+                </div>
+                <div className="text-[9px] font-bold uppercase text-[#404040]">
+                  Grade {audit.grade}
+                </div>
               </div>
             </div>
-            <div className="shrink-0 rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-1 text-right font-mono">
-              <div className="text-xs font-bold text-amber-400">
-                {audit.healthScore}/100
-              </div>
-              <div className="text-[9px] uppercase text-zinc-500">
-                Grade {audit.grade}
-              </div>
-            </div>
-          </div>
+          </fieldset>
 
           {!supabaseConfigured ? (
             /* Supabase not configured */
-            <div className="space-y-4">
-              <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs text-amber-200">
-                <div className="flex items-center gap-2 font-semibold text-amber-300">
+            <div className="space-y-3">
+              <div className="win98-tooltip rounded-none p-3 text-xs text-black">
+                <div className="flex items-center gap-2 font-bold text-[#993300]">
                   <CloudOff className="h-4 w-4 shrink-0" />
                   Supabase Cloud Backend Required for Live Portals
                 </div>
-                <p className="mt-1.5 leading-relaxed text-amber-100/85">
-                  Tokenized <code className="font-mono">/portal/&lt;token&gt;</code> links
-                  are persisted in Supabase so your system integrator can view findings and
-                  mark fixes live from their own browser. Configure{" "}
-                  <code className="font-mono text-amber-300">
+                <p className="mt-1.5 leading-relaxed text-[#202020]">
+                  Tokenized{" "}
+                  <code className="font-mono font-bold text-[#000080]">
+                    /portal/&lt;token&gt;
+                  </code>{" "}
+                  links are persisted in Supabase so your system integrator can view
+                  findings and mark fixes live from their own browser. Configure{" "}
+                  <code className="font-mono font-bold text-[#000080]">
                     NEXT_PUBLIC_SUPABASE_URL
                   </code>{" "}
                   and{" "}
-                  <code className="font-mono text-amber-300">
+                  <code className="font-mono font-bold text-[#000080]">
                     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
                   </code>{" "}
                   to enable shareable portals.
                 </p>
-                <p className="mt-2 text-[11px] text-zinc-300">
-                  In Local Mode, you can still use <strong>Client PDF Report</strong> to
-                  export a white-label PDF, Markdown, or JSON deliverable offline.
+                <p className="mt-2 text-[11px] text-[#404040]">
+                  In Local Mode, you can still use <strong>Client PDF Report</strong>{" "}
+                  to export a white-label PDF, Markdown, or JSON deliverable offline.
                 </p>
               </div>
-              <div className="flex justify-end">
+              <div className="flex justify-end border-t border-[#808080] pt-3 shadow-[inset_0_1px_0_#ffffff]">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-lg border border-zinc-700 px-4 py-2 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
+                  className="win98-btn-primary rounded-none px-4 py-1.5 text-xs text-black"
                 >
-                  Close
+                  OK
                 </button>
               </div>
             </div>
           ) : !isSignedIn ? (
             /* Configured, but not signed in */
-            <div className="space-y-4">
-              <div className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 p-4 text-xs text-cyan-100">
-                <div className="flex items-center gap-2 font-semibold text-cyan-300">
+            <div className="space-y-3">
+              <div className="win98-tooltip rounded-none p-3 text-xs text-black">
+                <div className="flex items-center gap-2 font-bold text-[#000080]">
                   <Lock className="h-4 w-4 shrink-0" />
                   Sign In to Mint Shareable Client Portals
                 </div>
-                <p className="mt-1.5 leading-relaxed text-zinc-300">
-                  Client portal links are owned by your authenticated Supabase account so
-                  only you can issue tokens and sync integrator status updates back into
-                  your workbench. Sign in once and this audit will sync automatically.
+                <p className="mt-1.5 leading-relaxed text-[#202020]">
+                  Client portal links are owned by your authenticated Supabase account
+                  so only you can issue tokens and sync integrator status updates back
+                  into your workbench. Sign in once and this audit will sync
+                  automatically.
                 </p>
               </div>
-              <div className="flex items-center justify-end gap-2">
+              <div className="flex items-center justify-end gap-2 border-t border-[#808080] pt-3 shadow-[inset_0_1px_0_#ffffff]">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-lg border border-zinc-700 px-3.5 py-2 text-xs font-medium text-zinc-300 hover:bg-zinc-800"
+                  className="win98-btn rounded-none px-3.5 py-1.5 text-xs font-bold text-black"
                 >
                   Cancel
                 </button>
@@ -294,7 +301,7 @@ export function ClientPortalShareModal({
                       onClose();
                       onOpenAuth();
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-amber-400"
+                    className="win98-btn-primary inline-flex items-center gap-1.5 rounded-none px-4 py-1.5 text-xs text-black"
                   >
                     Sign In / Cloud Sync
                   </button>
@@ -303,37 +310,39 @@ export function ClientPortalShareModal({
             </div>
           ) : shareResult ? (
             /* Success state with copyable URL & open portal tab */
-            <div className="space-y-4">
-              <div className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 p-4">
-                <div className="flex items-center gap-2 text-xs font-semibold text-emerald-300">
-                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+            <div className="space-y-3">
+              <fieldset className="win98-groupbox rounded-none p-3">
+                <legend className="flex items-center gap-1.5 px-1 text-xs font-bold text-[#006600]">
+                  <CheckCircle2 className="h-3.5 w-3.5" />
                   Client Portal Link Ready
-                </div>
-                <p className="mt-1 text-[11px] text-emerald-100/80">
+                </legend>
+                <p className="text-[11px] text-[#202020]">
                   Send this private tokenized link to your system integrator or plant
                   engineering lead. No login is required on their end.
                 </p>
 
-                <div className="mt-3 flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 p-2">
-                  <Link2 className="ml-1 h-3.5 w-3.5 shrink-0 text-cyan-400" />
-                  <input
-                    type="text"
-                    readOnly
-                    value={absolutePortalUrl}
-                    onFocus={(e) => e.currentTarget.select()}
-                    className="w-full bg-transparent font-mono text-[11px] text-cyan-200 focus:outline-none"
-                  />
+                <div className="mt-2.5 flex items-center gap-1.5">
+                  <div className="win98-sunken flex flex-1 items-center gap-1.5 bg-white px-2 py-1.5">
+                    <Link2 className="h-3.5 w-3.5 shrink-0 text-[#000080]" />
+                    <input
+                      type="text"
+                      readOnly
+                      value={absolutePortalUrl}
+                      onFocus={(e) => e.currentTarget.select()}
+                      className="w-full bg-transparent font-mono text-[11px] text-black focus:outline-none"
+                    />
+                  </div>
                 </div>
 
-                <div className="mt-3 flex flex-wrap items-center gap-2">
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
                   <button
                     type="button"
                     onClick={handleCopyUrl}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-amber-400"
+                    className="win98-btn-primary inline-flex flex-1 items-center justify-center gap-1.5 rounded-none px-3 py-1.5 text-xs text-black"
                   >
                     {copiedUrl ? (
                       <>
-                        <Check className="h-3.5 w-3.5" />
+                        <Check className="h-3.5 w-3.5 text-[#008000]" />
                         Copied Portal URL
                       </>
                     ) : (
@@ -347,30 +356,30 @@ export function ClientPortalShareModal({
                     href={absolutePortalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3.5 py-2 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/25"
+                    className="win98-btn inline-flex items-center justify-center gap-1.5 rounded-none px-3 py-1.5 text-xs font-bold text-[#000080]"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
                     Open Portal
                   </a>
                 </div>
-              </div>
+              </fieldset>
 
-              <div className="grid grid-cols-2 gap-2.5 text-[11px]">
-                <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-2.5">
-                  <div className="font-mono text-[10px] uppercase text-zinc-500">
+              <div className="grid grid-cols-2 gap-2 text-[11px]">
+                <div className="win98-sunken-gray p-2">
+                  <div className="font-mono text-[10px] font-bold uppercase text-[#404040]">
                     Permissions
                   </div>
-                  <div className="mt-0.5 font-medium text-zinc-200">
+                  <div className="mt-0.5 font-bold text-black">
                     {shareResult.allowStatusUpdates
                       ? "Can mark Fixed & add notes"
                       : "Read-only portal"}
                   </div>
                 </div>
-                <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-2.5">
-                  <div className="font-mono text-[10px] uppercase text-zinc-500">
+                <div className="win98-sunken-gray p-2">
+                  <div className="font-mono text-[10px] font-bold uppercase text-[#404040]">
                     Expires
                   </div>
-                  <div className="mt-0.5 font-medium text-zinc-200">
+                  <div className="mt-0.5 font-bold text-black">
                     {shareResult.expiresAt
                       ? new Date(shareResult.expiresAt).toLocaleDateString()
                       : "Never"}
@@ -378,137 +387,141 @@ export function ClientPortalShareModal({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between border-t border-zinc-800 pt-3">
+              <div className="flex items-center justify-between border-t border-[#808080] pt-3 shadow-[inset_0_1px_0_#ffffff]">
                 <button
                   type="button"
                   onClick={() => {
                     setShareResult(null);
                     setError(null);
                   }}
-                  className="text-xs font-medium text-zinc-400 hover:text-zinc-200"
+                  className="win98-btn rounded-none px-3 py-1.5 text-xs font-bold text-black"
                 >
                   Create Another Link
                 </button>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-lg border border-zinc-700 px-4 py-1.5 text-xs font-medium text-zinc-200 hover:bg-zinc-800"
+                  className="win98-btn-primary rounded-none px-4 py-1.5 text-xs text-black"
                 >
                   Done
                 </button>
               </div>
             </div>
           ) : (
-            /* Minting form */
-            <form onSubmit={(e) => void handleMintLink(e)} className="space-y-4">
+            /* Minting Form */
+            <form onSubmit={(e) => void handleMintLink(e)} className="space-y-3">
               {error ? (
-                <div className="flex items-start gap-2 rounded-lg border border-red-500/35 bg-red-500/10 p-3 text-xs text-red-200">
-                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" />
+                <div className="flex items-start gap-2 border-2 border-t-[#808080] border-l-[#808080] border-r-white border-b-white bg-[#fff0f0] p-2.5 text-xs text-[#800000]">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#cc0000]" />
                   <span>{error}</span>
                 </div>
               ) : null}
 
-              <div>
-                <label className="mb-1.5 block font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                  Integrator Contact Email (Optional)
-                </label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-2.5 h-4 w-4 text-zinc-500" />
-                  <input
-                    type="email"
-                    value={integratorEmail}
-                    onChange={(e) => setIntegratorEmail(e.target.value)}
-                    placeholder="controls-lead@system-integrator.com"
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 py-2 pl-9 pr-3 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-cyan-500 focus:outline-none"
-                  />
-                </div>
-                <p className="mt-1 text-[11px] text-zinc-500">
-                  Displayed on the portal header to confirm intended recipient.
-                </p>
-              </div>
+              <fieldset className="win98-groupbox space-y-3 rounded-none p-3">
+                <legend className="px-1 text-[11px] font-bold text-black">
+                  Portal Link Options
+                </legend>
 
-              <div>
-                <label className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                  <CalendarClock className="h-3.5 w-3.5 text-cyan-400" />
-                  Link Expiration Window
-                </label>
-                <div className="grid grid-cols-3 gap-2">
-                  {EXPIRATION_OPTIONS.map((opt) => {
-                    const active = expiresInDays === opt.days;
-                    return (
-                      <button
-                        key={opt.days}
-                        type="button"
-                        onClick={() => setExpiresInDays(opt.days)}
-                        className={`rounded-lg border px-3 py-2 font-mono text-xs font-semibold transition ${
-                          active
-                            ? "border-cyan-500/60 bg-cyan-500/15 text-cyan-200"
-                            : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
-                        }`}
-                      >
-                        {opt.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="flex items-center justify-between gap-3 rounded-xl border border-zinc-800 bg-zinc-900/60 p-3.5">
                 <div>
-                  <div className="text-xs font-semibold text-zinc-100">
-                    Allow integrator to mark findings fixed &amp; add notes
+                  <label className="mb-1 block text-[11px] font-bold text-black">
+                    Integrator Contact Email (Optional):
+                  </label>
+                  <div className="relative">
+                    <Mail className="pointer-events-none absolute left-2 top-2 h-3.5 w-3.5 text-[#404040]" />
+                    <input
+                      type="email"
+                      value={integratorEmail}
+                      onChange={(e) => setIntegratorEmail(e.target.value)}
+                      placeholder="controls-lead@system-integrator.com"
+                      className="win98-input w-full rounded-none py-1.5 pl-7 pr-2.5 text-xs text-black"
+                    />
                   </div>
-                  <p className="mt-0.5 text-[11px] text-zinc-400">
-                    Updates recalculate the audit health score live and sync back to your
-                    Supabase workspace.
+                  <p className="mt-1 text-[10px] text-[#404040]">
+                    Displayed on the portal header to confirm intended recipient.
                   </p>
                 </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={allowStatusUpdates}
-                  onClick={() => setAllowStatusUpdates((v) => !v)}
-                  className={`relative h-6 w-11 shrink-0 rounded-full transition ${
-                    allowStatusUpdates ? "bg-emerald-500" : "bg-zinc-700"
-                  }`}
-                >
-                  <span
-                    className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition ${
-                      allowStatusUpdates ? "left-5" : "left-0.5"
-                    }`}
-                  />
-                </button>
-              </div>
 
-              <div className="flex items-start gap-2 rounded-lg border border-zinc-800/80 bg-zinc-900/40 p-2.5 text-[11px] text-zinc-400">
-                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-400" />
+                <div>
+                  <label className="mb-1 flex items-center gap-1.5 text-[11px] font-bold text-black">
+                    <CalendarClock className="h-3.5 w-3.5 text-[#000080]" />
+                    Link Expiration Window:
+                  </label>
+                  <div className="grid grid-cols-3 gap-1.5">
+                    {EXPIRATION_OPTIONS.map((opt) => {
+                      const active = expiresInDays === opt.days;
+                      return (
+                        <button
+                          key={opt.days}
+                          type="button"
+                          onClick={() => setExpiresInDays(opt.days)}
+                          className={`rounded-none px-2.5 py-1.5 font-mono text-xs font-bold ${
+                            active
+                              ? "border-2 border-t-[#404040] border-l-[#404040] border-r-white border-b-white bg-[#000080] text-white"
+                              : "win98-btn text-black"
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="win98-sunken flex items-center justify-between gap-3 bg-white p-2.5">
+                  <div>
+                    <div className="text-xs font-bold text-black">
+                      Allow integrator to mark findings fixed &amp; add notes
+                    </div>
+                    <p className="mt-0.5 text-[10px] text-[#404040]">
+                      Updates recalculate the audit health score live and sync back to
+                      your Supabase workspace.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={allowStatusUpdates}
+                    onClick={() => setAllowStatusUpdates((v) => !v)}
+                    className={`win98-btn shrink-0 rounded-none px-2.5 py-1 font-mono text-[10px] font-bold ${
+                      allowStatusUpdates
+                        ? "bg-[#e6ffe6] text-[#006600]"
+                        : "text-[#404040]"
+                    }`}
+                  >
+                    {allowStatusUpdates ? "[ X ] ON" : "[   ] OFF"}
+                  </button>
+                </div>
+              </fieldset>
+
+              <div className="win98-sunken-gray flex items-start gap-2 p-2 text-[11px] text-[#202020]">
+                <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#000080]" />
                 <span>
                   Uses a 256-bit cryptographic share token scoped exclusively to this
                   single audit record.
                 </span>
               </div>
 
-              <div className="flex items-center justify-end gap-2 border-t border-zinc-800 pt-4">
+              <div className="flex items-center justify-end gap-2 border-t border-[#808080] pt-3 shadow-[inset_0_1px_0_#ffffff]">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-lg border border-zinc-700 px-3.5 py-2 text-xs font-medium text-zinc-300 transition hover:bg-zinc-800"
+                  className="win98-btn rounded-none px-3.5 py-1.5 text-xs font-bold text-black"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isMinting}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500 px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-cyan-400 disabled:opacity-50"
+                  className="win98-btn-primary inline-flex items-center gap-1.5 rounded-none px-4 py-1.5 text-xs text-black"
                 >
                   {isMinting ? (
                     <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#000080]" />
                       Minting Portal Link...
                     </>
                   ) : (
                     <>
-                      <Share2 className="h-3.5 w-3.5" />
+                      <Share2 className="h-3.5 w-3.5 text-[#000080]" />
                       Generate Portal Link
                     </>
                   )}
@@ -516,11 +529,11 @@ export function ClientPortalShareModal({
               </div>
 
               {existingLinks.length > 0 ? (
-                <div className="space-y-2 border-t border-zinc-800 pt-4">
-                  <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                <fieldset className="win98-groupbox rounded-none p-2.5">
+                  <legend className="px-1 font-mono text-[10px] font-bold uppercase text-black">
                     Existing Portal Links ({existingLinks.length})
-                  </div>
-                  <div className="max-h-36 space-y-1.5 overflow-y-auto">
+                  </legend>
+                  <div className="win98-sunken max-h-36 divide-y divide-[#d4d4d4] overflow-y-auto bg-white">
                     {existingLinks.map((lnk) => {
                       const url = lnk.shareUrl.startsWith("http")
                         ? lnk.shareUrl
@@ -531,14 +544,15 @@ export function ClientPortalShareModal({
                       return (
                         <div
                           key={lnk.id}
-                          className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800 bg-zinc-900/50 px-3 py-2 text-[11px]"
+                          className="flex items-center justify-between gap-2 px-2.5 py-1.5 text-[11px]"
                         >
                           <div className="min-w-0">
-                            <div className="truncate font-mono text-zinc-200">
-                              {lnk.integratorEmail || `/portal/${lnk.shareToken.slice(0, 12)}…`}
+                            <div className="truncate font-mono font-bold text-black">
+                              {lnk.integratorEmail ||
+                                `/portal/${lnk.shareToken.slice(0, 12)}…`}
                             </div>
-                            <div className="text-[10px] text-zinc-500">
-                              {lnk.allowStatusUpdates ? "Interactive" : "Read-only"} •{" "}
+                            <div className="text-[10px] text-[#404040]">
+                              {lnk.allowStatusUpdates ? "Interactive" : "Read-only"} |{" "}
                               {expired
                                 ? "Expired"
                                 : lnk.expiresAt
@@ -546,7 +560,7 @@ export function ClientPortalShareModal({
                                   : "No expiry"}
                             </div>
                           </div>
-                          <div className="flex shrink-0 items-center gap-1.5">
+                          <div className="flex shrink-0 items-center gap-1">
                             <button
                               type="button"
                               onClick={() => {
@@ -554,11 +568,11 @@ export function ClientPortalShareModal({
                                 setCopiedLinkId(lnk.id);
                                 setTimeout(() => setCopiedLinkId(null), 1500);
                               }}
-                              className="inline-flex items-center gap-1 rounded border border-zinc-700 bg-zinc-950 px-2 py-1 font-mono text-[10px] text-zinc-300 hover:border-amber-500/50"
+                              className="win98-btn inline-flex items-center gap-1 rounded-none px-2 py-0.5 font-mono text-[10px] font-bold text-black"
                             >
                               {copiedLinkId === lnk.id ? (
                                 <>
-                                  <Check className="h-3 w-3 text-emerald-400" /> Copied
+                                  <Check className="h-3 w-3 text-[#008000]" /> Copied
                                 </>
                               ) : (
                                 <>
@@ -570,7 +584,7 @@ export function ClientPortalShareModal({
                               href={url}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="rounded border border-zinc-700 bg-zinc-950 p-1 text-cyan-400 hover:border-cyan-500/50"
+                              className="win98-btn inline-flex items-center justify-center rounded-none p-1 text-[#000080]"
                               aria-label="Open portal link"
                             >
                               <ExternalLink className="h-3 w-3" />
@@ -580,7 +594,7 @@ export function ClientPortalShareModal({
                       );
                     })}
                   </div>
-                </div>
+                </fieldset>
               ) : null}
             </form>
           )}

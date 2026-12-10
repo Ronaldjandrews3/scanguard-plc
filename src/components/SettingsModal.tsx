@@ -31,11 +31,8 @@ interface SettingsModalProps {
   onClose: () => void;
 }
 
-const INPUT_CLASS =
-  "w-full rounded-xl border border-white/[0.09] bg-zinc-950/80 px-3.5 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition hover:border-white/[0.16] focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 focus:outline-none";
-
-const MONO_INPUT_CLASS =
-  "w-full rounded-xl border border-white/[0.09] bg-zinc-950/80 px-3.5 py-2.5 font-mono text-xs text-zinc-100 placeholder:text-zinc-500 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition hover:border-white/[0.16] focus:border-amber-500/60 focus:ring-2 focus:ring-amber-500/20 focus:outline-none";
+const INPUT_CLASS = "win98-input w-full text-xs text-[#000000]";
+const MONO_INPUT_CLASS = "win98-input w-full font-mono text-xs text-[#000000]";
 
 export function SettingsModal({
   open,
@@ -86,6 +83,11 @@ export function SettingsModal({
     }));
   };
 
+  const handleApply = () => {
+    onSaveAiConfig(draftAi);
+    onSaveBranding(draftBranding);
+  };
+
   const handleSave = () => {
     onSaveAiConfig(draftAi);
     onSaveBranding(draftBranding);
@@ -94,7 +96,7 @@ export function SettingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-3 sm:p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -103,64 +105,47 @@ export function SettingsModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="settings-modal-title"
-        className="glass-panel animate-scale-in relative flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl"
+        className="win98-window relative flex max-h-[92vh] w-full max-w-2xl flex-col shadow-[4px_4px_0_rgba(0,0,0,0.45)]"
       >
-        {/* Subtle studio top accent hairline */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/50 to-transparent"
-        />
-
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-white/[0.07] px-6 py-4">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-amber-500/35 bg-gradient-to-br from-amber-500/20 to-amber-600/5 text-amber-300 shadow-[0_0_24px_-6px_rgba(245,158,11,0.55),inset_0_1px_0_rgba(255,255,255,0.12)]">
+        {/* Classic Win98 Blue Title Bar */}
+        <div className="win98-titlebar flex items-center justify-between gap-2 px-2 py-1 text-xs">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center border border-[#ffffff]/40 bg-[#000080]">
               {tab === "ai" ? (
-                <Cpu className="h-5 w-5" />
+                <Cpu className="h-3 w-3 text-[#ffff00]" />
               ) : (
-                <Building2 className="h-5 w-5" />
+                <Building2 className="h-3 w-3 text-[#ffff00]" />
               )}
-            </div>
-            <div>
-              <h2
-                id="settings-modal-title"
-                className="font-display text-base font-bold tracking-tight text-zinc-50"
-              >
-                Studio &amp; AI Provider Settings
-              </h2>
-              <p className="text-xs text-zinc-400">
-                Configure LLM routing for deep PLC review or customize white-label PDF branding
-              </p>
-            </div>
+            </span>
+            <h2 id="settings-modal-title" className="truncate text-xs font-bold text-[#ffffff]">
+              ScanGuard 98 — System Properties
+            </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-xl border border-transparent p-1.5 text-zinc-400 transition hover:border-white/[0.08] hover:bg-white/[0.05] hover:text-zinc-100"
+            className="win98-btn flex h-[18px] w-[18px] shrink-0 items-center justify-center p-0 text-[#000000]"
             aria-label="Close settings"
+            title="Close"
           >
-            <X className="h-5 w-5" />
+            <X className="h-3 w-3 stroke-[2.75]" />
           </button>
         </div>
 
-        {/* Segmented Tabs */}
-        <div className="border-b border-white/[0.07] bg-zinc-950/40 px-6 py-3">
-          <div
-            role="tablist"
-            className="inline-flex rounded-xl border border-white/[0.07] bg-zinc-950/80 p-1"
-          >
+        {/* Property Sheet Container */}
+        <div className="flex min-h-0 flex-1 flex-col bg-[#c0c0c0] p-3">
+          {/* Overlapping Property Sheet Tabs */}
+          <div role="tablist" className="flex items-end gap-0.5 pl-1">
             <button
               type="button"
               role="tab"
               aria-selected={tab === "ai"}
               onClick={() => setTab("ai")}
-              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
-                tab === "ai"
-                  ? "bg-amber-500/15 text-amber-200 ring-1 ring-amber-500/35 shadow-[0_0_16px_-6px_rgba(245,158,11,0.5)]"
-                  : "text-zinc-400 hover:text-zinc-200"
+              className={`inline-flex items-center gap-1.5 text-xs ${
+                tab === "ai" ? "win98-tab-active" : "win98-tab"
               }`}
             >
-              <Sparkles className="h-3.5 w-3.5" />
+              <Sparkles className="h-3.5 w-3.5 text-[#000080]" />
               AI API Provider
             </button>
             <button
@@ -168,367 +153,387 @@ export function SettingsModal({
               role="tab"
               aria-selected={tab === "branding"}
               onClick={() => setTab("branding")}
-              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition ${
-                tab === "branding"
-                  ? "bg-amber-500/15 text-amber-200 ring-1 ring-amber-500/35 shadow-[0_0_16px_-6px_rgba(245,158,11,0.5)]"
-                  : "text-zinc-400 hover:text-zinc-200"
+              className={`inline-flex items-center gap-1.5 text-xs ${
+                tab === "branding" ? "win98-tab-active" : "win98-tab"
               }`}
             >
-              <Building2 className="h-3.5 w-3.5" />
+              <Building2 className="h-3.5 w-3.5 text-[#000080]" />
               Audit Firm Branding
             </button>
           </div>
-        </div>
 
-        {/* Body */}
-        <div className="flex-1 overflow-y-auto p-6">
-          {tab === "ai" ? (
-            <div className="space-y-5">
-              {/* Master AI Toggle */}
-              <div className="flex items-center justify-between gap-4 rounded-xl border border-white/[0.08] bg-white/[0.025] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]">
-                <div>
-                  <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-zinc-100">
-                    Enable AI Semantic Deep-Review
-                    {!draftAi.enabled ? (
-                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-                        AIR-GAPPED STATIC ONLY
-                      </span>
-                    ) : null}
+          {/* Raised Property Sheet Body */}
+          <div className="win98-raised min-h-0 flex-1 overflow-y-auto p-3.5">
+            {tab === "ai" ? (
+              <div className="space-y-3.5">
+                {/* Master AI Toggle GroupBox */}
+                <fieldset className="win98-groupbox p-3">
+                  <legend className="text-[11px]">AI Semantic Deep-Review Engine</legend>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-2.5">
+                      <button
+                        type="button"
+                        role="switch"
+                        aria-checked={draftAi.enabled}
+                        aria-label="Enable AI Semantic Deep-Review"
+                        onClick={() =>
+                          setDraftAi((p) => ({ ...p, enabled: !p.enabled }))
+                        }
+                        className="win98-sunken mt-0.5 flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center bg-[#ffffff] p-0"
+                      >
+                        {draftAi.enabled ? (
+                          <Check className="h-3 w-3 stroke-[3.5] text-[#000000]" />
+                        ) : null}
+                      </button>
+                      <div>
+                        <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-[#000000]">
+                          <span>Enable AI Semantic Deep-Review</span>
+                          {!draftAi.enabled ? (
+                            <span className="inline-flex items-center gap-1 border border-[#006600] bg-[#d4f4d4] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#004d00]">
+                              <span className="h-1.5 w-1.5 bg-[#008000]" />
+                              AIR-GAPPED STATIC ONLY
+                            </span>
+                          ) : null}
+                        </div>
+                        <p className="mt-1 text-[11px] leading-snug text-[#333333]">
+                          Uncheck for 100% offline/air-gapped plant audits (deterministic IEC 61131-3 static rules only).
+                        </p>
+                      </div>
+                    </div>
                   </div>
-                  <p className="mt-1 text-xs text-zinc-400">
-                    Disable for 100% offline/air-gapped plant audits (deterministic static rules only).
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={draftAi.enabled}
-                  aria-label="Enable AI Semantic Deep-Review"
-                  onClick={() => setDraftAi((p) => ({ ...p, enabled: !p.enabled }))}
-                  className={`relative h-6 w-11 shrink-0 rounded-full border transition ${
-                    draftAi.enabled
-                      ? "border-amber-400/50 bg-amber-500 shadow-[0_0_16px_-2px_rgba(245,158,11,0.65)]"
-                      : "border-white/[0.1] bg-zinc-800"
-                  }`}
-                >
-                  <span
-                    className={`absolute top-[2px] h-[18px] w-[18px] rounded-full bg-white shadow transition-all ${
-                      draftAi.enabled ? "left-[22px]" : "left-[2px]"
-                    }`}
-                  />
-                </button>
-              </div>
+                </fieldset>
 
-              {draftAi.enabled ? (
-                <>
-                  {/* Provider Selector */}
-                  <div>
-                    <label className="mb-2.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                      AI Provider Route
-                    </label>
-                    <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                      {(Object.keys(AI_PROVIDER_CATALOG) as AiProviderId[]).map((pid) => {
-                        const info = AI_PROVIDER_CATALOG[pid];
-                        const selected = draftAi.provider === pid;
-                        const envReady = serverConfiguredProviders.includes(pid);
-                        return (
+                {draftAi.enabled ? (
+                  <>
+                    {/* Provider Route GroupBox */}
+                    <fieldset className="win98-groupbox p-3">
+                      <legend className="text-[11px]">AI Provider Route</legend>
+                      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                        {(Object.keys(AI_PROVIDER_CATALOG) as AiProviderId[]).map((pid) => {
+                          const info = AI_PROVIDER_CATALOG[pid];
+                          const selected = draftAi.provider === pid;
+                          const envReady = serverConfiguredProviders.includes(pid);
+                          return (
+                            <button
+                              key={pid}
+                              type="button"
+                              onClick={() => handleProviderChange(pid)}
+                              className={`flex flex-col p-2.5 text-left ${
+                                selected
+                                  ? "win98-sunken bg-[#eef3ff] outline-2 outline-[#000080] -outline-offset-2"
+                                  : "win98-raised hover:bg-[#cccccc]"
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="flex items-center gap-2 text-xs font-bold text-[#000000]">
+                                  <span
+                                    className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border border-[#808080] bg-[#ffffff] shadow-[inset_1px_1px_0_#404040]"
+                                    aria-hidden="true"
+                                  >
+                                    {selected ? (
+                                      <span className="h-1.5 w-1.5 rounded-full bg-[#000000]" />
+                                    ) : null}
+                                  </span>
+                                  {info.shortLabel}
+                                </span>
+                                {envReady ? (
+                                  <span className="inline-flex items-center gap-1 border border-[#006600] bg-[#d4f4d4] px-1.5 py-0.5 font-mono text-[9px] font-bold text-[#004d00]">
+                                    <CheckCircle2 className="h-2.5 w-2.5" />
+                                    ENV SET
+                                  </span>
+                                ) : null}
+                              </div>
+                              <p className="mt-1 pl-5 text-[11px] leading-snug text-[#333333]">
+                                {info.description}
+                              </p>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </fieldset>
+
+                    {/* Model & Connection GroupBox */}
+                    <fieldset className="win98-groupbox space-y-3 p-3">
+                      <legend className="text-[11px]">Model &amp; API Credentials</legend>
+
+                      {/* Model Selection */}
+                      <div>
+                        <label className="mb-1.5 block text-[11px] font-bold text-[#000000]">
+                          Model ID:
+                        </label>
+                        <div className="mb-2 flex flex-wrap gap-1">
+                          {activeProviderMeta.models.map((m) => {
+                            const active = draftAi.model === m.id;
+                            return (
+                              <button
+                                key={m.id}
+                                type="button"
+                                onClick={() => setDraftAi((p) => ({ ...p, model: m.id }))}
+                                className={`px-2 py-1 text-[11px] ${
+                                  active
+                                    ? "win98-btn-pressed font-bold text-[#000080]"
+                                    : "win98-btn"
+                                }`}
+                                title={m.notes}
+                              >
+                                {m.label}
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <input
+                          type="text"
+                          value={draftAi.model}
+                          onChange={(e) =>
+                            setDraftAi((p) => ({ ...p, model: e.target.value }))
+                          }
+                          className={MONO_INPUT_CLASS}
+                          placeholder={activeProviderMeta.defaultModel}
+                        />
+                      </div>
+
+                      {/* Custom Base URL for OpenAI-Compatible */}
+                      {draftAi.provider === "openai-compatible" ? (
+                        <div>
+                          <label className="mb-1 block text-[11px] font-bold text-[#000000]">
+                            OpenAI-Compatible Base URL:
+                          </label>
+                          <input
+                            type="text"
+                            value={draftAi.baseUrl || ""}
+                            onChange={(e) =>
+                              setDraftAi((p) => ({ ...p, baseUrl: e.target.value }))
+                            }
+                            className={MONO_INPUT_CLASS}
+                            placeholder="http://localhost:11434/v1 or https://openrouter.ai/api/v1"
+                          />
+                        </div>
+                      ) : null}
+
+                      {/* API Key Input */}
+                      <div>
+                        <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                          <label className="flex items-center gap-1.5 text-[11px] font-bold text-[#000000]">
+                            <KeyRound className="h-3.5 w-3.5 text-[#000080]" />
+                            API Key ({activeProviderMeta.envVar}):
+                          </label>
+                          {providerHasServerEnv ? (
+                            <span className="inline-flex items-center gap-1 border border-[#006600] bg-[#d4f4d4] px-1.5 py-0.5 text-[10px] font-bold text-[#004d00]">
+                              <CheckCircle2 className="h-3 w-3" />
+                              Server env ready — leave blank to use server key
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className="flex items-stretch gap-1.5">
+                          <input
+                            type={showKey ? "text" : "password"}
+                            value={draftAi.apiKey || ""}
+                            onChange={(e) =>
+                              setDraftAi((p) => ({ ...p, apiKey: e.target.value }))
+                            }
+                            className={MONO_INPUT_CLASS}
+                            placeholder={
+                              providerHasServerEnv
+                                ? "Using server environment variable (optional override)"
+                                : activeProviderMeta.keyPlaceholder
+                            }
+                          />
                           <button
-                            key={pid}
                             type="button"
-                            onClick={() => handleProviderChange(pid)}
-                            className={`group relative flex flex-col rounded-xl border p-3.5 text-left transition-all duration-150 ${
-                              selected
-                                ? "border-amber-500/55 bg-gradient-to-b from-amber-500/[0.12] to-amber-500/[0.04] shadow-[0_0_24px_-8px_rgba(245,158,11,0.5),inset_0_1px_0_rgba(251,191,36,0.2)]"
-                                : "border-white/[0.07] bg-white/[0.02] hover:border-white/[0.15] hover:bg-white/[0.04]"
-                            }`}
+                            onClick={() => setShowKey((s) => !s)}
+                            className="win98-btn inline-flex shrink-0 items-center gap-1 px-2.5 text-[11px]"
+                            aria-label="Toggle API key visibility"
                           >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="flex items-center gap-2 text-xs font-semibold text-zinc-100">
-                                <span
-                                  className={`flex h-4 w-4 items-center justify-center rounded-full border transition ${
-                                    selected
-                                      ? "border-amber-400 bg-amber-400 text-zinc-950"
-                                      : "border-white/[0.18] bg-zinc-950/60 text-transparent group-hover:border-white/[0.3]"
-                                  }`}
-                                >
-                                  <Check className="h-2.5 w-2.5 stroke-[3]" />
-                                </span>
-                                {info.shortLabel}
-                              </span>
-                              {envReady ? (
-                                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-emerald-300">
-                                  <CheckCircle2 className="h-3 w-3" /> ENV SET
-                                </span>
-                              ) : null}
-                            </div>
-                            <p className="mt-1.5 pl-6 text-[11px] leading-relaxed text-zinc-400">
-                              {info.description}
-                            </p>
+                            {showKey ? (
+                              <>
+                                <EyeOff className="h-3.5 w-3.5" />
+                                Hide
+                              </>
+                            ) : (
+                              <>
+                                <Eye className="h-3.5 w-3.5" />
+                                Show
+                              </>
+                            )}
                           </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                        </div>
+                        <div className="win98-tooltip mt-2 flex items-start gap-2 px-2.5 py-1.5 text-[11px]">
+                          <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#000080]" />
+                          <span>
+                            Stored locally in your browser and sent directly to your Next.js API route per request — never written to disk.
+                          </span>
+                        </div>
+                      </div>
 
-                  {/* Model Selection */}
-                  <div>
-                    <label className="mb-2 block font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                      Model ID
-                    </label>
-                    <div className="mb-2.5 flex flex-wrap gap-1.5">
-                      {activeProviderMeta.models.map((m) => (
-                        <button
-                          key={m.id}
-                          type="button"
-                          onClick={() => setDraftAi((p) => ({ ...p, model: m.id }))}
-                          className={`rounded-lg border px-2.5 py-1 text-xs font-medium transition ${
-                            draftAi.model === m.id
-                              ? "border-amber-500/50 bg-amber-500/15 text-amber-200 shadow-[inset_0_1px_0_rgba(251,191,36,0.18)]"
-                              : "border-white/[0.08] bg-white/[0.025] text-zinc-300 hover:border-white/[0.16] hover:bg-white/[0.05]"
-                          }`}
-                          title={m.notes}
-                        >
-                          {m.label}
-                        </button>
-                      ))}
-                    </div>
-                    <input
-                      type="text"
-                      value={draftAi.model}
-                      onChange={(e) =>
-                        setDraftAi((p) => ({ ...p, model: e.target.value }))
-                      }
-                      className={MONO_INPUT_CLASS}
-                      placeholder={activeProviderMeta.defaultModel}
-                    />
-                  </div>
-
-                  {/* Custom Base URL for OpenAI-Compatible */}
-                  {draftAi.provider === "openai-compatible" ? (
+                      {/* Preview fallback toggle */}
+                      <label className="flex cursor-pointer items-start gap-2 pt-1 text-[11px] leading-snug text-[#000000]">
+                        <input
+                          type="checkbox"
+                          checked={draftAi.allowPreviewFallback !== false}
+                          onChange={(e) =>
+                            setDraftAi((p) => ({
+                              ...p,
+                              allowPreviewFallback: e.target.checked,
+                            }))
+                          }
+                          className="mt-0.5 h-3.5 w-3.5 accent-[#000080]"
+                        />
+                        <span>
+                          <strong>Allow AI Preview Fallback</strong> when no API key is configured yet (uncheck to strictly require a live LLM API key).
+                        </span>
+                      </label>
+                    </fieldset>
+                  </>
+                ) : null}
+              </div>
+            ) : (
+              <div className="space-y-3.5">
+                {/* Live Letterhead Preview */}
+                <fieldset className="win98-groupbox p-3">
+                  <legend className="text-[11px]">White-Label Report Letterhead Preview</legend>
+                  <div className="win98-sunken flex flex-col justify-between gap-2 px-3 py-2.5 sm:flex-row sm:items-center">
                     <div>
-                      <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                        OpenAI-Compatible Base URL
+                      <div className="text-sm font-bold text-[#000080]">
+                        {draftBranding.companyName || "Your Audit Firm Name"}
+                      </div>
+                      <div className="text-[11px] text-[#333333]">
+                        {draftBranding.tagline ||
+                          "Independent PLC Code Audit & Commissioning Reviews"}
+                      </div>
+                    </div>
+                    <div className="text-left text-[11px] text-[#222222] sm:text-right">
+                      <div className="font-bold text-[#000000]">
+                        {draftBranding.auditorName || "Lead Controls Auditor"}
+                      </div>
+                      <div className="font-mono text-[10px] font-bold text-[#000080]">
+                        {draftBranding.auditorCredentials || "PE, CAP • IEC 61131-3"}
+                      </div>
+                    </div>
+                  </div>
+                </fieldset>
+
+                {/* Firm & Auditor Details */}
+                <fieldset className="win98-groupbox p-3">
+                  <legend className="text-[11px]">Firm &amp; Lead Auditor Identity</legend>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="sm:col-span-2">
+                      <label className="mb-1 block text-[11px] font-bold text-[#000000]">
+                        Your Audit Company Name:
                       </label>
                       <input
                         type="text"
-                        value={draftAi.baseUrl || ""}
+                        value={draftBranding.companyName}
                         onChange={(e) =>
-                          setDraftAi((p) => ({ ...p, baseUrl: e.target.value }))
+                          setDraftBranding((b) => ({ ...b, companyName: e.target.value }))
                         }
-                        className={MONO_INPUT_CLASS}
-                        placeholder="http://localhost:11434/v1 or https://openrouter.ai/api/v1"
+                        className={INPUT_CLASS}
                       />
                     </div>
-                  ) : null}
-
-                  {/* API Key Input */}
-                  <div>
-                    <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                      <label className="flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                        <KeyRound className="h-3.5 w-3.5 text-amber-400" />
-                        API Key ({activeProviderMeta.envVar})
+                    <div className="sm:col-span-2">
+                      <label className="mb-1 block text-[11px] font-bold text-[#000000]">
+                        Report Tagline / Subtitle:
                       </label>
-                      {providerHasServerEnv ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-400">
-                          <CheckCircle2 className="h-3 w-3" />
-                          Server env ready — leave blank to use server key
-                        </span>
-                      ) : null}
-                    </div>
-                    <div className="relative">
                       <input
-                        type={showKey ? "text" : "password"}
-                        value={draftAi.apiKey || ""}
+                        type="text"
+                        value={draftBranding.tagline}
                         onChange={(e) =>
-                          setDraftAi((p) => ({ ...p, apiKey: e.target.value }))
+                          setDraftBranding((b) => ({ ...b, tagline: e.target.value }))
                         }
-                        className={`${MONO_INPUT_CLASS} pr-10`}
-                        placeholder={
-                          providerHasServerEnv
-                            ? "Using server environment variable (optional override)"
-                            : activeProviderMeta.keyPlaceholder
-                        }
+                        className={INPUT_CLASS}
                       />
-                      <button
-                        type="button"
-                        onClick={() => setShowKey((s) => !s)}
-                        className="absolute right-2.5 top-2.5 rounded-md p-0.5 text-zinc-400 transition hover:text-zinc-100"
-                        aria-label="Toggle API key visibility"
-                      >
-                        {showKey ? (
-                          <EyeOff className="h-4 w-4" />
-                        ) : (
-                          <Eye className="h-4 w-4" />
-                        )}
-                      </button>
                     </div>
-                    <p className="mt-2 flex items-center gap-1.5 text-[11px] text-zinc-500">
-                      <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
-                      Stored locally in your browser and sent directly to your Next.js API route per request — never written to disk.
-                    </p>
-                  </div>
-
-                  {/* Preview fallback toggle */}
-                  <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5 transition hover:border-white/[0.12]">
-                    <input
-                      type="checkbox"
-                      checked={draftAi.allowPreviewFallback !== false}
-                      onChange={(e) =>
-                        setDraftAi((p) => ({
-                          ...p,
-                          allowPreviewFallback: e.target.checked,
-                        }))
-                      }
-                      className="mt-0.5 h-4 w-4 rounded border-zinc-700 bg-zinc-900 accent-amber-500"
-                    />
-                    <span className="text-xs leading-relaxed text-zinc-300">
-                      <strong className="font-semibold text-zinc-100">
-                        Allow AI Preview Fallback
-                      </strong>{" "}
-                      when no API key is configured yet (uncheck to strictly require a live LLM API key).
-                    </span>
-                  </label>
-                </>
-              ) : null}
-            </div>
-          ) : (
-            <div className="space-y-5">
-              {/* Live Letterhead Preview */}
-              <div className="rounded-xl border border-white/[0.08] bg-gradient-to-br from-white/[0.04] to-transparent p-4">
-                <div className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-zinc-500">
-                  White-Label Report Letterhead Preview
-                </div>
-                <div className="flex flex-col justify-between gap-2 rounded-lg border border-white/[0.07] bg-zinc-950/70 px-4 py-3 sm:flex-row sm:items-center">
-                  <div>
-                    <div className="font-display text-sm font-bold text-zinc-100">
-                      {draftBranding.companyName || "Your Audit Firm Name"}
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold text-[#000000]">
+                        Lead Auditor Name:
+                      </label>
+                      <input
+                        type="text"
+                        value={draftBranding.auditorName}
+                        onChange={(e) =>
+                          setDraftBranding((b) => ({ ...b, auditorName: e.target.value }))
+                        }
+                        className={INPUT_CLASS}
+                      />
                     </div>
-                    <div className="text-[11px] text-zinc-400">
-                      {draftBranding.tagline || "Independent PLC Code Audit & Commissioning Reviews"}
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold text-[#000000]">
+                        Credentials / Certifications:
+                      </label>
+                      <input
+                        type="text"
+                        value={draftBranding.auditorCredentials}
+                        onChange={(e) =>
+                          setDraftBranding((b) => ({
+                            ...b,
+                            auditorCredentials: e.target.value,
+                          }))
+                        }
+                        className={INPUT_CLASS}
+                      />
                     </div>
-                  </div>
-                  <div className="text-left text-[11px] text-zinc-400 sm:text-right">
-                    <div className="font-medium text-zinc-200">
-                      {draftBranding.auditorName || "Lead Controls Auditor"}
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold text-[#000000]">
+                        Contact Email:
+                      </label>
+                      <input
+                        type="email"
+                        value={draftBranding.contactEmail}
+                        onChange={(e) =>
+                          setDraftBranding((b) => ({
+                            ...b,
+                            contactEmail: e.target.value,
+                          }))
+                        }
+                        className={INPUT_CLASS}
+                      />
                     </div>
-                    <div className="font-mono text-[10px] text-amber-300/90">
-                      {draftBranding.auditorCredentials || "PE, CAP • IEC 61131-3"}
+                    <div>
+                      <label className="mb-1 block text-[11px] font-bold text-[#000000]">
+                        Company Website:
+                      </label>
+                      <input
+                        type="text"
+                        value={draftBranding.website}
+                        onChange={(e) =>
+                          setDraftBranding((b) => ({ ...b, website: e.target.value }))
+                        }
+                        className={INPUT_CLASS}
+                      />
                     </div>
                   </div>
-                </div>
+                </fieldset>
               </div>
+            )}
+          </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="sm:col-span-2">
-                  <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                    Your Audit Company Name
-                  </label>
-                  <input
-                    type="text"
-                    value={draftBranding.companyName}
-                    onChange={(e) =>
-                      setDraftBranding((b) => ({ ...b, companyName: e.target.value }))
-                    }
-                    className={INPUT_CLASS}
-                  />
-                </div>
-                <div className="sm:col-span-2">
-                  <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                    Report Tagline / Subtitle
-                  </label>
-                  <input
-                    type="text"
-                    value={draftBranding.tagline}
-                    onChange={(e) =>
-                      setDraftBranding((b) => ({ ...b, tagline: e.target.value }))
-                    }
-                    className={INPUT_CLASS}
-                  />
-                </div>
-                <div>
-                  <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                    Lead Auditor Name
-                  </label>
-                  <input
-                    type="text"
-                    value={draftBranding.auditorName}
-                    onChange={(e) =>
-                      setDraftBranding((b) => ({ ...b, auditorName: e.target.value }))
-                    }
-                    className={INPUT_CLASS}
-                  />
-                </div>
-                <div>
-                  <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                    Credentials / Certifications
-                  </label>
-                  <input
-                    type="text"
-                    value={draftBranding.auditorCredentials}
-                    onChange={(e) =>
-                      setDraftBranding((b) => ({
-                        ...b,
-                        auditorCredentials: e.target.value,
-                      }))
-                    }
-                    className={INPUT_CLASS}
-                  />
-                </div>
-                <div>
-                  <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                    Contact Email
-                  </label>
-                  <input
-                    type="email"
-                    value={draftBranding.contactEmail}
-                    onChange={(e) =>
-                      setDraftBranding((b) => ({ ...b, contactEmail: e.target.value }))
-                    }
-                    className={INPUT_CLASS}
-                  />
-                </div>
-                <div>
-                  <label className="mb-1.5 block font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                    Company Website
-                  </label>
-                  <input
-                    type="text"
-                    value={draftBranding.website}
-                    onChange={(e) =>
-                      setDraftBranding((b) => ({ ...b, website: e.target.value }))
-                    }
-                    className={INPUT_CLASS}
-                  />
-                </div>
-              </div>
+          {/* Classic Win98 Property Sheet Dialog Buttons */}
+          <div className="mt-3 flex items-center justify-between gap-2">
+            <span className="hidden font-mono text-[10px] text-[#404040] sm:inline">
+              Press ESC to cancel
+            </span>
+            <div className="ml-auto flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleSave}
+                className="win98-btn-primary min-w-[78px] px-4 py-1 text-xs"
+              >
+                OK
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="win98-btn min-w-[78px] px-4 py-1 text-xs"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleApply}
+                className="win98-btn min-w-[78px] px-4 py-1 text-xs"
+              >
+                Apply
+              </button>
             </div>
-          )}
-        </div>
-
-        {/* Footer */}
-        <div className="flex items-center justify-between gap-3 border-t border-white/[0.07] bg-zinc-950/60 px-6 py-3.5">
-          <span className="hidden items-center gap-1.5 font-mono text-[11px] text-zinc-500 sm:inline-flex">
-            <kbd className="rounded border border-white/[0.1] bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-zinc-400">
-              ESC
-            </kbd>
-            to cancel
-          </span>
-          <div className="ml-auto flex items-center gap-2.5">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl border border-white/[0.1] bg-white/[0.03] px-4 py-2 text-xs font-medium text-zinc-300 transition hover:border-white/[0.18] hover:bg-white/[0.06] hover:text-zinc-100"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={handleSave}
-              className="rounded-xl bg-gradient-to-b from-amber-400 to-amber-500 px-4 py-2 text-xs font-semibold text-zinc-950 shadow-[0_0_24px_-6px_rgba(245,158,11,0.7),inset_0_1px_0_rgba(255,255,255,0.4)] transition hover:from-amber-300 hover:to-amber-400"
-            >
-              Save Configuration
-            </button>
           </div>
         </div>
       </div>

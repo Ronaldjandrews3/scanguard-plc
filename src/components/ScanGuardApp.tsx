@@ -9,27 +9,26 @@ import {
   Briefcase,
   Building2,
   CheckCircle2,
-  ChevronRight,
   Cloud,
   CloudOff,
   CornerDownLeft,
   Cpu,
+  FileCode,
   FileText,
   FolderClock,
+  FolderOpen,
   Info,
   Loader2,
   LogIn,
   LogOut,
   Menu,
   Play,
-  Plus,
   PlusCircle,
   Printer,
   RefreshCw,
   Search,
   Settings,
   ShieldCheck,
-  Sparkles,
   Terminal,
   X,
 } from "lucide-react";
@@ -66,7 +65,7 @@ import {
 } from "@/lib/plc/types";
 
 type AppView = "new" | "workbench" | "history" | "report" | "business" | "api";
-
+type MenuId = "file" | "audit" | "tools" | "settings" | "help";
 type ToastVariant = "success" | "info" | "warning" | "error";
 
 interface ToastItem {
@@ -119,9 +118,9 @@ const NAV_GROUPS: Array<{
   id: NavItemConfig["group"];
   label: string;
 }> = [
-  { id: "WORKSPACE", label: "WORKSPACE" },
-  { id: "CLIENT DELIVERY", label: "CLIENT DELIVERY" },
-  { id: "DEVELOPER", label: "DEVELOPER" },
+  { id: "WORKSPACE", label: "Workspace" },
+  { id: "CLIENT DELIVERY", label: "Client Delivery" },
+  { id: "DEVELOPER", label: "Developer" },
 ];
 
 const STATUS_TOAST_LABELS: Record<FindingStatus, string> = {
@@ -131,18 +130,11 @@ const STATUS_TOAST_LABELS: Record<FindingStatus, string> = {
   dismissed: "dismissed",
 };
 
-function scoreDotClass(score: number): string {
-  if (score >= 85) return "bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.9)]";
-  if (score >= 70) return "bg-cyan-400 shadow-[0_0_6px_rgba(34,211,238,0.85)]";
-  if (score >= 50) return "bg-amber-400 shadow-[0_0_6px_rgba(251,191,36,0.85)]";
-  return "bg-red-400 shadow-[0_0_6px_rgba(248,113,113,0.9)]";
-}
-
-function scoreBadgeClass(score: number): string {
-  if (score >= 85) return "border-emerald-500/30 bg-emerald-500/12 text-emerald-300";
-  if (score >= 70) return "border-cyan-500/30 bg-cyan-500/12 text-cyan-300";
-  if (score >= 50) return "border-amber-500/30 bg-amber-500/12 text-amber-300";
-  return "border-red-500/30 bg-red-500/12 text-red-300";
+function scoreLedClass(score: number): string {
+  if (score >= 85) return "bg-[#008000] border-[#004d00]";
+  if (score >= 70) return "bg-[#000080] border-[#00004d]";
+  if (score >= 50) return "bg-[#cc6600] border-[#804000]";
+  return "bg-[#cc0000] border-[#660000]";
 }
 
 export function ScanGuardApp() {
@@ -161,12 +153,17 @@ export function ScanGuardApp() {
   const [settingsInitialTab, setSettingsInitialTab] = useState<"ai" | "branding">("ai");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Command Palette (⌘K) state
+  // Win98 MDI Shell UI state
+  const [openMenu, setOpenMenu] = useState<MenuId | null>(null);
+  const [aboutOpen, setAboutOpen] = useState(false);
+  const [isMaximized, setIsMaximized] = useState(false);
+
+  // Command Dialog (Ctrl+K) state
   const [commandOpen, setCommandOpen] = useState(false);
   const [commandQuery, setCommandQuery] = useState("");
   const [commandActiveIndex, setCommandActiveIndex] = useState(0);
 
-  // Floating Toast Notification stack
+  // Floating Win98 Balloon Toasts
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   // Supabase Auth & Cloud Sync state
@@ -180,6 +177,8 @@ export function ScanGuardApp() {
     "idle" | "syncing" | "synced" | "error"
   >("idle");
 
+  const mainRef = useRef<HTMLElement | null>(null);
+  const menuBarRef = useRef<HTMLDivElement | null>(null);
   const auditsRef = useRef<AuditRecord[]>([]);
   const patchTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(
     new Map()
@@ -197,6 +196,42 @@ export function ScanGuardApp() {
     auditsRef.current = audits;
   }, [audits]);
 
+  // Reset main pane scroll to top whenever switching views or active audit
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0, left: 0 });
+  }, [view, activeAuditId]);
+
+  // Close classic Win98 menu dropdowns on click-outside or Escape
+  useEffect(() => {
+    if (!openMenu) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (menuBarRef.current && !menuBarRef.current.contains(e.target as Node)) {
+        setOpenMenu(null);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpenMenu(null);
+      }
+    };
+    window.addEventListener("mousedown", handlePointerDown);
+    window.addEventListener("keydown", handleKey);
+    return () => {
+      window.removeEventListener("mousedown", handlePointerDown);
+      window.removeEventListener("keydown", handleKey);
+    };
+  }, [openMenu]);
+
+  // Close About dialog on Escape
+  useEffect(() => {
+    if (!aboutOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setAboutOpen(false);
+    };
+    window.addEventListener("keydown", handleKey);
+    return () => window.removeEventListener("keydown", handleKey);
+  }, [aboutOpen]);
+
   const dismissToast = useCallback((id: string) => {
     const timer = toastTimersRef.current.get(id);
     if (timer) {
@@ -206,33 +241,30 @@ export function ScanGuardApp() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const pushToast = useCallback(
-    (toast: Omit<ToastItem, "id">) => {
-      const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      setToasts((prev) => {
-        const next = [...prev, { ...toast, id }];
-        if (next.length > 4) {
-          const evicted = next.slice(0, next.length - 4);
-          for (const item of evicted) {
-            const oldTimer = toastTimersRef.current.get(item.id);
-            if (oldTimer) {
-              clearTimeout(oldTimer);
-              toastTimersRef.current.delete(item.id);
-            }
+  const pushToast = useCallback((toast: Omit<ToastItem, "id">) => {
+    const id = `toast-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+    setToasts((prev) => {
+      const next = [...prev, { ...toast, id }];
+      if (next.length > 4) {
+        const evicted = next.slice(0, next.length - 4);
+        for (const item of evicted) {
+          const oldTimer = toastTimersRef.current.get(item.id);
+          if (oldTimer) {
+            clearTimeout(oldTimer);
+            toastTimersRef.current.delete(item.id);
           }
-          return next.slice(-4);
         }
-        return next;
-      });
+        return next.slice(-4);
+      }
+      return next;
+    });
 
-      const timer = setTimeout(() => {
-        toastTimersRef.current.delete(id);
-        setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, 4200);
-      toastTimersRef.current.set(id, timer);
-    },
-    []
-  );
+    const timer = setTimeout(() => {
+      toastTimersRef.current.delete(id);
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 4200);
+    toastTimersRef.current.set(id, timer);
+  }, []);
 
   useEffect(() => {
     const patchTimers = patchTimersRef.current;
@@ -495,17 +527,19 @@ export function ScanGuardApp() {
   const activeAudit = audits.find((a) => a.id === activeAuditId) || null;
 
   const openCommandPalette = useCallback(() => {
+    setOpenMenu(null);
     setMobileMenuOpen(false);
     setCommandQuery("");
     setCommandActiveIndex(0);
     setCommandOpen(true);
   }, []);
 
-  // Global Cmd/Ctrl+K shortcut for Command Palette
+  // Global Cmd/Ctrl+K shortcut for Win98 "Run..." Command Dialog
   useEffect(() => {
     const onGlobalKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        setOpenMenu(null);
         setCommandOpen((prev) => {
           const next = !prev;
           if (next) {
@@ -557,7 +591,7 @@ export function ScanGuardApp() {
       lastSettingsToastAtRef.current = now;
       pushToast({
         variant: "success",
-        title: "Studio settings saved",
+        title: "System properties saved",
         description,
       });
     },
@@ -800,12 +834,14 @@ export function ScanGuardApp() {
   };
 
   const openSettings = useCallback((tab: "ai" | "branding") => {
+    setOpenMenu(null);
     setSettingsInitialTab(tab);
     setSettingsOpen(true);
   }, []);
 
   const triggerPrintReport = useCallback(() => {
     if (!activeAudit) return;
+    setOpenMenu(null);
     const needsSwitch = view !== "report";
     if (needsSwitch) {
       setView("report");
@@ -850,7 +886,7 @@ export function ScanGuardApp() {
       {
         id: "report",
         label: "Client PDF Report",
-        shortLabel: "PDF Report",
+        shortLabel: "Client PDF",
         group: "CLIENT DELIVERY",
         icon: FileText,
         disabled: !activeAudit,
@@ -882,10 +918,9 @@ export function ScanGuardApp() {
     [activeAudit, audits.length]
   );
 
-  // Command Palette actions list
+  // Command Dialog actions list
   const commandActions: CommandAction[] = useMemo(() => {
     const actions: CommandAction[] = [
-      // Navigation
       {
         id: "nav-new",
         group: "Navigation",
@@ -948,8 +983,6 @@ export function ScanGuardApp() {
         icon: Terminal,
         run: () => setView("api"),
       },
-
-      // All 6 PLC Vendor Samples (1-click run)
       ...SAMPLE_PLC_PROJECTS.map((sample) => ({
         id: `sample-${sample.id}`,
         group: "Run Vendor Sample" as const,
@@ -961,8 +994,6 @@ export function ScanGuardApp() {
         disabled: isRunningAudit,
         run: () => handleRunSampleQuick(sample),
       })),
-
-      // Studio Actions
       {
         id: "action-ai-settings",
         group: "Studio Actions",
@@ -1016,8 +1047,6 @@ export function ScanGuardApp() {
             icon: Cloud,
             run: () => setAuthModalOpen(true),
           },
-
-      // Recent Audits (top 4)
       ...audits.slice(0, 4).map((record) => ({
         id: `audit-${record.id}`,
         group: "Recent Audits" as const,
@@ -1090,7 +1119,6 @@ export function ScanGuardApp() {
     [groupedCommands]
   );
 
-  // Clamp active index and ensure an enabled item is highlighted when list changes
   useEffect(() => {
     setCommandActiveIndex((prev) => {
       if (flatVisibleCommands.length === 0) return 0;
@@ -1101,7 +1129,6 @@ export function ScanGuardApp() {
     });
   }, [flatVisibleCommands]);
 
-  // Keep highlighted command row visible when navigating with arrow keys
   useEffect(() => {
     if (!commandOpen) return;
     const container = commandListRef.current;
@@ -1154,372 +1181,563 @@ export function ScanGuardApp() {
   };
 
   const currentViewMeta = VIEW_META[view];
-  const CurrentViewIcon = currentViewMeta.icon;
+  const aiStatusLabel = !aiConfig.enabled
+    ? "Offline"
+    : hasLiveAi
+      ? "Live API"
+      : "Preview";
+  const supabaseStatusLabel = authUser
+    ? cloudSyncStatus === "syncing"
+      ? "Syncing..."
+      : cloudSyncStatus === "error"
+        ? "Sync Retry"
+        : "Cloud Synced"
+    : "Local Mode";
+
+  const liveStatusText = isRunningAudit
+    ? "Analyzing PLC logic export..."
+    : isRefreshingAi
+      ? "Running AI semantic deep-review..."
+      : activeAudit
+        ? `Ready — ${currentViewMeta.title} [${activeAudit.project.projectName}]`
+        : `Ready — ${currentViewMeta.title}`;
+
+  const runMenuAction = (fn: () => void) => {
+    setOpenMenu(null);
+    fn();
+  };
 
   return (
-    <div className="flex min-h-screen bg-[#07090e] bg-industrial-grid text-zinc-100">
-      {/* Desktop Sticky Sidebar */}
-      <aside className="no-print hidden w-64 shrink-0 flex-col border-r border-white/[0.06] bg-[#080b12]/90 backdrop-blur-xl lg:sticky lg:top-0 lg:flex lg:h-screen">
-        {/* Brand Header */}
-        <div className="flex h-14 items-center gap-3 border-b border-white/[0.06] px-4">
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-amber-500/40 bg-gradient-to-br from-amber-500/25 to-amber-600/5 text-amber-400 shadow-[0_0_24px_-6px_rgba(245,158,11,0.6),inset_0_1px_0_rgba(255,255,255,0.16)]">
-            <ShieldCheck className="h-4 w-4" />
-          </div>
-          <div className="min-w-0">
-            <div className="font-display truncate text-sm font-bold tracking-tight text-zinc-50">
-              ScanGuard PLC
-            </div>
-            <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-zinc-500">
-              Controls Studio
-            </div>
-          </div>
-        </div>
-
-        {/* Grouped Navigation */}
-        <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
-          {NAV_GROUPS.map((group) => {
-            const items = navItems.filter((item) => item.group === group.id);
-            return (
-              <div key={group.id}>
-                <div className="mb-1.5 px-2.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500/90">
-                  {group.label}
-                </div>
-                <div className="space-y-0.5">
-                  {items.map((item) => {
-                    const Icon = item.icon;
-                    const active = view === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        disabled={item.disabled}
-                        onClick={() => setView(item.id)}
-                        className={`group relative flex w-full items-center justify-between rounded-xl px-3 py-2 text-xs font-medium transition-all duration-150 ${
-                          active
-                            ? "bg-gradient-to-r from-amber-500/[0.13] via-amber-500/[0.05] to-transparent font-semibold text-zinc-50 ring-1 ring-inset ring-amber-500/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-                            : item.disabled
-                              ? "cursor-not-allowed text-zinc-600"
-                              : "text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-100"
-                        }`}
-                      >
-                        {active ? (
-                          <span
-                            aria-hidden="true"
-                            className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-amber-400 shadow-[0_0_10px_rgba(245,158,11,0.9)]"
-                          />
-                        ) : null}
-                        <span className="flex min-w-0 items-center gap-2.5">
-                          <Icon
-                            className={`h-4 w-4 shrink-0 transition-colors ${
-                              active
-                                ? "text-amber-400"
-                                : item.disabled
-                                  ? "text-zinc-700"
-                                  : "text-zinc-500 group-hover:text-zinc-300"
-                            }`}
-                          />
-                          <span className="truncate">{item.label}</span>
-                        </span>
-                        {item.badge ? (
-                          <span
-                            className={`ml-2 shrink-0 rounded-full border px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${
-                              item.badgeTone === "score" && activeAudit
-                                ? scoreBadgeClass(activeAudit.healthScore)
-                                : "border-white/[0.08] bg-white/[0.04] text-zinc-300"
-                            }`}
-                          >
-                            {item.badge}
-                          </span>
-                        ) : null}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
-        </nav>
-
-        {/* Bottom Cloud Sync & AI Settings Cards */}
-        <div className="space-y-2 border-t border-white/[0.06] bg-zinc-950/35 p-3">
-          {/* Account / Cloud Sync Card */}
-          {authUser ? (
-            <div className="rounded-xl border border-emerald-500/25 bg-gradient-to-b from-emerald-500/[0.08] to-zinc-950/70 p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300">
-                  {cloudSyncStatus === "syncing" ? (
-                    <Loader2 className="h-3 w-3 animate-spin text-cyan-400" />
-                  ) : (
-                    <span
-                      className={`h-2 w-2 rounded-full ${
-                        cloudSyncStatus === "error"
-                          ? "bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)]"
-                          : "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]"
-                      }`}
-                    />
-                  )}
-                  {cloudSyncStatus === "syncing"
-                    ? "Syncing Cloud..."
-                    : cloudSyncStatus === "error"
-                      ? "Sync Retry Needed"
-                      : "Supabase Synced"}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => void handleSignOut()}
-                  className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-zinc-950/80 px-2 py-0.5 text-[10px] font-medium text-zinc-400 transition hover:border-white/[0.16] hover:text-zinc-100"
-                >
-                  <LogOut className="h-2.5 w-2.5" />
-                  Sign Out
-                </button>
-              </div>
-              <div
-                className="mt-1.5 truncate font-mono text-[10px] text-zinc-300"
-                title={authUser.email || authUser.id}
-              >
-                {authUser.email || "Authenticated Auditor"}
-              </div>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setAuthModalOpen(true)}
-              className="group flex w-full flex-col rounded-xl border border-white/[0.08] bg-white/[0.025] p-3 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition-all hover:border-cyan-500/35 hover:bg-white/[0.045]"
-            >
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-1.5 text-xs font-semibold text-zinc-200">
-                  {supabaseConfigured ? (
-                    <Cloud className="h-3.5 w-3.5 text-cyan-400" />
-                  ) : (
-                    <CloudOff className="h-3.5 w-3.5 text-zinc-400" />
-                  )}
-                  Sign In / Cloud Sync
-                </span>
-                <LogIn className="h-3.5 w-3.5 text-zinc-500 transition group-hover:translate-x-0.5 group-hover:text-cyan-300" />
-              </div>
-              <span className="mt-1 truncate font-mono text-[10px] text-zinc-500">
-                {supabaseConfigured
-                  ? "Sync audits, portals & keys"
-                  : "Local Mode • Setup Cloud Sync"}
-              </span>
-            </button>
-          )}
-
-          {/* AI Settings Card */}
-          <button
-            type="button"
-            onClick={() => openSettings("ai")}
-            className="group flex w-full flex-col rounded-xl border border-white/[0.08] bg-white/[0.025] p-3 text-left shadow-[inset_0_1px_0_rgba(255,255,255,0.05)] transition-all hover:border-amber-500/35 hover:bg-white/[0.045]"
-          >
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-xs font-semibold text-zinc-200">
-                <span
-                  className={`h-2 w-2 rounded-full ${
-                    !aiConfig.enabled
-                      ? "bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.85)]"
-                      : hasLiveAi
-                        ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.9)]"
-                        : "bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.85)]"
-                  }`}
-                />
-                {!aiConfig.enabled
-                  ? "Static Offline Mode"
-                  : hasLiveAi
-                    ? "Live AI API Ready"
-                    : "AI Preview Mode"}
-              </span>
-              <Settings className="h-3.5 w-3.5 text-zinc-500 transition group-hover:rotate-45 group-hover:text-amber-300" />
-            </div>
-            <span className="mt-1 truncate font-mono text-[10px] text-zinc-500">
-              {aiConfig.enabled ? aiConfig.model : "Zero external calls"}
+    <div
+      className={`win98-desktop min-h-screen lg:h-screen lg:overflow-hidden ${
+        isMaximized ? "p-0" : "p-0 md:p-2"
+      } print:h-auto print:overflow-visible print:bg-white print:p-0`}
+    >
+      {/* Full-Viewport Win98 MDI Application Window */}
+      <div className="win98-window flex min-h-screen w-full flex-col overflow-hidden shadow-[3px_3px_0_rgba(0,0,0,0.4)] lg:h-full lg:min-h-0 print:block print:h-auto print:min-h-0 print:overflow-visible print:border-0 print:bg-white print:shadow-none">
+        {/* 1. Classic Win98 Application Title Bar */}
+        <header className="no-print win98-titlebar flex items-center justify-between gap-2 px-2 py-1 text-xs">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center border border-[#ffffff]/50 bg-[#000080]">
+              <ShieldCheck className="h-3 w-3 text-[#ffff00]" />
             </span>
-          </button>
-        </div>
-      </aside>
-
-      {/* Main Studio Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Global Sticky Top Header Bar */}
-        <header className="no-print sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-white/[0.06] bg-zinc-950/75 px-4 backdrop-blur-xl lg:px-6">
-          {/* Left: Mobile Brand + Desktop Breadcrumb + Active Project Pill */}
-          <div className="flex min-w-0 items-center gap-2.5">
-            {/* Mobile Menu & Brand */}
-            <div className="flex items-center gap-2 lg:hidden">
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen((m) => !m)}
-                className="rounded-lg border border-white/[0.08] bg-white/[0.03] p-1.5 text-zinc-300 transition hover:bg-white/[0.07]"
-                aria-label="Toggle navigation menu"
-              >
-                {mobileMenuOpen ? (
-                  <X className="h-4 w-4" />
-                ) : (
-                  <Menu className="h-4 w-4" />
-                )}
-              </button>
-              <div className="flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-amber-400" />
-                <span className="font-display text-sm font-bold tracking-tight text-zinc-50">
-                  ScanGuard
-                </span>
-              </div>
-            </div>
-
-            {/* Desktop Breadcrumb */}
-            <div className="hidden items-center gap-1.5 text-xs lg:flex">
-              <span className="text-zinc-500">{currentViewMeta.groupLabel}</span>
-              <ChevronRight className="h-3.5 w-3.5 text-zinc-600" />
-              <span className="inline-flex items-center gap-1.5 font-semibold text-zinc-100">
-                <CurrentViewIcon className="h-3.5 w-3.5 text-amber-400" />
-                {currentViewMeta.title}
-              </span>
-            </div>
-
-            {/* Active Project Pill */}
+            <span className="truncate font-bold tracking-tight text-[#ffffff]">
+              ScanGuard PLC 98 — Industrial Code Audit Studio
+            </span>
             {activeAudit ? (
-              <button
-                type="button"
-                onClick={() => setView("workbench")}
-                title={`Active audit: ${activeAudit.project.projectName} (${activeAudit.project.platformLabel}) — Score ${activeAudit.healthScore}/100`}
-                className="hidden items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.03] py-1 pl-2.5 pr-2 text-xs transition hover:border-amber-500/35 hover:bg-white/[0.06] sm:inline-flex"
-              >
-                <span
-                  className={`h-1.5 w-1.5 shrink-0 rounded-full ${scoreDotClass(
-                    activeAudit.healthScore
-                  )}`}
-                />
-                <span className="max-w-[140px] truncate font-medium text-zinc-200 xl:max-w-[200px]">
-                  {activeAudit.project.projectName}
-                </span>
-                <span
-                  className={`rounded-full border px-1.5 py-0.5 font-mono text-[10px] font-semibold tabular-nums ${scoreBadgeClass(
-                    activeAudit.healthScore
-                  )}`}
-                >
-                  {activeAudit.healthScore}
-                </span>
-              </button>
+              <span className="hidden truncate font-normal text-[#dbeafe] md:inline">
+                — [{activeAudit.project.projectName} • {activeAudit.healthScore}/100]
+              </span>
             ) : null}
           </div>
 
-          {/* Right: ⌘K Trigger + Cloud Sync + AI Status + Primary New Audit CTA */}
-          <div className="flex items-center gap-2">
-            {/* Command Palette Trigger */}
+          {/* Raised Win98 Window Caption Buttons */}
+          <div className="flex shrink-0 items-center gap-0.5">
             <button
               type="button"
-              onClick={openCommandPalette}
-              className="group inline-flex items-center gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-2.5 py-1.5 text-xs text-zinc-400 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition hover:border-white/[0.16] hover:bg-white/[0.06] hover:text-zinc-200 sm:w-48 sm:justify-between xl:w-60"
-              aria-label="Open command palette"
-            >
-              <span className="flex items-center gap-2 truncate">
-                <Search className="h-3.5 w-3.5 shrink-0 text-zinc-500 group-hover:text-amber-400" />
-                <span className="hidden truncate sm:inline">
-                  Jump or run sample...
-                </span>
-              </span>
-              <kbd className="rounded-md border border-white/[0.1] bg-zinc-950/90 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-zinc-400 group-hover:text-zinc-200">
-                ⌘K
-              </kbd>
-            </button>
-
-            {/* Live Cloud Sync Badge */}
-            {authUser ? (
-              <button
-                type="button"
-                onClick={() => void loadAndMergeCloudAudits(true)}
-                title={`Signed in as ${authUser.email || authUser.id} — click to sync now`}
-                className="hidden items-center gap-1.5 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-[11px] font-medium text-emerald-300 transition hover:border-emerald-500/45 hover:bg-emerald-500/15 md:inline-flex"
-              >
-                {cloudSyncStatus === "syncing" ? (
-                  <Loader2 className="h-3 w-3 animate-spin text-cyan-300" />
-                ) : (
-                  <Cloud className="h-3 w-3 text-emerald-400" />
-                )}
-                <span>
-                  {cloudSyncStatus === "syncing"
-                    ? "Syncing"
-                    : cloudSyncStatus === "error"
-                      ? "Retry Sync"
-                      : "Synced"}
-                </span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setAuthModalOpen(true)}
-                title={
-                  supabaseConfigured
-                    ? "Sign in to enable Supabase cloud sync"
-                    : "Local storage mode — click to configure cloud sync"
-                }
-                className="hidden items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-300 transition hover:border-cyan-500/40 hover:bg-white/[0.06] md:inline-flex"
-              >
-                {supabaseConfigured ? (
-                  <Cloud className="h-3 w-3 text-cyan-400" />
-                ) : (
-                  <CloudOff className="h-3 w-3 text-zinc-500" />
-                )}
-                <span>{supabaseConfigured ? "Sign In" : "Local"}</span>
-              </button>
-            )}
-
-            {/* Live AI Status Badge */}
-            <button
-              type="button"
-              onClick={() => openSettings("ai")}
-              title={
-                aiConfig.enabled
-                  ? `AI Provider: ${aiConfig.provider} (${aiConfig.model})`
-                  : "Air-gapped static-only analysis (no external AI calls)"
+              onClick={() =>
+                pushToast({
+                  variant: "info",
+                  title: "ScanGuard PLC 98",
+                  description: "Workspace active — press Ctrl+K for quick command dialog.",
+                })
               }
-              className="hidden items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-300 transition hover:border-amber-500/40 hover:bg-white/[0.06] md:inline-flex"
+              className="win98-btn flex h-[18px] w-[18px] items-center justify-center p-0 font-mono text-[11px] font-bold leading-none text-[#000000]"
+              aria-label="Minimize window"
+              title="Minimize"
             >
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${
-                  !aiConfig.enabled
-                    ? "bg-cyan-400"
-                    : hasLiveAi
-                      ? "bg-emerald-400 shadow-[0_0_7px_rgba(52,211,153,0.9)]"
-                      : "bg-amber-400"
-                }`}
-              />
-              <span>
-                {!aiConfig.enabled
-                  ? "Offline"
-                  : hasLiveAi
-                    ? "Live AI"
-                    : "Preview AI"}
-              </span>
+              _
             </button>
-
-            {/* Primary New Audit CTA */}
             <button
               type="button"
-              onClick={() => setView("new")}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-b from-amber-400 to-amber-500 px-3 py-1.5 text-xs font-semibold text-zinc-950 shadow-[0_0_22px_-6px_rgba(245,158,11,0.75),inset_0_1px_0_rgba(255,255,255,0.4)] transition hover:from-amber-300 hover:to-amber-400"
+              onClick={() => setIsMaximized((m) => !m)}
+              className="win98-btn flex h-[18px] w-[18px] items-center justify-center p-0 font-mono text-[10px] font-bold leading-none text-[#000000]"
+              aria-label={isMaximized ? "Restore window" : "Maximize window"}
+              title={isMaximized ? "Restore Desktop Frame" : "Maximize"}
             >
-              {isRunningAudit ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Plus className="h-3.5 w-3.5 stroke-[2.5]" />
-              )}
-              <span>{isRunningAudit ? "Auditing..." : "New Audit"}</span>
+              □
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                pushToast({
+                  variant: "info",
+                  title: "Session Protected",
+                  description: "Use File -> New PLC Audit to start a new job.",
+                })
+              }
+              className="win98-btn ml-0.5 flex h-[18px] w-[18px] items-center justify-center p-0 text-[#000000]"
+              aria-label="Close window"
+              title="Close"
+            >
+              <X className="h-3 w-3 stroke-[2.75]" />
             </button>
           </div>
         </header>
 
-        {/* Mobile Collapsible Navigation Drawer */}
+        {/* 2. Classic Win98 Menu Bar */}
+        <div
+          ref={menuBarRef}
+          className="no-print relative z-40 flex items-center justify-between border-b border-[#808080] bg-[#c0c0c0] px-1.5 py-0.5 text-xs shadow-[0_1px_0_#ffffff]"
+        >
+          <div className="flex flex-wrap items-center gap-0.5" role="menubar">
+            {/* Mobile Explorer Toggle */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((m) => !m)}
+              className="win98-btn mr-1 inline-flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold lg:hidden"
+              aria-label="Toggle navigation menu"
+            >
+              {mobileMenuOpen ? <X className="h-3 w-3" /> : <Menu className="h-3 w-3" />}
+              Explorer
+            </button>
+
+            {/* FILE MENU */}
+            <div className="relative">
+              <button
+                type="button"
+                role="menuitem"
+                aria-expanded={openMenu === "file"}
+                onClick={() => setOpenMenu((m) => (m === "file" ? null : "file"))}
+                onMouseEnter={() => {
+                  if (openMenu) setOpenMenu("file");
+                }}
+                className={`px-2 py-0.5 text-[11px] ${
+                  openMenu === "file"
+                    ? "bg-[#000080] text-[#ffffff]"
+                    : "text-[#000000] hover:bg-[#000080] hover:text-[#ffffff]"
+                }`}
+              >
+                <span className="underline">F</span>ile
+              </button>
+              {openMenu === "file" ? (
+                <div className="win98-window absolute left-0 top-full z-50 mt-0.5 min-w-[205px] p-1 text-[11px] shadow-[3px_3px_0_rgba(0,0,0,0.4)]">
+                  <button
+                    type="button"
+                    onClick={() => runMenuAction(() => setView("new"))}
+                    className="flex w-full items-center justify-between px-2.5 py-1 text-left text-[#000000] hover:bg-[#000080] hover:text-[#ffffff]"
+                  >
+                    <span>New PLC Audit...</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!activeAudit}
+                    onClick={() => runMenuAction(triggerPrintReport)}
+                    className="flex w-full items-center justify-between px-2.5 py-1 text-left text-[#000000] hover:bg-[#000080] hover:text-[#ffffff] disabled:cursor-not-allowed disabled:text-[#808080] disabled:hover:bg-transparent"
+                  >
+                    <span>Print / Save Client PDF...</span>
+                    <span className="font-mono text-[10px]">Ctrl+P</span>
+                  </button>
+                  <div className="win98-divider my-1" />
+                  <button
+                    type="button"
+                    onClick={() => runMenuAction(() => setView("history"))}
+                    className="flex w-full items-center justify-between px-2.5 py-1 text-left text-[#000000] hover:bg-[#000080] hover:text-[#ffffff]"
+                  >
+                    <span>Open Client Portfolio</span>
+                    <span className="font-mono text-[10px]">{audits.length}</span>
+                  </button>
+                </div>
+              ) : null}
+            </div>
+
+            {/* AUDIT MENU */}
+            <div className="relative">
+              <button
+                type="button"
+                role="menuitem"
+                aria-expanded={openMenu === "audit"}
+                onClick={() => setOpenMenu((m) => (m === "audit" ? null : "audit"))}
+                onMouseEnter={() => {
+                  if (openMenu) setOpenMenu("audit");
+                }}
+                className={`px-2 py-0.5 text-[11px] ${
+                  openMenu === "audit"
+                    ? "bg-[#000080] text-[#ffffff]"
+                    : "text-[#000000] hover:bg-[#000080] hover:text-[#ffffff]"
+                }`}
+              >
+                <span className="underline">A</span>udit
+              </button>
+              {openMenu === "audit" ? (
+                <div className="win98-window absolute left-0 top-full z-50 mt-0.5 min-w-[225px] p-1 text-[11px] shadow-[3px_3px_0_rgba(0,0,0,0.4)]">
+                  <button
+                    type="button"
+                    disabled={!activeAudit}
+                    onClick={() => runMenuAction(() => setView("workbench"))}
+                    className="flex w-full items-center justify-between px-2.5 py-1 text-left text-[#000000] hover:bg-[#000080] hover:text-[#ffffff] disabled:cursor-not-allowed disabled:text-[#808080] disabled:hover:bg-transparent"
+                  >
+                    <span>Audit Workbench</span>
+                    {activeAudit ? (
+                      <span className="font-mono text-[10px]">
+                        {activeAudit.healthScore}/100
+                      </span>
+                    ) : null}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={!activeAudit}
+                    onClick={() => runMenuAction(() => setView("report"))}
+                    className="flex w-full items-center justify-between px-2.5 py-1 text-left text-[#000000] hover:bg-[#000080] hover:text-[#ffffff] disabled:cursor-not-allowed disabled:text-[#808080] disabled:hover:bg-transparent"
+                  >
+                    <span>Client PDF Report</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => runMenuAction(() => setView("history"))}
+                    className="flex w-full items-center justify-between px-2.5 py-1 text-left text-[#000000] hover:bg-[#000080] hover:text-[#ffffff]"
+                  >
+                    <span>Client Portfolio ({audits.length})</span>
+                  </button>
+                  <div className="win98-divider my-1" />
+                  <div className="px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#555555]">
+                    Quick-Run Vendor Sample
+                  </div>
+                  {SAMPLE_PLC_PROJECTS.slice(0, 3).map((sample) => (
+                    <button
+                      key={sample.id}
+                      type="button"
+                      disabled={isRunningAudit}
+                      onClick={() => runMenuAction(() => handleRunSampleQuick(sample))}
+                      className="flex w-full items-center justify-between gap-2 px-2.5 py-1 text-left text-[#000000] hover:bg-[#000080] hover:text-[#ffffff] disabled:text-[#808080]"
+                    >
+                      <span className="truncate">
+                        {PLATFORM_CATALOG[sample.platform].label}
+                      </span>
+                      <span className="font-mono text-[9px] uppercase">RUN</span>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+
+            {/* TOOLS MENU */}
+            <div className="relative">
+              <button
+                type="button"
+                role="menuitem"
+                aria-expanded={openMenu === "tools"}
+                onClick={() => setOpenMenu((m) => (m === "tools" ? null : "tools"))}
+                onMouseEnter={() => {
+                  if (openMenu) setOpenMenu("tools");
+                }}
+                className={`px-2 py-0.5 text-[11px] ${
+                  openMenu === "tools"
+                    ? "bg-[#000080] text-[#ffffff]"
+                    : "text-[#000000] hover:bg-[#000080] hover:text-[#ffffff]"
+                }`}
+              >
+                <span className="underline">T</span>ools
+              </button>
+              {openMenu === "tools" ? (
+                <div className="win98-window absolute left-0 top-full z-50 mt-0.5 min-w-[220px] p-1 text-[11px] shadow-[3px_3px_0_rgba(0,0,0,0.4)]">
+                  <button
+                    type="button"
+                    onClick={() => runMenuAction(() => setView("business"))}
+                    className="flex w-full items-center justify-between px-2.5 py-1 text-left text-[#000000] hover:bg-[#000080] hover:text-[#ffffff]"
+                  >
+                    <span>Business &amp; Scoping Kit</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => runMenuAction(() => setView("api"))}
+                    className="flex w-full items-center justify-between px-2.5 py-1 text-left text-[#000000] hover:bg-[#000080] hover:text-[#ffffff]"
+                  >
+                    <span>API Hub &amp; Playground</span>
+                  </button>
+                  <div className="win98-divider my-1" />
+                  <button
+                    type="button"
+                    onClick={() => runMenuAction(openCommandPalette)}
+                    className="flex w-full items-center justify-between px-2.5 py-1 text-left text-[#000000] hover:bg-[#000080] hover:text-[#ffffff]"
+                  >
+                    <span>Run Command...</span>
+                    <span className="font-mono text-[10px]">Ctrl+K</span>
+                  </button>
+                </div>
+              ) : null}
+            </div>
+
+            {/* SETTINGS MENU */}
+            <div className="relative">
+              <button
+                type="button"
+                role="menuitem"
+                aria-expanded={openMenu === "settings"}
+                onClick={() =>
+                  setOpenMenu((m) => (m === "settings" ? null : "settings"))
+                }
+                onMouseEnter={() => {
+                  if (openMenu) setOpenMenu("settings");
+                }}
+                className={`px-2 py-0.5 text-[11px] ${
+                  openMenu === "settings"
+                    ? "bg-[#000080] text-[#ffffff]"
+                    : "text-[#000000] hover:bg-[#000080] hover:text-[#ffffff]"
+                }`}
+              >
+                <span className="underline">S</span>ettings
+              </button>
+              {openMenu === "settings" ? (
+                <div className="win98-window absolute left-0 top-full z-50 mt-0.5 min-w-[225px] p-1 text-[11px] shadow-[3px_3px_0_rgba(0,0,0,0.4)]">
+                  <button
+                    type="button"
+                    onClick={() => runMenuAction(() => openSettings("ai"))}
+                    className="flex w-full items-center justify-between px-2.5 py-1 text-left text-[#000000] hover:bg-[#000080] hover:text-[#ffffff]"
+                  >
+                    <span>AI API Provider...</span>
+                    <span className="font-mono text-[10px]">{aiStatusLabel}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => runMenuAction(() => openSettings("branding"))}
+                    className="flex w-full items-center justify-between px-2.5 py-1 text-left text-[#000000] hover:bg-[#000080] hover:text-[#ffffff]"
+                  >
+                    <span>Audit Firm Branding...</span>
+                  </button>
+                  <div className="win98-divider my-1" />
+                  {authUser ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          runMenuAction(() => void loadAndMergeCloudAudits(true))
+                        }
+                        className="flex w-full items-center justify-between px-2.5 py-1 text-left text-[#000000] hover:bg-[#000080] hover:text-[#ffffff]"
+                      >
+                        <span>Sync Cloud Portfolio Now</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => runMenuAction(() => void handleSignOut())}
+                        className="flex w-full items-center justify-between px-2.5 py-1 text-left text-[#000000] hover:bg-[#000080] hover:text-[#ffffff]"
+                      >
+                        <span>Sign Out ({authUser.email || "Account"})</span>
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => runMenuAction(() => setAuthModalOpen(true))}
+                      className="flex w-full items-center justify-between px-2.5 py-1 text-left text-[#000000] hover:bg-[#000080] hover:text-[#ffffff]"
+                    >
+                      <span>Sign In / Cloud Sync...</span>
+                    </button>
+                  )}
+                </div>
+              ) : null}
+            </div>
+
+            {/* HELP MENU */}
+            <div className="relative">
+              <button
+                type="button"
+                role="menuitem"
+                aria-expanded={openMenu === "help"}
+                onClick={() => setOpenMenu((m) => (m === "help" ? null : "help"))}
+                onMouseEnter={() => {
+                  if (openMenu) setOpenMenu("help");
+                }}
+                className={`px-2 py-0.5 text-[11px] ${
+                  openMenu === "help"
+                    ? "bg-[#000080] text-[#ffffff]"
+                    : "text-[#000000] hover:bg-[#000080] hover:text-[#ffffff]"
+                }`}
+              >
+                <span className="underline">H</span>elp
+              </button>
+              {openMenu === "help" ? (
+                <div className="win98-window absolute left-0 top-full z-50 mt-0.5 min-w-[205px] p-1 text-[11px] shadow-[3px_3px_0_rgba(0,0,0,0.4)]">
+                  <button
+                    type="button"
+                    onClick={() => runMenuAction(() => setAboutOpen(true))}
+                    className="flex w-full items-center justify-between px-2.5 py-1 text-left text-[#000000] hover:bg-[#000080] hover:text-[#ffffff]"
+                  >
+                    <span>About ScanGuard 98...</span>
+                  </button>
+                </div>
+              ) : null}
+            </div>
+          </div>
+
+          <span className="hidden pr-1 font-mono text-[10px] text-[#404040] xl:inline">
+            IEC 61131-3 • 7 PLC VENDORS
+          </span>
+        </div>
+
+        {/* 3. Classic Win98 Raised Icon Toolbar */}
+        <div className="no-print flex flex-wrap items-center gap-1 border-b border-[#808080] bg-[#c0c0c0] px-1.5 py-1 shadow-[0_1px_0_#ffffff]">
+          <button
+            type="button"
+            onClick={() => setView("new")}
+            className={`inline-flex items-center gap-1.5 px-2 py-1 text-[11px] ${
+              view === "new" ? "win98-btn-pressed font-bold" : "win98-btn"
+            }`}
+            title="Start a new PLC code audit"
+          >
+            {isRunningAudit ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#000080]" />
+            ) : (
+              <PlusCircle className="h-3.5 w-3.5 text-[#008000]" />
+            )}
+            <span>{isRunningAudit ? "Auditing..." : "New Audit"}</span>
+          </button>
+
+          <button
+            type="button"
+            disabled={!activeAudit}
+            onClick={() => setView("workbench")}
+            className={`inline-flex items-center gap-1.5 px-2 py-1 text-[11px] ${
+              view === "workbench" ? "win98-btn-pressed font-bold" : "win98-btn"
+            }`}
+            title="Inspect findings, code, tags & AI copilot"
+          >
+            <Activity className="h-3.5 w-3.5 text-[#000080]" />
+            <span>Workbench</span>
+            {activeAudit ? (
+              <span className="border border-[#808080] bg-[#ffffff] px-1 font-mono text-[10px] font-bold text-[#000080]">
+                {activeAudit.healthScore}
+              </span>
+            ) : null}
+          </button>
+
+          <button
+            type="button"
+            disabled={!activeAudit}
+            onClick={() => setView("report")}
+            className={`inline-flex items-center gap-1.5 px-2 py-1 text-[11px] ${
+              view === "report" ? "win98-btn-pressed font-bold" : "win98-btn"
+            }`}
+            title="View & print white-label Client PDF Report"
+          >
+            <FileText className="h-3.5 w-3.5 text-[#990000]" />
+            <span>Client PDF</span>
+          </button>
+
+          <div className="win98-vdivider mx-0.5 my-0.5 hidden sm:block" />
+
+          <button
+            type="button"
+            onClick={() => setView("history")}
+            className={`inline-flex items-center gap-1.5 px-2 py-1 text-[11px] ${
+              view === "history" ? "win98-btn-pressed font-bold" : "win98-btn"
+            }`}
+            title="Browse saved client audit portfolio"
+          >
+            <FolderClock className="h-3.5 w-3.5 text-[#805500]" />
+            <span>Portfolio</span>
+            {audits.length > 0 ? (
+              <span className="border border-[#808080] bg-[#ffffff] px-1 font-mono text-[10px] font-bold text-[#000000]">
+                {audits.length}
+              </span>
+            ) : null}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setView("business")}
+            className={`inline-flex items-center gap-1.5 px-2 py-1 text-[11px] ${
+              view === "business" ? "win98-btn-pressed font-bold" : "win98-btn"
+            }`}
+            title="Pricing calculator, SOW generator & client export guides"
+          >
+            <Briefcase className="h-3.5 w-3.5 text-[#000080]" />
+            <span>Business Kit</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setView("api")}
+            className={`inline-flex items-center gap-1.5 px-2 py-1 text-[11px] ${
+              view === "api" ? "win98-btn-pressed font-bold" : "win98-btn"
+            }`}
+            title="REST API playground, streaming AI & scoped keys"
+          >
+            <Terminal className="h-3.5 w-3.5 text-[#006600]" />
+            <span>API Hub</span>
+          </button>
+
+          <div className="win98-vdivider mx-0.5 my-0.5 hidden sm:block" />
+
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            className="win98-btn inline-flex items-center gap-1.5 px-2 py-1 text-[11px]"
+            aria-label="Open command palette"
+            title="Run Command or Launch Sample (Ctrl+K)"
+          >
+            <Search className="h-3.5 w-3.5 text-[#000080]" />
+            <span>Run</span>
+            <kbd className="border border-[#808080] bg-[#ffffff] px-1 font-mono text-[9px] text-[#000000]">
+              Ctrl+K
+            </kbd>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => openSettings("ai")}
+            className="win98-btn inline-flex items-center gap-1.5 px-2 py-1 text-[11px]"
+            title="Configure AI provider, API keys & audit firm branding"
+          >
+            <Settings className="h-3.5 w-3.5 text-[#404040]" />
+            <span>AI Settings</span>
+            <span
+              className={`h-2 w-2 border ${
+                !aiConfig.enabled
+                  ? "border-[#004d4d] bg-[#008080]"
+                  : hasLiveAi
+                    ? "border-[#004d00] bg-[#00a000]"
+                    : "border-[#805500] bg-[#cc8800]"
+              }`}
+              aria-hidden="true"
+            />
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              authUser ? void loadAndMergeCloudAudits(true) : setAuthModalOpen(true)
+            }
+            className="win98-btn inline-flex items-center gap-1.5 px-2 py-1 text-[11px]"
+            title={
+              authUser
+                ? `Signed in as ${authUser.email || authUser.id} — click to sync cloud portfolio`
+                : "Sign in to enable Supabase cloud sync"
+            }
+          >
+            {cloudSyncStatus === "syncing" ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin text-[#000080]" />
+            ) : authUser || supabaseConfigured ? (
+              <Cloud className="h-3.5 w-3.5 text-[#000080]" />
+            ) : (
+              <CloudOff className="h-3.5 w-3.5 text-[#555555]" />
+            )}
+            <span>Cloud Sync</span>
+            {authUser ? (
+              <span
+                className={`h-2 w-2 border ${
+                  cloudSyncStatus === "error"
+                    ? "border-[#804000] bg-[#cc6600]"
+                    : "border-[#004d00] bg-[#00a000]"
+                }`}
+                aria-hidden="true"
+              />
+            ) : null}
+          </button>
+        </div>
+
+        {/* Mobile Collapsible Win98 Explorer Drawer */}
         {mobileMenuOpen ? (
-          <div className="no-print border-b border-white/[0.07] bg-[#0a0d14]/95 p-3 backdrop-blur-xl lg:hidden">
-            <div className="space-y-3">
+          <div className="no-print border-b-2 border-[#808080] bg-[#c0c0c0] p-2 lg:hidden">
+            <div className="win98-sunken space-y-2 p-2">
               {NAV_GROUPS.map((group) => {
                 const items = navItems.filter((item) => item.group === group.id);
                 return (
                   <div key={group.id}>
-                    <div className="mb-1 px-2 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
+                    <div className="mb-1 font-mono text-[10px] font-bold uppercase text-[#404040]">
                       {group.label}
                     </div>
-                    <div className="grid grid-cols-2 gap-1.5">
+                    <div className="grid grid-cols-2 gap-1">
                       {items.map((item) => {
                         const Icon = item.icon;
                         const active = view === item.id;
@@ -1532,15 +1750,15 @@ export function ScanGuardApp() {
                               setView(item.id);
                               setMobileMenuOpen(false);
                             }}
-                            className={`flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                            className={`flex items-center gap-1.5 px-2 py-1 text-left text-[11px] ${
                               active
-                                ? "bg-amber-500/15 text-amber-200 ring-1 ring-amber-500/35"
+                                ? "bg-[#000080] font-bold text-[#ffffff]"
                                 : item.disabled
-                                  ? "cursor-not-allowed text-zinc-600"
-                                  : "text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100"
+                                  ? "cursor-not-allowed text-[#808080]"
+                                  : "text-[#000000] hover:bg-[#dfdfdf]"
                             }`}
                           >
-                            <Icon className="h-4 w-4 shrink-0" />
+                            <Icon className="h-3.5 w-3.5 shrink-0" />
                             <span className="truncate">{item.shortLabel}</span>
                           </button>
                         );
@@ -1550,7 +1768,9 @@ export function ScanGuardApp() {
                 );
               })}
 
-              <div className="flex items-center gap-2 border-t border-white/[0.06] pt-2.5">
+              <div className="win98-divider my-1" />
+
+              <div className="flex items-center gap-1.5">
                 {authUser ? (
                   <button
                     type="button"
@@ -1558,7 +1778,7 @@ export function ScanGuardApp() {
                       setMobileMenuOpen(false);
                       void handleSignOut();
                     }}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-semibold text-emerald-300"
+                    className="win98-btn inline-flex flex-1 items-center justify-center gap-1 px-2 py-1 text-[11px]"
                   >
                     <LogOut className="h-3.5 w-3.5" />
                     Sign Out
@@ -1570,9 +1790,9 @@ export function ScanGuardApp() {
                       setMobileMenuOpen(false);
                       setAuthModalOpen(true);
                     }}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs font-semibold text-zinc-200"
+                    className="win98-btn inline-flex flex-1 items-center justify-center gap-1 px-2 py-1 text-[11px]"
                   >
-                    <Cloud className="h-3.5 w-3.5 text-cyan-400" />
+                    <Cloud className="h-3.5 w-3.5 text-[#000080]" />
                     Sign In / Sync
                   </button>
                 )}
@@ -1582,9 +1802,9 @@ export function ScanGuardApp() {
                     setMobileMenuOpen(false);
                     openSettings("ai");
                   }}
-                  className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs font-semibold text-zinc-200"
+                  className="win98-btn inline-flex flex-1 items-center justify-center gap-1 px-2 py-1 text-[11px]"
                 >
-                  <Settings className="h-3.5 w-3.5 text-amber-400" />
+                  <Settings className="h-3.5 w-3.5" />
                   AI Settings
                 </button>
               </div>
@@ -1592,100 +1812,424 @@ export function ScanGuardApp() {
           </div>
         ) : null}
 
-        {/* View Switcher */}
-        <main className="flex-1 overflow-y-auto">
-          {view === "new" ? (
-            <NewAuditView
-              aiConfig={aiConfig}
-              serverConfiguredProviders={serverConfiguredProviders}
-              isRunning={isRunningAudit}
-              errorMessage={errorMessage}
-              onRunAudit={(p) => void handleRunAudit(p)}
-              onOpenSettings={() => openSettings("ai")}
-            />
-          ) : null}
+        {/* 4. MDI Workspace Body: Left Explorer Tree + Main Content Pane */}
+        <div className="flex min-h-0 flex-1 overflow-hidden bg-[#c0c0c0] print:block print:overflow-visible print:bg-white">
+          {/* Classic Win98 Left Explorer Sidebar */}
+          <aside className="no-print hidden w-56 shrink-0 flex-col gap-1.5 border-r-2 border-r-[#808080] bg-[#c0c0c0] p-1.5 lg:flex xl:w-60">
+            {/* Explorer Pane Header */}
+            <div className="win98-raised flex items-center justify-between px-2 py-1 text-[11px] font-bold text-[#000000]">
+              <span className="flex items-center gap-1.5">
+                <FolderOpen className="h-3.5 w-3.5 text-[#cc9900]" />
+                Project Explorer
+              </span>
+              <span className="font-mono text-[9px] text-[#404040]">PLC98</span>
+            </div>
 
-          {view === "workbench" && activeAudit ? (
-            <AuditWorkbench
-              key={activeAudit.id}
-              audit={activeAudit}
-              aiConfig={aiConfig}
-              isRefreshingAi={isRefreshingAi}
-              isSignedIn={Boolean(authUser)}
-              supabaseConfigured={supabaseConfigured}
-              onUpdateFinding={handleUpdateFinding}
-              onRerunAiReview={() => void handleRerunAiReview()}
-              onOpenReport={() => setView("report")}
-              onOpenSettings={() => openSettings("ai")}
-              onOpenAuth={() => setAuthModalOpen(true)}
-              onEnsureCloudSync={syncCreateAudit}
-            />
-          ) : null}
+            {/* Sunken White Tree View */}
+            <nav
+              aria-label="Project Explorer Navigation"
+              className="win98-sunken min-h-0 flex-1 overflow-y-auto p-1.5 text-[11px]"
+            >
+              {/* Root Node */}
+              <div className="flex items-center gap-1.5 px-1 py-0.5 font-bold text-[#000000]">
+                <span className="inline-flex h-3 w-3 items-center justify-center border border-[#808080] bg-[#ffffff] font-mono text-[9px] leading-none text-[#000000]">
+                  -
+                </span>
+                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#000080]" />
+                <span className="truncate">ScanGuard Studio</span>
+              </div>
 
-          {view === "report" && activeAudit ? (
-            <ClientReportView
-              audit={activeAudit}
-              branding={branding}
-              onBackToWorkbench={() => setView("workbench")}
-              onEditBranding={() => openSettings("branding")}
-            />
-          ) : null}
+              {/* Tree Branches */}
+              <div className="ml-2 border-l border-dotted border-[#808080] pl-2 pt-1">
+                {NAV_GROUPS.map((group) => {
+                  const items = navItems.filter((item) => item.group === group.id);
+                  return (
+                    <div key={group.id} className="mb-2">
+                      <div className="flex items-center gap-1.5 py-0.5 font-bold text-[#333333]">
+                        <span className="inline-flex h-3 w-3 items-center justify-center border border-[#808080] bg-[#ffffff] font-mono text-[9px] leading-none">
+                          -
+                        </span>
+                        <FolderOpen className="h-3.5 w-3.5 shrink-0 text-[#cc9900]" />
+                        <span className="truncate">{group.label}</span>
+                      </div>
+                      <div className="ml-1.5 border-l border-dotted border-[#808080] pl-2">
+                        {items.map((item) => {
+                          const Icon = item.icon;
+                          const active = view === item.id;
+                          return (
+                            <button
+                              key={item.id}
+                              type="button"
+                              disabled={item.disabled}
+                              onClick={() => setView(item.id)}
+                              className={`flex w-full items-center justify-between gap-1 px-1.5 py-1 text-left ${
+                                active
+                                  ? "bg-[#000080] font-bold text-[#ffffff]"
+                                  : item.disabled
+                                    ? "cursor-not-allowed text-[#808080]"
+                                    : "text-[#000000] hover:bg-[#e6eeff]"
+                              }`}
+                            >
+                              <span className="flex min-w-0 items-center gap-1.5">
+                                <Icon
+                                  className={`h-3.5 w-3.5 shrink-0 ${
+                                    active
+                                      ? "text-[#ffff00]"
+                                      : item.disabled
+                                        ? "text-[#808080]"
+                                        : "text-[#000080]"
+                                  }`}
+                                />
+                                <span className="truncate">{item.label}</span>
+                              </span>
+                              {item.badge ? (
+                                <span
+                                  className={`shrink-0 border px-1 font-mono text-[9px] font-bold tabular-nums ${
+                                    active
+                                      ? "border-[#ffffff]/60 bg-[#000080] text-[#ffffff]"
+                                      : "border-[#808080] bg-[#dfdfdf] text-[#000000]"
+                                  }`}
+                                >
+                                  {item.badge}
+                                </span>
+                              ) : null}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
 
-          {view === "history" ? (
-            <ClientHistoryView
-              audits={audits}
-              activeAuditId={activeAuditId}
-              onSelectAudit={(audit, target) => {
-                setActiveAuditId(audit.id);
-                setView(target);
-              }}
-              onDeleteAudit={handleDeleteAudit}
-              onNewAudit={() => setView("new")}
-            />
-          ) : null}
+                {/* Recent Saved Audits Tree Folder */}
+                <div className="mt-2 border-t border-dotted border-[#c0c0c0] pt-1.5">
+                  <div className="flex items-center gap-1.5 py-0.5 font-bold text-[#333333]">
+                    <span className="inline-flex h-3 w-3 items-center justify-center border border-[#808080] bg-[#ffffff] font-mono text-[9px] leading-none">
+                      -
+                    </span>
+                    <FolderClock className="h-3.5 w-3.5 shrink-0 text-[#cc9900]" />
+                    <span className="truncate">Recent Audits ({audits.length})</span>
+                  </div>
+                  <div className="ml-1.5 border-l border-dotted border-[#808080] pl-2">
+                    {audits.length === 0 ? (
+                      <div className="px-1.5 py-1 text-[10px] italic text-[#666666]">
+                        (No saved audits yet)
+                      </div>
+                    ) : (
+                      audits.slice(0, 6).map((record) => {
+                        const isSelected =
+                          activeAuditId === record.id &&
+                          (view === "workbench" || view === "report");
+                        return (
+                          <button
+                            key={record.id}
+                            type="button"
+                            onClick={() => {
+                              setActiveAuditId(record.id);
+                              setView("workbench");
+                            }}
+                            title={`${record.project.projectName} — ${record.clientName} (${record.healthScore}/100)`}
+                            className={`flex w-full items-center justify-between gap-1 px-1.5 py-1 text-left ${
+                              isSelected
+                                ? "bg-[#000080] font-bold text-[#ffffff]"
+                                : "text-[#000000] hover:bg-[#e6eeff]"
+                            }`}
+                          >
+                            <span className="flex min-w-0 items-center gap-1.5">
+                              <FileCode
+                                className={`h-3 w-3 shrink-0 ${
+                                  isSelected ? "text-[#ffff00]" : "text-[#404040]"
+                                }`}
+                              />
+                              <span
+                                className={`h-2 w-2 shrink-0 border ${scoreLedClass(
+                                  record.healthScore
+                                )}`}
+                              />
+                              <span className="truncate">
+                                {record.project.projectName}
+                              </span>
+                            </span>
+                            <span
+                              className={`shrink-0 font-mono text-[10px] font-bold tabular-nums ${
+                                isSelected ? "text-[#ffff00]" : "text-[#404040]"
+                              }`}
+                            >
+                              {record.healthScore}
+                            </span>
+                          </button>
+                        );
+                      })
+                    )}
+                  </div>
+                </div>
+              </div>
+            </nav>
 
-          {view === "business" ? (
-            <BusinessToolkitView
-              activeAudit={activeAudit}
-              branding={branding}
-              aiConfig={aiConfig}
-              onOpenSettings={() => openSettings("ai")}
-            />
-          ) : null}
+            {/* Bottom Recessed Cloud Sync & AI Mode Cards */}
+            <div className="space-y-1.5">
+              {/* Cloud Sync Card */}
+              {authUser ? (
+                <div className="win98-sunken-gray p-2 text-[11px]">
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="inline-flex items-center gap-1.5 font-bold text-[#000000]">
+                      {cloudSyncStatus === "syncing" ? (
+                        <Loader2 className="h-3 w-3 animate-spin text-[#000080]" />
+                      ) : (
+                        <span
+                          className={`h-2 w-2 border ${
+                            cloudSyncStatus === "error"
+                              ? "border-[#804000] bg-[#cc6600]"
+                              : "border-[#004d00] bg-[#00a000]"
+                          }`}
+                        />
+                      )}
+                      {cloudSyncStatus === "syncing"
+                        ? "Syncing..."
+                        : cloudSyncStatus === "error"
+                          ? "Retry Sync"
+                          : "Supabase Synced"}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => void handleSignOut()}
+                      className="win98-btn inline-flex items-center gap-1 px-1.5 py-0.5 text-[10px]"
+                    >
+                      <LogOut className="h-2.5 w-2.5" />
+                      Out
+                    </button>
+                  </div>
+                  <div
+                    className="mt-1 truncate font-mono text-[10px] text-[#333333]"
+                    title={authUser.email || authUser.id}
+                  >
+                    {authUser.email || "Authenticated Auditor"}
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setAuthModalOpen(true)}
+                  className="win98-sunken-gray flex w-full flex-col p-2 text-left hover:bg-[#cbcbcb]"
+                >
+                  <div className="flex items-center justify-between text-[11px] font-bold text-[#000000]">
+                    <span className="flex items-center gap-1.5">
+                      {supabaseConfigured ? (
+                        <Cloud className="h-3.5 w-3.5 text-[#000080]" />
+                      ) : (
+                        <CloudOff className="h-3.5 w-3.5 text-[#555555]" />
+                      )}
+                      Sign In / Cloud Sync
+                    </span>
+                    <LogIn className="h-3 w-3 text-[#404040]" />
+                  </div>
+                  <span className="mt-0.5 truncate font-mono text-[10px] text-[#404040]">
+                    {supabaseConfigured
+                      ? "Sync audits, portals & keys"
+                      : "Local Mode • Setup Cloud"}
+                  </span>
+                </button>
+              )}
 
-          {view === "api" ? (
-            <ApiPlaygroundView
-              aiConfig={aiConfig}
-              isSignedIn={Boolean(authUser)}
-              supabaseConfigured={supabaseConfigured}
-              userEmail={authUser?.email ?? null}
-              onOpenAuth={() => setAuthModalOpen(true)}
-              onImportApiResult={(record) => {
-                const next = [
-                  record,
-                  ...auditsRef.current.filter((a) => a.id !== record.id),
-                ];
-                persistAudits(next);
-                setActiveAuditId(record.id);
-                setView("workbench");
-                pushToast({
-                  variant: "success",
-                  title: "Imported API audit",
-                  description: `${record.project.projectName} • Score ${record.healthScore}/100`,
-                });
-                if (authUser) {
-                  void syncCreateAudit(record);
-                }
-              }}
+              {/* AI Engine Mode Card */}
+              <button
+                type="button"
+                onClick={() => openSettings("ai")}
+                className="win98-sunken-gray flex w-full flex-col p-2 text-left hover:bg-[#cbcbcb]"
+              >
+                <div className="flex items-center justify-between text-[11px] font-bold text-[#000000]">
+                  <span className="flex items-center gap-1.5">
+                    <span
+                      className={`h-2 w-2 border ${
+                        !aiConfig.enabled
+                          ? "border-[#004d4d] bg-[#008080]"
+                          : hasLiveAi
+                            ? "border-[#004d00] bg-[#00a000]"
+                            : "border-[#805500] bg-[#cc8800]"
+                      }`}
+                    />
+                    {!aiConfig.enabled
+                      ? "Static Offline Mode"
+                      : hasLiveAi
+                        ? "Live AI API Ready"
+                        : "AI Preview Mode"}
+                  </span>
+                  <Settings className="h-3 w-3 text-[#404040]" />
+                </div>
+                <span className="mt-0.5 truncate font-mono text-[10px] text-[#404040]">
+                  {aiConfig.enabled ? aiConfig.model : "Zero external calls"}
+                </span>
+              </button>
+            </div>
+          </aside>
+
+          {/* Main Active View Pane */}
+          <main
+            ref={mainRef}
+            className="min-w-0 flex-1 overflow-y-auto bg-[#c0c0c0] print:overflow-visible print:bg-white"
+          >
+            {view === "new" ? (
+              <NewAuditView
+                aiConfig={aiConfig}
+                serverConfiguredProviders={serverConfiguredProviders}
+                isRunning={isRunningAudit}
+                errorMessage={errorMessage}
+                onRunAudit={(p) => void handleRunAudit(p)}
+                onOpenSettings={() => openSettings("ai")}
+              />
+            ) : null}
+
+            {view === "workbench" && activeAudit ? (
+              <AuditWorkbench
+                key={activeAudit.id}
+                audit={activeAudit}
+                aiConfig={aiConfig}
+                isRefreshingAi={isRefreshingAi}
+                isSignedIn={Boolean(authUser)}
+                supabaseConfigured={supabaseConfigured}
+                onUpdateFinding={handleUpdateFinding}
+                onRerunAiReview={() => void handleRerunAiReview()}
+                onOpenReport={() => setView("report")}
+                onOpenSettings={() => openSettings("ai")}
+                onOpenAuth={() => setAuthModalOpen(true)}
+                onEnsureCloudSync={syncCreateAudit}
+              />
+            ) : null}
+
+            {view === "report" && activeAudit ? (
+              <ClientReportView
+                audit={activeAudit}
+                branding={branding}
+                onBackToWorkbench={() => setView("workbench")}
+                onEditBranding={() => openSettings("branding")}
+              />
+            ) : null}
+
+            {view === "history" ? (
+              <ClientHistoryView
+                audits={audits}
+                activeAuditId={activeAuditId}
+                onSelectAudit={(audit, target) => {
+                  setActiveAuditId(audit.id);
+                  setView(target);
+                }}
+                onDeleteAudit={handleDeleteAudit}
+                onNewAudit={() => setView("new")}
+              />
+            ) : null}
+
+            {view === "business" ? (
+              <BusinessToolkitView
+                activeAudit={activeAudit}
+                branding={branding}
+                aiConfig={aiConfig}
+                onOpenSettings={() => openSettings("ai")}
+              />
+            ) : null}
+
+            {view === "api" ? (
+              <ApiPlaygroundView
+                aiConfig={aiConfig}
+                isSignedIn={Boolean(authUser)}
+                supabaseConfigured={supabaseConfigured}
+                userEmail={authUser?.email ?? null}
+                onOpenAuth={() => setAuthModalOpen(true)}
+                onImportApiResult={(record) => {
+                  const next = [
+                    record,
+                    ...auditsRef.current.filter((a) => a.id !== record.id),
+                  ];
+                  persistAudits(next);
+                  setActiveAuditId(record.id);
+                  setView("workbench");
+                  pushToast({
+                    variant: "success",
+                    title: "Imported API audit",
+                    description: `${record.project.projectName} • Score ${record.healthScore}/100`,
+                  });
+                  if (authUser) {
+                    void syncCreateAudit(record);
+                  }
+                }}
+              />
+            ) : null}
+          </main>
+        </div>
+
+        {/* 5. Classic Win98 Bottom Status Bar */}
+        <footer className="no-print flex flex-wrap items-center gap-1 border-t border-[#808080] bg-[#c0c0c0] px-1.5 py-1 text-[11px] shadow-[inset_0_1px_0_#ffffff]">
+          <div className="win98-status-cell flex min-w-[160px] flex-1 items-center gap-1.5 truncate px-2 py-0.5">
+            {isRunningAudit || isRefreshingAi ? (
+              <Loader2 className="h-3 w-3 shrink-0 animate-spin text-[#000080]" />
+            ) : (
+              <span className="h-2 w-2 shrink-0 border border-[#004d00] bg-[#00a000]" />
+            )}
+            <span className="truncate">{liveStatusText}</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => openSettings("ai")}
+            className="win98-status-cell inline-flex items-center gap-1.5 px-2 py-0.5 hover:bg-[#cbcbcb]"
+            title="Click to configure AI provider"
+          >
+            <span
+              className={`h-2 w-2 shrink-0 border ${
+                !aiConfig.enabled
+                  ? "border-[#004d4d] bg-[#008080]"
+                  : hasLiveAi
+                    ? "border-[#004d00] bg-[#00a000]"
+                    : "border-[#805500] bg-[#cc8800]"
+              }`}
             />
-          ) : null}
-        </main>
+            <span>AI: {aiStatusLabel}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              authUser ? void loadAndMergeCloudAudits(true) : setAuthModalOpen(true)
+            }
+            className="win98-status-cell inline-flex items-center gap-1.5 px-2 py-0.5 hover:bg-[#cbcbcb]"
+            title={
+              authUser
+                ? "Click to sync cloud portfolio now"
+                : "Click to sign in to Supabase Cloud Sync"
+            }
+          >
+            {authUser ? (
+              <Cloud className="h-3 w-3 text-[#000080]" />
+            ) : (
+              <CloudOff className="h-3 w-3 text-[#555555]" />
+            )}
+            <span>{supabaseStatusLabel}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setView("history")}
+            className="win98-status-cell inline-flex items-center gap-1 px-2 py-0.5 font-mono text-[10px] hover:bg-[#cbcbcb]"
+            title="Open Client Portfolio"
+          >
+            Audits: {audits.length}
+          </button>
+
+          {/* Authentic Win98 bottom-right diagonal resize grip */}
+          <div
+            aria-hidden="true"
+            className="hidden h-3.5 w-3.5 shrink-0 sm:block"
+            style={{
+              backgroundImage:
+                "repeating-linear-gradient(135deg, transparent 0 2px, #808080 2px 3px, #ffffff 3px 4px)",
+            }}
+          />
+        </footer>
       </div>
 
-      {/* ⌘K Command Palette Modal */}
+      {/* Win98 "Run..." Command Dialog (Cmd/Ctrl+K) */}
       {commandOpen ? (
         <div
-          className="no-print fixed inset-0 z-50 flex items-start justify-center bg-black/70 px-4 pt-[12vh] backdrop-blur-md"
+          className="no-print fixed inset-0 z-50 flex items-start justify-center bg-black/45 px-3 pt-[10vh]"
           onClick={(e) => {
             if (e.target === e.currentTarget) setCommandOpen(false);
           }}
@@ -1694,200 +2238,311 @@ export function ScanGuardApp() {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="Command palette"
-            className="glass-panel animate-scale-in relative flex max-h-[72vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl"
+            aria-label="Run command dialog"
+            className="win98-window flex max-h-[76vh] w-full max-w-xl flex-col shadow-[4px_4px_0_rgba(0,0,0,0.45)]"
           >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/55 to-transparent"
-            />
-
-            {/* Search Input */}
-            <div className="flex items-center gap-3 border-b border-white/[0.07] px-4 py-3.5">
-              <Search className="h-4 w-4 shrink-0 text-amber-400" />
-              <input
-                ref={commandInputRef}
-                type="text"
-                value={commandQuery}
-                onChange={(e) => {
-                  setCommandQuery(e.target.value);
-                  setCommandActiveIndex(0);
-                }}
-                placeholder="Jump to a view, run any of the 6 PLC vendor samples, open settings..."
-                className="w-full bg-transparent text-sm text-zinc-100 placeholder:text-zinc-500 focus:outline-none"
-              />
-              {commandQuery ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCommandQuery("");
-                    setCommandActiveIndex(0);
-                    commandInputRef.current?.focus();
-                  }}
-                  className="rounded-md p-1 text-zinc-500 transition hover:bg-white/[0.06] hover:text-zinc-200"
-                  aria-label="Clear search"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              ) : null}
-              <kbd className="rounded-md border border-white/[0.1] bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-zinc-400">
-                ESC
-              </kbd>
-            </div>
-
-            {/* Command Results */}
-            <div ref={commandListRef} className="flex-1 overflow-y-auto p-2">
-              {groupedCommands.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <Sparkles className="h-6 w-6 text-zinc-600" />
-                  <p className="mt-2 text-xs font-medium text-zinc-300">
-                    No matching commands for &ldquo;{commandQuery}&rdquo;
-                  </p>
-                  <p className="mt-1 text-[11px] text-zinc-500">
-                    Try searching Rockwell, Siemens, Schneider, PDF, Settings, or API
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-3 py-1">
-                  {groupedCommands.map((section) => (
-                    <div key={section.group}>
-                      <div className="px-3 pb-1.5 pt-1 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-500">
-                        {section.group}
-                      </div>
-                      <div className="space-y-0.5">
-                        {section.items.map(({ action, flatIndex }) => {
-                          const Icon = action.icon;
-                          const isSelected = flatIndex === commandActiveIndex;
-                          return (
-                            <button
-                              key={action.id}
-                              type="button"
-                              data-cmd-index={flatIndex}
-                              disabled={action.disabled}
-                              onMouseEnter={() => setCommandActiveIndex(flatIndex)}
-                              onClick={() => executeCommand(action)}
-                              className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition ${
-                                action.disabled
-                                  ? "cursor-not-allowed opacity-45"
-                                  : isSelected
-                                    ? "bg-amber-500/[0.12] text-zinc-50 ring-1 ring-inset ring-amber-500/35"
-                                    : "text-zinc-300 hover:bg-white/[0.04]"
-                              }`}
-                            >
-                              <div className="flex min-w-0 items-center gap-3">
-                                <div
-                                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
-                                    isSelected && !action.disabled
-                                      ? "border-amber-500/40 bg-amber-500/15 text-amber-300"
-                                      : "border-white/[0.08] bg-white/[0.03] text-zinc-400"
-                                  }`}
-                                >
-                                  <Icon className="h-4 w-4" />
-                                </div>
-                                <div className="min-w-0">
-                                  <div className="truncate text-xs font-semibold">
-                                    {action.title}
-                                  </div>
-                                  <div className="truncate text-[11px] text-zinc-400">
-                                    {action.subtitle}
-                                  </div>
-                                </div>
-                              </div>
-
-                              <div className="flex shrink-0 items-center gap-2">
-                                {action.badge ? (
-                                  <span className="rounded-full border border-white/[0.1] bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] font-semibold text-zinc-300">
-                                    {action.badge}
-                                  </span>
-                                ) : null}
-                                {isSelected && !action.disabled ? (
-                                  <ArrowRight className="h-3.5 w-3.5 text-amber-400" />
-                                ) : null}
-                              </div>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Footer Hints */}
-            <div className="flex items-center justify-between border-t border-white/[0.07] bg-zinc-950/60 px-4 py-2.5 text-[11px] text-zinc-500">
-              <div className="flex items-center gap-3 font-mono">
-                <span className="inline-flex items-center gap-1">
-                  <kbd className="rounded border border-white/[0.1] bg-white/[0.04] px-1 py-0.5 text-[10px] text-zinc-300">
-                    ↑↓
-                  </kbd>
-                  Navigate
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <kbd className="inline-flex items-center rounded border border-white/[0.1] bg-white/[0.04] px-1 py-0.5 text-[10px] text-zinc-300">
-                    <CornerDownLeft className="h-2.5 w-2.5" />
-                  </kbd>
-                  Execute
-                </span>
-              </div>
-              <span className="font-mono text-[10px] text-zinc-500">
-                {SAMPLE_PLC_PROJECTS.length} vendor samples ready
+            {/* Dialog Title Bar */}
+            <div className="win98-titlebar flex items-center justify-between px-2 py-1 text-xs">
+              <span className="flex items-center gap-1.5 font-bold text-[#ffffff]">
+                <Search className="h-3.5 w-3.5 text-[#ffff00]" />
+                Run Command — ScanGuard PLC 98
               </span>
+              <button
+                type="button"
+                onClick={() => setCommandOpen(false)}
+                className="win98-btn flex h-[18px] w-[18px] items-center justify-center p-0 text-[#000000]"
+                aria-label="Close run dialog"
+              >
+                <X className="h-3 w-3 stroke-[2.75]" />
+              </button>
+            </div>
+
+            {/* Dialog Body */}
+            <div className="flex min-h-0 flex-1 flex-col gap-2.5 bg-[#c0c0c0] p-3">
+              <div className="flex items-start gap-2.5 text-[11px] text-[#000000]">
+                <span className="win98-raised flex h-8 w-8 shrink-0 items-center justify-center bg-[#dfdfdf]">
+                  <Terminal className="h-4 w-4 text-[#000080]" />
+                </span>
+                <p className="leading-snug">
+                  Type the name of a view, any of the {SAMPLE_PLC_PROJECTS.length} PLC vendor samples, a recent audit, or a studio command, and ScanGuard 98 will open it immediately.
+                </p>
+              </div>
+
+              {/* Search Input Row */}
+              <div className="flex items-center gap-2">
+                <label
+                  htmlFor="win98-run-input"
+                  className="shrink-0 text-[11px] font-bold text-[#000000]"
+                >
+                  Open:
+                </label>
+                <div className="relative flex-1">
+                  <input
+                    id="win98-run-input"
+                    ref={commandInputRef}
+                    type="text"
+                    value={commandQuery}
+                    onChange={(e) => {
+                      setCommandQuery(e.target.value);
+                      setCommandActiveIndex(0);
+                    }}
+                    placeholder="Rockwell, Siemens, Schneider, Workbench, PDF, Settings, API..."
+                    className="win98-input w-full pr-7 text-xs"
+                  />
+                  {commandQuery ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCommandQuery("");
+                        setCommandActiveIndex(0);
+                        commandInputRef.current?.focus();
+                      }}
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 p-0.5 text-[#404040] hover:text-[#000000]"
+                      aria-label="Clear search"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+
+              {/* Sunken White Command Listbox */}
+              <div
+                ref={commandListRef}
+                className="win98-sunken min-h-[200px] flex-1 overflow-y-auto p-1"
+              >
+                {groupedCommands.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-10 text-center">
+                    <AlertCircle className="h-5 w-5 text-[#808080]" />
+                    <p className="mt-2 text-xs font-bold text-[#000000]">
+                      No matching commands for &ldquo;{commandQuery}&rdquo;
+                    </p>
+                    <p className="mt-1 text-[11px] text-[#555555]">
+                      Try searching Rockwell, Siemens, Schneider, PDF, Settings, or API
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-1.5">
+                    {groupedCommands.map((section) => (
+                      <div key={section.group}>
+                        <div className="border-y border-[#c0c0c0] bg-[#dfdfdf] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#333333]">
+                          {section.group}
+                        </div>
+                        <div>
+                          {section.items.map(({ action, flatIndex }) => {
+                            const Icon = action.icon;
+                            const isSelected = flatIndex === commandActiveIndex;
+                            return (
+                              <button
+                                key={action.id}
+                                type="button"
+                                data-cmd-index={flatIndex}
+                                disabled={action.disabled}
+                                onMouseEnter={() => setCommandActiveIndex(flatIndex)}
+                                onClick={() => executeCommand(action)}
+                                className={`flex w-full items-center justify-between gap-2 px-2 py-1.5 text-left ${
+                                  action.disabled
+                                    ? "cursor-not-allowed text-[#808080]"
+                                    : isSelected
+                                      ? "bg-[#000080] text-[#ffffff]"
+                                      : "text-[#000000] hover:bg-[#e6eeff]"
+                                }`}
+                              >
+                                <div className="flex min-w-0 items-center gap-2">
+                                  <Icon
+                                    className={`h-3.5 w-3.5 shrink-0 ${
+                                      action.disabled
+                                        ? "text-[#808080]"
+                                        : isSelected
+                                          ? "text-[#ffff00]"
+                                          : "text-[#000080]"
+                                    }`}
+                                  />
+                                  <div className="min-w-0">
+                                    <div className="truncate text-xs font-bold leading-tight">
+                                      {action.title}
+                                    </div>
+                                    <div
+                                      className={`truncate text-[10px] ${
+                                        isSelected && !action.disabled
+                                          ? "text-[#dbeafe]"
+                                          : "text-[#555555]"
+                                      }`}
+                                    >
+                                      {action.subtitle}
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="flex shrink-0 items-center gap-1.5">
+                                  {action.badge ? (
+                                    <span
+                                      className={`border px-1.5 py-0.5 font-mono text-[9px] font-bold ${
+                                        isSelected && !action.disabled
+                                          ? "border-[#ffffff]/60 bg-[#000080] text-[#ffff00]"
+                                          : "border-[#808080] bg-[#dfdfdf] text-[#000000]"
+                                      }`}
+                                    >
+                                      {action.badge}
+                                    </span>
+                                  ) : null}
+                                  {isSelected && !action.disabled ? (
+                                    <ArrowRight className="h-3.5 w-3.5 text-[#ffff00]" />
+                                  ) : null}
+                                </div>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Footer Hints & OK / Cancel Buttons */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                <div className="flex items-center gap-2.5 font-mono text-[10px] text-[#404040]">
+                  <span className="inline-flex items-center gap-1">
+                    <kbd className="border border-[#808080] bg-[#ffffff] px-1">↑↓</kbd>
+                    Select
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <kbd className="inline-flex items-center border border-[#808080] bg-[#ffffff] px-1 py-0.5">
+                      <CornerDownLeft className="h-2.5 w-2.5" />
+                    </kbd>
+                    Run
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <kbd className="border border-[#808080] bg-[#ffffff] px-1">ESC</kbd>
+                    Close
+                  </span>
+                </div>
+                <div className="ml-auto flex items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={
+                      !flatVisibleCommands[commandActiveIndex] ||
+                      flatVisibleCommands[commandActiveIndex]?.disabled
+                    }
+                    onClick={() => {
+                      const current = flatVisibleCommands[commandActiveIndex];
+                      if (current) executeCommand(current);
+                    }}
+                    className="win98-btn-primary min-w-[74px] px-3 py-1 text-xs"
+                  >
+                    OK
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCommandOpen(false)}
+                    className="win98-btn min-w-[74px] px-3 py-1 text-xs"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       ) : null}
 
-      {/* Floating Toast Notification Stack */}
+      {/* Classic Win98 "About ScanGuard PLC 98" Dialog */}
+      {aboutOpen ? (
+        <div
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setAboutOpen(false);
+          }}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="about-scanguard-title"
+            className="win98-window w-full max-w-md shadow-[4px_4px_0_rgba(0,0,0,0.45)]"
+          >
+            <div className="win98-titlebar flex items-center justify-between px-2 py-1 text-xs">
+              <span id="about-scanguard-title" className="font-bold text-[#ffffff]">
+                About ScanGuard PLC 98
+              </span>
+              <button
+                type="button"
+                onClick={() => setAboutOpen(false)}
+                className="win98-btn flex h-[18px] w-[18px] items-center justify-center p-0 text-[#000000]"
+                aria-label="Close about dialog"
+              >
+                <X className="h-3 w-3 stroke-[2.75]" />
+              </button>
+            </div>
+            <div className="space-y-3 bg-[#c0c0c0] p-4 text-xs text-[#000000]">
+              <div className="win98-sunken flex items-center gap-3 p-3">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center border-2 border-[#000080] bg-[#000080] text-[#ffff00]">
+                  <ShieldCheck className="h-6 w-6" />
+                </div>
+                <div>
+                  <div className="text-sm font-bold text-[#000080]">
+                    ScanGuard PLC 98 Studio
+                  </div>
+                  <div className="font-mono text-[10px] text-[#404040]">
+                    Version 4.10.1998 • Industrial Controls Audit Edition
+                  </div>
+                </div>
+              </div>
+              <p className="leading-relaxed">
+                Deterministic IEC 61131-3 static analyzer and AI semantic code reviewer engineered for industrial system integrators and commissioning engineers.
+              </p>
+              <div className="win98-sunken-gray p-2 font-mono text-[10px] text-[#222222]">
+                Supported Ecosystems: Rockwell Studio 5000, Siemens TIA Portal, Beckhoff TwinCAT 3, CODESYS, Schneider EcoStruxure, Omron Sysmac, Mitsubishi GX Works3.
+              </div>
+              <div className="win98-divider" />
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] text-[#404040]">
+                  Licensed to: {branding.companyName}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setAboutOpen(false)}
+                  className="win98-btn-primary min-w-[78px] px-4 py-1 text-xs"
+                >
+                  OK
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {/* Win98 Yellow Balloon Toast Stack */}
       {toasts.length > 0 ? (
         <div
           aria-live="polite"
           aria-atomic="false"
-          className="no-print pointer-events-none fixed bottom-5 right-5 z-50 flex w-[calc(100vw-2.5rem)] max-w-sm flex-col gap-2.5"
+          className="no-print pointer-events-none fixed bottom-9 right-4 z-50 flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2"
         >
           {toasts.map((toast) => {
-            const accent =
-              toast.variant === "success"
-                ? {
-                    bar: "bg-emerald-400",
-                    icon: <CheckCircle2 className="h-4 w-4 text-emerald-400" />,
-                    ring: "border-emerald-500/25",
-                  }
-                : toast.variant === "error"
-                  ? {
-                      bar: "bg-red-400",
-                      icon: <AlertCircle className="h-4 w-4 text-red-400" />,
-                      ring: "border-red-500/30",
-                    }
-                  : toast.variant === "warning"
-                    ? {
-                        bar: "bg-amber-400",
-                        icon: <AlertTriangle className="h-4 w-4 text-amber-400" />,
-                        ring: "border-amber-500/30",
-                      }
-                    : {
-                        bar: "bg-cyan-400",
-                        icon: <Info className="h-4 w-4 text-cyan-400" />,
-                        ring: "border-cyan-500/25",
-                      };
+            const icon =
+              toast.variant === "success" ? (
+                <CheckCircle2 className="h-4 w-4 text-[#008000]" />
+              ) : toast.variant === "error" ? (
+                <AlertCircle className="h-4 w-4 text-[#cc0000]" />
+              ) : toast.variant === "warning" ? (
+                <AlertTriangle className="h-4 w-4 text-[#cc6600]" />
+              ) : (
+                <Info className="h-4 w-4 text-[#000080]" />
+              );
 
             return (
               <div
                 key={toast.id}
                 role="status"
-                className={`glass-panel animate-toast-in pointer-events-auto relative flex items-start gap-3 overflow-hidden rounded-xl border p-3.5 ${accent.ring}`}
+                className="win98-tooltip animate-toast-in pointer-events-auto flex items-start gap-2.5 p-2.5 text-[#000000]"
               >
-                <span
-                  aria-hidden="true"
-                  className={`absolute inset-y-0 left-0 w-1 ${accent.bar}`}
-                />
-                <div className="mt-0.5 shrink-0 pl-1">{accent.icon}</div>
+                <div className="mt-0.5 shrink-0">{icon}</div>
                 <div className="min-w-0 flex-1">
-                  <div className="text-xs font-semibold text-zinc-100">
+                  <div className="text-xs font-bold leading-snug text-[#000000]">
                     {toast.title}
                   </div>
                   {toast.description ? (
-                    <div className="mt-0.5 truncate text-[11px] text-zinc-400">
+                    <div className="mt-0.5 truncate text-[11px] text-[#333333]">
                       {toast.description}
                     </div>
                   ) : null}
@@ -1895,10 +2550,10 @@ export function ScanGuardApp() {
                 <button
                   type="button"
                   onClick={() => dismissToast(toast.id)}
-                  className="shrink-0 rounded-lg p-1 text-zinc-500 transition hover:bg-white/[0.06] hover:text-zinc-200"
+                  className="win98-btn flex h-4 w-4 shrink-0 items-center justify-center p-0 text-[#000000]"
                   aria-label="Dismiss notification"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-2.5 w-2.5 stroke-[2.75]" />
                 </button>
               </div>
             );
