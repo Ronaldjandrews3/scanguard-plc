@@ -4,7 +4,7 @@ import {
   type AuditRecord,
   type CompanyBranding,
   type PlcPlatform,
-} from "@/lib/plc/types";
+} from "../plc/types";
 
 export type MajorPlcPlatform = Exclude<PlcPlatform, "generic-iec">;
 

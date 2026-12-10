@@ -1,4 +1,4 @@
-import type { AiProviderId } from "@/lib/plc/types";
+import type { AiProviderId } from "../plc/types";
 
 export interface ModelPreset {
   id: string;

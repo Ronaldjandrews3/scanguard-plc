@@ -1,7 +1,18 @@
 import assert from "node:assert/strict";
+import {
+  buildSimulatedPreviewResult,
+  runAiDeepAudit,
+} from "../src/lib/ai/audit-engine";
+import {
+  calculateAuditPricingAndRoi,
+  generateDeterministicProposalMarkdown,
+  PLC_EXPORT_GUIDES,
+} from "../src/lib/business/templates";
 import { computeAuditScores, runStaticPlcAudit } from "../src/lib/plc/analyzer";
 import { detectPlatform, parsePlcSource } from "../src/lib/plc/parser";
+import { generateMarkdownReport } from "../src/lib/plc/report-markdown";
 import { SAMPLE_PLC_PROJECTS } from "../src/lib/plc/samples";
+import { DEFAULT_BRANDING, type AuditRecord } from "../src/lib/plc/types";
 
 function assertHasRules(
   label: string,
@@ -312,7 +323,7 @@ CASE nStep OF
 END_CASE;
 END_PROGRAM`;
 
-function main(): void {
+async function main(): Promise<void> {
   console.log("=== ScanGuard PLC Engine Verification Suite ===\n");
 
   // 1. Verify all 6 built-in sample projects
@@ -1169,7 +1180,156 @@ END_FUNCTION_BLOCK`;
     `PASS [negative:clean-siemens-packml] score=${cleanSieAudit.healthScore}(${cleanSieAudit.grade}) findings=${cleanSieAudit.findings.length} (0 false positives on all 5 new rules)`
   );
 
-  console.log("\nALL PLC ENGINE TESTS PASSED.");
+  // 8. Offline Zero-API-Key AI Preview Mode Fallback
+  const sample0 = SAMPLE_PLC_PROJECTS[0];
+  const sample0Proj = parsePlcSource(sample0.fileName, sample0.content, sample0.platform);
+  const sample0Static = runStaticPlcAudit(sample0Proj);
+  const previewReview = buildSimulatedPreviewResult(
+    sample0Proj,
+    sample0Static.findings,
+    {
+      clientName: sample0.clientName,
+      integratorName: sample0.integratorName,
+      machineType: sample0.machineType,
+      auditStage: sample0.auditStage,
+    },
+    "Offline Demo",
+    "deterministic-preview",
+    Date.now()
+  );
+  assert.equal(previewReview.mode, "preview", "Expected deterministic preview mode");
+  assert.equal(
+    previewReview.integratorReadinessVerdict,
+    "CRITICAL_DO_NOT_COMMISSION",
+    "Expected critical verdict for Rockwell case packer sample"
+  );
+  assert.ok(previewReview.aiFindings.length >= 2, "Expected semantic preview findings");
+  assert.ok(previewReview.fatChecklist.length >= 4, "Expected targeted FAT checklist items");
+  assert.ok(
+    previewReview.executiveSummary.includes(sample0Proj.projectName),
+    "Expected project name in preview executive summary"
+  );
+
+  // Also verify runAiDeepAudit falls back cleanly when credentials are absent
+  const savedEnv = {
+    AI_GATEWAY_API_KEY: process.env.AI_GATEWAY_API_KEY,
+    VERCEL_OIDC_TOKEN: process.env.VERCEL_OIDC_TOKEN,
+    OPENAI_API_KEY: process.env.OPENAI_API_KEY,
+    ANTHROPIC_API_KEY: process.env.ANTHROPIC_API_KEY,
+    GOOGLE_GENERATIVE_AI_API_KEY: process.env.GOOGLE_GENERATIVE_AI_API_KEY,
+    CUSTOM_AI_BASE_URL: process.env.CUSTOM_AI_BASE_URL,
+  };
+  delete process.env.AI_GATEWAY_API_KEY;
+  delete process.env.VERCEL_OIDC_TOKEN;
+  delete process.env.OPENAI_API_KEY;
+  delete process.env.ANTHROPIC_API_KEY;
+  delete process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+  delete process.env.CUSTOM_AI_BASE_URL;
+  try {
+    const autoFallback = await runAiDeepAudit({
+      project: sample0Proj,
+      staticFindings: sample0Static.findings,
+      clientName: sample0.clientName,
+      integratorName: sample0.integratorName,
+      machineType: sample0.machineType,
+      auditStage: sample0.auditStage,
+      aiConfig: { enabled: true, provider: "gateway", allowPreviewFallback: true },
+    });
+    assert.equal(autoFallback.mode, "preview", "Expected zero-key auto fallback to preview");
+  } finally {
+    for (const [k, v] of Object.entries(savedEnv)) {
+      if (v !== undefined) process.env[k] = v;
+    }
+  }
+  console.log(
+    `PASS [offline:ai-preview-fallback] verdict=${previewReview.integratorReadinessVerdict} aiFindings=${previewReview.aiFindings.length} fatItems=${previewReview.fatChecklist.length}`
+  );
+
+  // 9. White-Label Client Report Markdown Export
+  const combinedFindings = [...sample0Static.findings, ...previewReview.aiFindings];
+  const combinedScores = computeAuditScores(combinedFindings);
+  const demoRecord: AuditRecord = {
+    id: "AUD-TEST-001",
+    createdAt: "2026-12-10T00:00:00.000Z",
+    updatedAt: "2026-12-10T00:00:00.000Z",
+    clientName: sample0.clientName,
+    integratorName: sample0.integratorName,
+    projectCode: sample0.projectCode,
+    machineType: sample0.machineType,
+    auditStage: sample0.auditStage,
+    healthScore: combinedScores.healthScore,
+    grade: combinedScores.grade,
+    categoryScores: combinedScores.categoryScores,
+    project: sample0Proj,
+    findings: combinedFindings,
+    aiReview: previewReview,
+    branding: {
+      ...DEFAULT_BRANDING,
+      companyName: "Acme Industrial Controls Audits LLC",
+    },
+  };
+  const reportMd = generateMarkdownReport(demoRecord);
+  assert.ok(
+    reportMd.includes("Acme Industrial Controls Audits LLC"),
+    "Expected custom white-label branding in report Markdown"
+  );
+  assert.ok(
+    reportMd.includes("Recommended FAT / Commissioning Verification Checklist"),
+    "Expected FAT checklist section in report Markdown"
+  );
+  assert.ok(
+    reportMd.includes("PLC-SAF-002") && reportMd.includes("PLC-RWK-001"),
+    "Expected Rockwell rules in report Markdown"
+  );
+  console.log(
+    `PASS [offline:white-label-report-markdown] bytes=${reportMd.length} findings=${combinedFindings.length}`
+  );
+
+  // 10. Business Toolkit Pricing, ROI & Deterministic SOW Proposal Generator
+  assert.equal(
+    Object.keys(PLC_EXPORT_GUIDES).length,
+    7,
+    "Expected export guides for all 7 major PLC ecosystems"
+  );
+  const pricing = calculateAuditPricingAndRoi({
+    platform: "rockwell",
+    tier: "full-audit-remediation",
+    routineCount: 24,
+    ioCount: 280,
+    urgency: "expedited",
+  });
+  assert.ok(pricing.suggestedFlatFee > 0, "Expected positive flat fee estimate");
+  assert.ok(
+    pricing.integratorLaborSavingsUsd > 0 && pricing.typicalDowntimeRiskAvoidedUsd > 0,
+    "Expected positive ROI estimates"
+  );
+  const sowMd = generateDeterministicProposalMarkdown({
+    clientName: sample0.clientName,
+    integratorName: sample0.integratorName,
+    projectCode: sample0.projectCode,
+    machineType: sample0.machineType,
+    platform: "rockwell",
+    tier: "full-audit-remediation",
+    routineCount: 24,
+    ioCount: 280,
+    urgency: "expedited",
+    priceEstimate: pricing,
+    findingsSummary: "22 static findings across 7 routines.",
+    branding: DEFAULT_BRANDING,
+  });
+  assert.ok(sowMd.includes("Statement of Work"), "Expected SOW title in proposal Markdown");
+  assert.ok(
+    sowMd.includes("ISO 13849-1") || sowMd.includes("Read-Only"),
+    "Expected engineering safety boundaries in SOW Markdown"
+  );
+  console.log(
+    `PASS [offline:business-pricing-and-sow] fee=$${pricing.suggestedFlatFee} sowBytes=${sowMd.length} exportGuides=7`
+  );
+
+  console.log("\nALL 16 PLC ENGINE & OFFLINE VERIFICATION SUITES PASSED.");
 }
 
-main();
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

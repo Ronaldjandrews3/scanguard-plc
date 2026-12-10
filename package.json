@@ -6,8 +6,9 @@
     "dev": "next dev --port 3000",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "jiti scripts/test-plc-engine.ts",
+    "verify": "next typegen && npm run typecheck && npm test && npm run build"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "latest",

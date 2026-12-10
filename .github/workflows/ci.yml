@@ -35,8 +35,8 @@ jobs:
       - name: TypeScript typecheck
         run: npm run typecheck
 
-      - name: Run PLC engine test suite (13 suites)
-        run: npx jiti scripts/test-plc-engine.ts
+      - name: Run PLC engine & offline verification suite (16 suites)
+        run: npm test
 
       - name: Production build
         env:

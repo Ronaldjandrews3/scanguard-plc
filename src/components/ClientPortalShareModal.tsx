@@ -261,7 +261,16 @@ export function ClientPortalShareModal({
                   to export a white-label PDF, Markdown, or JSON deliverable offline.
                 </p>
               </div>
-              <div className="flex justify-end border-t border-[#808080] pt-3 shadow-[inset_0_1px_0_#ffffff]">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#808080] pt-3 shadow-[inset_0_1px_0_#ffffff]">
+                <a
+                  href="/portal/demo"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="win98-btn inline-flex items-center gap-1.5 rounded-none px-3 py-1.5 text-xs font-bold text-[#000080]"
+                >
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  Preview Offline Portal (/portal/demo)
+                </a>
                 <button
                   type="button"
                   onClick={onClose}

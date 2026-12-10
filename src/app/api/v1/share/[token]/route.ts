@@ -1,11 +1,60 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { buildSimulatedPreviewResult } from "@/lib/ai/audit-engine";
+import { computeAuditScores, runStaticPlcAudit } from "@/lib/plc/analyzer";
+import { parsePlcSource } from "@/lib/plc/parser";
+import { SAMPLE_PLC_PROJECTS } from "@/lib/plc/samples";
+import { DEFAULT_BRANDING, type AuditRecord } from "@/lib/plc/types";
 import {
   getSharedAuditByToken,
   updateSharedAuditFindingByToken,
 } from "@/lib/supabase/audits-repo";
 
 const SHARE_TOKEN_RE = /^[a-zA-Z0-9_-]{32,128}$/;
+const OFFLINE_DEMO_TOKEN = "demo";
+
+function buildOfflineDemoPortalAudit(): AuditRecord {
+  const sample = SAMPLE_PLC_PROJECTS[0];
+  const project = parsePlcSource(sample.fileName, sample.content, sample.platform);
+  const staticAudit = runStaticPlcAudit(project);
+  const aiReview = buildSimulatedPreviewResult(
+    project,
+    staticAudit.findings,
+    {
+      clientName: sample.clientName,
+      integratorName: sample.integratorName,
+      machineType: sample.machineType,
+      auditStage: sample.auditStage,
+    },
+    "Offline Demo",
+    "deterministic-preview",
+    Date.now()
+  );
+
+  const combinedFindings = [...staticAudit.findings, ...aiReview.aiFindings];
+  const sevOrder = { critical: 0, high: 1, medium: 2, low: 3, info: 4 } as const;
+  combinedFindings.sort((a, b) => sevOrder[a.severity] - sevOrder[b.severity]);
+  const scores = computeAuditScores(combinedFindings);
+  const fixedTimestamp = "2026-12-10T00:00:00.000Z";
+
+  return {
+    id: "AUD-DEMO-CASEPACKER",
+    createdAt: fixedTimestamp,
+    updatedAt: fixedTimestamp,
+    clientName: sample.clientName,
+    integratorName: sample.integratorName,
+    projectCode: sample.projectCode,
+    machineType: sample.machineType,
+    auditStage: sample.auditStage,
+    healthScore: scores.healthScore,
+    grade: scores.grade,
+    categoryScores: scores.categoryScores,
+    project,
+    findings: combinedFindings,
+    aiReview,
+    branding: { ...DEFAULT_BRANDING },
+  };
+}
 
 const INVALID_PORTAL_LINK_MESSAGE =
   "This audit portal link is invalid or does not exist.";
@@ -50,6 +99,24 @@ export async function GET(
   try {
     const { token } = await context.params;
     const normalizedToken = token.trim();
+
+    if (normalizedToken === OFFLINE_DEMO_TOKEN) {
+      return NextResponse.json(
+        {
+          audit: buildOfflineDemoPortalAudit(),
+          allowStatusUpdates: false,
+          expiresAt: null,
+          integratorEmail: "controls-lead@system-integrator.com",
+        },
+        {
+          status: 200,
+          headers: {
+            "Cache-Control": "no-store",
+            "X-ScanGuard-Mode": "demo",
+          },
+        }
+      );
+    }
 
     if (!SHARE_TOKEN_RE.test(normalizedToken)) {
       return NextResponse.json(
@@ -111,6 +178,16 @@ export async function PATCH(
   try {
     const { token } = await context.params;
     const normalizedToken = token.trim();
+
+    if (normalizedToken === OFFLINE_DEMO_TOKEN) {
+      return NextResponse.json(
+        {
+          error:
+            "Offline Client Portal preview (/portal/demo) is read-only. Configure Supabase to enable live integrator status updates.",
+        },
+        { status: 403, headers: { "Cache-Control": "no-store" } }
+      );
+    }
 
     if (!SHARE_TOKEN_RE.test(normalizedToken)) {
       return NextResponse.json(

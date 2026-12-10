@@ -13,7 +13,7 @@ import type {
   AuditFinding,
   AuditStage,
   ParsedPlcProject,
-} from "@/lib/plc/types";
+} from "../plc/types";
 
 const AiFindingSchema = z.object({
   ruleId: z.string().describe("Rule identifier like AI-SEM-001"),
@@ -219,7 +219,7 @@ PLC SOURCE CODE:
 ${codeBundle}`;
 }
 
-function buildSimulatedPreviewResult(
+export function buildSimulatedPreviewResult(
   project: ParsedPlcProject,
   staticFindings: AuditFinding[],
   meta: {
