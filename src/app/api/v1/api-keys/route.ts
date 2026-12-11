@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { internalError } from "@/lib/server/api-auth";
 import { z } from "zod";
 import {
   createUserApiKey,
@@ -35,8 +36,7 @@ export async function GET() {
       { status: 200, headers: { "Cache-Control": "no-store" } }
     );
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to load API keys";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return internalError(err, "Failed to load API keys.");
   }
 }
 
@@ -74,8 +74,7 @@ export async function POST(req: NextRequest) {
       headers: { "Cache-Control": "no-store" },
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to create API key";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return internalError(err, "Failed to create API key.");
   }
 }
 
@@ -117,7 +116,6 @@ export async function DELETE(req: NextRequest) {
       { status: 200 }
     );
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to revoke API key";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return internalError(err, "Failed to revoke API key.");
   }
 }

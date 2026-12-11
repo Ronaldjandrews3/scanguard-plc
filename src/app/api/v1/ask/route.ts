@@ -1,40 +1,76 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createTextStreamResponse, toTextStream } from "ai";
+import { z } from "zod";
 import { createPlcCopilotStream } from "@/lib/ai/audit-engine";
-import type { AiClientConfig, AuditFinding, ParsedPlcProject } from "@/lib/plc/types";
+import type { AuditFinding, ParsedPlcProject } from "@/lib/plc/types";
+import {
+  AiConfigSchema,
+  FindingsSchema,
+  MAX_AI_BODY_BYTES,
+  ParsedProjectSchema,
+  vetAiConfig,
+} from "@/lib/server/ai-request";
+import {
+  checkAiRateLimit,
+  internalError,
+  readJsonBody,
+  resolveApiAuth,
+} from "@/lib/server/api-auth";
+
+const AskRequestSchema = z.object({
+  question: z.string().trim().min(1).max(4000),
+  project: ParsedProjectSchema,
+  findings: FindingsSchema.optional().default([]),
+  ai: AiConfigSchema.optional(),
+});
 
 export async function POST(req: NextRequest) {
-  try {
-    const body = (await req.json()) as {
-      question: string;
-      project: ParsedPlcProject;
-      findings?: AuditFinding[];
-      ai?: Partial<AiClientConfig>;
-    };
+  const auth = await resolveApiAuth(req);
+  if (auth.errorResponse) return auth.errorResponse;
 
-    if (!body?.question?.trim() || !body?.project) {
+  const limited = checkAiRateLimit(req, auth);
+  if (limited) return limited;
+
+  try {
+    const read = await readJsonBody(req, MAX_AI_BODY_BYTES);
+    if (!read.ok) return read.response;
+
+    const parsed = AskRequestSchema.safeParse(read.body);
+    if (!parsed.success) {
       return NextResponse.json(
-        { error: "Both 'question' and 'project' are required." },
+        {
+          error: "Both 'question' and 'project' are required.",
+          details: parsed.error.flatten(),
+        },
         { status: 400 }
       );
     }
+    const body = parsed.data;
+    const project = body.project as unknown as ParsedPlcProject;
+    const findings = body.findings as unknown as AuditFinding[];
+
+    const urlError = await vetAiConfig(body.ai);
+    if (urlError) {
+      return NextResponse.json({ error: urlError }, { status: 400 });
+    }
 
     const streamResult = createPlcCopilotStream({
-      question: body.question.trim(),
-      project: body.project,
-      findings: body.findings || [],
+      question: body.question,
+      project,
+      findings,
       aiConfig: body.ai,
+      allowServerCredentials: auth.allowServerAiCredentials,
     });
 
     if (!streamResult) {
-      // Friendly deterministic response stream when no API key is configured
+      // Friendly deterministic response stream when no API key is available for this caller
       const fallbackText =
-        `[AI Preview Mode — Connect an API Key in Settings to enable live LLM code copilot]\n\n` +
-        `Question received for "${body.project.projectName}" (${body.project.platformLabel}):\n` +
-        `> ${body.question.trim()}\n\n` +
+        `[AI Preview Mode — Sign in or connect an API Key in Settings to enable live LLM code copilot]\n\n` +
+        `Question received for "${project.projectName}" (${project.platformLabel}):\n` +
+        `> ${body.question}\n\n` +
         `Quick Engineering Guidance:\n` +
-        `1. Inspect the ${(body.findings || []).filter((f) => f.severity === "critical").length} critical finding(s) in the Findings tab first—especially duplicate output coils, blocking loops, or leftover bypasses.\n` +
-        `2. Once you add your Vercel AI Gateway, OpenAI, Anthropic, Gemini, or local Ollama API key in **AI API Settings**, this copilot will stream live refactored ${body.project.routines[0]?.language || "PLC"} code tailored directly to your tags and routines.`;
+        `1. Inspect the ${findings.filter((f) => f.severity === "critical").length} critical finding(s) in the Findings tab first—especially duplicate output coils, blocking loops, or leftover bypasses.\n` +
+        `2. Once you add your Vercel AI Gateway, OpenAI, Anthropic, Gemini, or local Ollama API key in **AI API Settings**, this copilot will stream live refactored ${project.routines[0]?.language || "PLC"} code tailored directly to your tags and routines.`;
 
       return new Response(fallbackText, {
         status: 200,
@@ -52,7 +88,6 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Copilot stream failed";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return internalError(err, "Copilot stream failed.");
   }
 }

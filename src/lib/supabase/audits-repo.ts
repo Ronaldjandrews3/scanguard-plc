@@ -190,6 +190,27 @@ export async function upsertUserAudit(
   return rowToAuditRecord(data as DbAuditRow);
 }
 
+/** Insert-only variant for service-role callers, which bypass row-level security. */
+export async function insertUserAudit(
+  supabase: SupabaseClient,
+  ownerId: string,
+  record: AuditRecord
+): Promise<AuditRecord> {
+  const payload = auditRecordToDbRow(record, ownerId);
+
+  const { data, error } = await supabase
+    .from("audits")
+    .insert(payload)
+    .select("*")
+    .single();
+
+  if (error || !data) {
+    throw new Error(`Failed to persist audit: ${error?.message || "No row returned"}`);
+  }
+
+  return rowToAuditRecord(data as DbAuditRow);
+}
+
 export async function updateUserAudit(
   supabase: SupabaseClient,
   ownerId: string,
@@ -306,7 +327,7 @@ export async function createAuditShareLink(
       owner_id: ownerId,
       share_token: shareToken,
       integrator_email: params.integratorEmail?.trim() || null,
-      allow_status_updates: params.allowStatusUpdates ?? true,
+      allow_status_updates: params.allowStatusUpdates ?? false,
       expires_at: expiresAt,
     })
     .select("*")
@@ -431,56 +452,18 @@ export async function updateSharedAuditFindingByToken(
     return { status: "finding_not_found" };
   }
 
-  const updatedFindings: AuditFinding[] = lookup.audit.findings.map((finding, idx) => {
-    if (idx !== targetIndex) return finding;
-    return {
-      ...finding,
-      ...(update.status !== undefined ? { status: update.status } : {}),
-      ...(update.auditorNotes !== undefined ? { auditorNotes: update.auditorNotes } : {}),
-    };
-  });
-
-  const scores = computeAuditScores(updatedFindings);
-
-  const admin = createSupabaseAdminClient();
-  if (admin) {
-    const { data, error } = await admin
-      .from("audits")
-      .update({
-        findings: updatedFindings,
-        health_score: scores.healthScore,
-        grade: scores.grade,
-        category_scores: scores.categoryScores,
-        updated_at: new Date().toISOString(),
-      })
-      .eq("id", lookup.audit.id)
-      .select("*")
-      .single();
-
-    if (error || !data) {
-      return {
-        status: "error",
-        message: error?.message || "Failed to save finding update",
-      };
-    }
-
-    return {
-      status: "ok",
-      audit: rowToAuditRecord(data as DbAuditRow),
-    };
-  }
-
+  // The database applies the change: only this finding's status and notes are
+  // written, and the scores are recomputed in SQL, in one transaction.
   const rpcClient = createSupabasePublicRpcClient();
   if (!rpcClient) {
     return { status: "unconfigured" };
   }
 
-  const { data, error } = await rpcClient.rpc("update_shared_audit_by_token", {
+  const { data, error } = await rpcClient.rpc("update_shared_finding_by_token", {
     p_token: token.trim(),
-    p_findings: updatedFindings,
-    p_health_score: scores.healthScore,
-    p_grade: scores.grade,
-    p_category_scores: scores.categoryScores,
+    p_finding_id: update.findingId,
+    p_status: update.status ?? null,
+    p_notes: update.auditorNotes ?? null,
   });
 
   if (error) {

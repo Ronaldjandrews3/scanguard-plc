@@ -5,6 +5,7 @@ import { createOpenAI } from "@ai-sdk/openai";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { generateText, Output, streamText, type LanguageModel } from "ai";
 import { z } from "zod";
+import { checkCustomBaseUrlShape } from "./endpoint-guard";
 import { AI_PROVIDER_CATALOG } from "./models";
 import type {
   AiAuditResult,
@@ -107,20 +108,61 @@ export function getServerAiStatus(): ServerAiStatus {
   };
 }
 
+export interface AiCredentialAccess {
+  /**
+   * When false (the default), only credentials the caller supplied in the
+   * request are used. The server's own keys and VERCEL_OIDC_TOKEN are used
+   * only for authenticated callers.
+   */
+  allowServerCredentials?: boolean;
+}
+
+function serverDefaultModel(provider: AiProviderId): string {
+  if (provider === "gateway" && process.env.AI_GATEWAY_MODEL?.trim()) {
+    return process.env.AI_GATEWAY_MODEL.trim();
+  }
+  if (provider === "openai-compatible" && process.env.CUSTOM_AI_MODEL?.trim()) {
+    return process.env.CUSTOM_AI_MODEL.trim();
+  }
+  return AI_PROVIDER_CATALOG[provider].defaultModel;
+}
+
+/**
+ * When the server pays for the call, keep callers to the models in the
+ * catalog (plus the configured default), so a caller cannot pick an
+ * arbitrary or more expensive model on the server's account.
+ */
+function serverApprovedModel(provider: AiProviderId, requested: string): string {
+  const fallback = serverDefaultModel(provider);
+  if (!requested) return fallback;
+  if (requested === fallback) return requested;
+  const known = AI_PROVIDER_CATALOG[provider].models.some((m) => m.id === requested);
+  return known ? requested : fallback;
+}
+
 export function resolveLanguageModel(
-  config?: Partial<AiClientConfig>
+  config?: Partial<AiClientConfig>,
+  access: AiCredentialAccess = {}
 ): { model: LanguageModel; provider: AiProviderId; modelId: string } | null {
+  const allowServer = access.allowServerCredentials === true;
   const status = getServerAiStatus();
   const provider: AiProviderId = config?.provider || status.defaultProvider;
-  const catalog = AI_PROVIDER_CATALOG[provider];
-  const modelId = (config?.model || "").trim() || catalog.defaultModel;
+  if (!AI_PROVIDER_CATALOG[provider]) return null;
+  const requestedModel = (config?.model || "").trim();
   const userKey = config?.apiKey?.trim();
   const userBaseUrl = config?.baseUrl?.trim();
 
   if (provider === "gateway") {
-    const key = userKey || process.env.AI_GATEWAY_API_KEY;
+    if (userKey) {
+      const modelId = requestedModel || serverDefaultModel(provider);
+      const gw = createGateway({ apiKey: userKey });
+      return { model: gw(modelId), provider, modelId };
+    }
+    if (!allowServer) return null;
+    const key = process.env.AI_GATEWAY_API_KEY;
     const oidc = process.env.VERCEL_OIDC_TOKEN;
     if (!key && !oidc) return null;
+    const modelId = serverApprovedModel(provider, requestedModel);
     if (key) {
       const gw = createGateway({ apiKey: key });
       return { model: gw(modelId), provider, modelId };
@@ -128,35 +170,50 @@ export function resolveLanguageModel(
     return { model: gateway(modelId), provider, modelId };
   }
 
-  if (provider === "openai") {
-    const key = userKey || process.env.OPENAI_API_KEY;
+  if (provider === "openai" || provider === "anthropic" || provider === "google") {
+    const envKey =
+      provider === "openai"
+        ? process.env.OPENAI_API_KEY
+        : provider === "anthropic"
+          ? process.env.ANTHROPIC_API_KEY
+          : process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+    const usingServerKey = !userKey;
+    const key = userKey || (allowServer ? envKey : undefined);
     if (!key) return null;
-    const client = createOpenAI({ apiKey: key });
-    return { model: client(modelId), provider, modelId };
-  }
-
-  if (provider === "anthropic") {
-    const key = userKey || process.env.ANTHROPIC_API_KEY;
-    if (!key) return null;
-    const client = createAnthropic({ apiKey: key });
-    return { model: client(modelId), provider, modelId };
-  }
-
-  if (provider === "google") {
-    const key = userKey || process.env.GOOGLE_GENERATIVE_AI_API_KEY;
-    if (!key) return null;
+    const modelId = usingServerKey
+      ? serverApprovedModel(provider, requestedModel)
+      : requestedModel || AI_PROVIDER_CATALOG[provider].defaultModel;
+    if (provider === "openai") {
+      const client = createOpenAI({ apiKey: key });
+      return { model: client(modelId), provider, modelId };
+    }
+    if (provider === "anthropic") {
+      const client = createAnthropic({ apiKey: key });
+      return { model: client(modelId), provider, modelId };
+    }
     const client = createGoogleGenerativeAI({ apiKey: key });
     return { model: client(modelId), provider, modelId };
   }
 
   if (provider === "openai-compatible") {
-    const baseURL = userBaseUrl || process.env.CUSTOM_AI_BASE_URL;
-    if (!baseURL) return null;
-    const apiKey = userKey || process.env.CUSTOM_AI_API_KEY || "ollama";
+    if (userBaseUrl) {
+      // A caller-chosen endpoint never receives the server's key.
+      if (checkCustomBaseUrlShape(userBaseUrl)) return null;
+      const modelId = requestedModel || AI_PROVIDER_CATALOG[provider].defaultModel;
+      const client = createOpenAICompatible({
+        name: "scanguard-custom",
+        baseURL: userBaseUrl,
+        apiKey: userKey || "ollama",
+      });
+      return { model: client.chatModel(modelId), provider, modelId };
+    }
+    const envBaseUrl = process.env.CUSTOM_AI_BASE_URL?.trim();
+    if (!envBaseUrl || !allowServer) return null;
+    const modelId = serverApprovedModel(provider, requestedModel);
     const client = createOpenAICompatible({
       name: "scanguard-custom",
-      baseURL,
-      apiKey,
+      baseURL: envBaseUrl,
+      apiKey: userKey || process.env.CUSTOM_AI_API_KEY || "ollama",
     });
     return { model: client.chatModel(modelId), provider, modelId };
   }
@@ -343,7 +400,7 @@ export function buildSimulatedPreviewResult(
     ],
     aiFindings,
     notice:
-      "AI Preview Mode active — no live AI API key is configured yet. Open AI API Settings (top right) or set AI_GATEWAY_API_KEY / OPENAI_API_KEY / ANTHROPIC_API_KEY / GOOGLE_GENERATIVE_AI_API_KEY in .env.local to run live LLM audits.",
+      "AI Preview Mode active — no live AI key is available for this request. Sign in, add your own key in AI API Settings (top right), or set AI_GATEWAY_API_KEY / OPENAI_API_KEY / ANTHROPIC_API_KEY / GOOGLE_GENERATIVE_AI_API_KEY in .env.local to run live LLM audits.",
   };
 }
 
@@ -355,9 +412,12 @@ export async function runAiDeepAudit(params: {
   machineType: string;
   auditStage: AuditStage;
   aiConfig?: Partial<AiClientConfig>;
+  allowServerCredentials?: boolean;
 }): Promise<AiAuditResult> {
   const startedAt = Date.now();
-  const resolved = resolveLanguageModel(params.aiConfig);
+  const resolved = resolveLanguageModel(params.aiConfig, {
+    allowServerCredentials: params.allowServerCredentials,
+  });
   const providerKey = params.aiConfig?.provider || getServerAiStatus().defaultProvider;
   const providerLabel = AI_PROVIDER_CATALOG[providerKey].shortLabel;
   const requestedModelId =
@@ -453,8 +513,11 @@ export function createPlcCopilotStream(params: {
   project: ParsedPlcProject;
   findings: AuditFinding[];
   aiConfig?: Partial<AiClientConfig>;
+  allowServerCredentials?: boolean;
 }) {
-  const resolved = resolveLanguageModel(params.aiConfig);
+  const resolved = resolveLanguageModel(params.aiConfig, {
+    allowServerCredentials: params.allowServerCredentials,
+  });
   if (!resolved) {
     return null;
   }

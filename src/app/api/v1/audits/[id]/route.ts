@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { internalError } from "@/lib/server/api-auth";
 import { z } from "zod";
 import type { AuditPatchInput, DbAuditRow } from "@/lib/supabase/audits-repo";
 import {
@@ -53,7 +54,7 @@ export async function GET(
       .maybeSingle();
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return internalError(error, "Failed to fetch audit.");
     }
     if (!data) {
       return NextResponse.json({ error: "Audit not found." }, { status: 404 });
@@ -64,8 +65,7 @@ export async function GET(
       { status: 200, headers: { "Cache-Control": "no-store" } }
     );
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to fetch audit";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return internalError(err, "Failed to fetch audit.");
   }
 }
 
@@ -115,8 +115,7 @@ export async function PATCH(
 
     return NextResponse.json({ audit: updated }, { status: 200 });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to update audit";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return internalError(err, "Failed to update audit.");
   }
 }
 
@@ -148,7 +147,6 @@ export async function DELETE(
 
     return NextResponse.json({ deleted: true, id }, { status: 200 });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to delete audit";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return internalError(err, "Failed to delete audit.");
   }
 }

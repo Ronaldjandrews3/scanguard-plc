@@ -17,6 +17,8 @@ import {
   type CompanyBranding,
   type PlcPlatform,
 } from "@/lib/plc/types";
+import { AiConfigSchema, vetAiConfig } from "@/lib/server/ai-request";
+import { checkAiRateLimit, internalError, resolveApiAuth } from "@/lib/server/api-auth";
 
 const PriceEstimateObjectSchema = z
   .object({
@@ -74,35 +76,8 @@ const ProposalRequestSchema = z.object({
       website: z.string().optional(),
     })
     .optional(),
-  ai: z
-    .object({
-      enabled: z.boolean().optional().default(true),
-      provider: z
-        .enum(["gateway", "openai", "anthropic", "google", "openai-compatible"])
-        .optional()
-        .default("gateway"),
-      model: z.string().optional().default("anthropic/claude-sonnet-5.5"),
-      apiKey: z.string().optional(),
-      baseUrl: z.string().optional(),
-      allowPreviewFallback: z.boolean().optional().default(true),
-    })
-    .optional(),
+  ai: AiConfigSchema.optional(),
 });
-
-function verifyApiAuth(req: NextRequest): NextResponse | null {
-  const requiredKey = process.env.SCANGUARD_API_KEY?.trim();
-  if (!requiredKey) return null;
-  const headerKey =
-    req.headers.get("x-api-key") ||
-    req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
-  if (headerKey !== requiredKey) {
-    return NextResponse.json(
-      { error: "Unauthorized. Provide a valid x-api-key or Bearer token." },
-      { status: 401 }
-    );
-  }
-  return null;
-}
 
 function normalizeTierId(tier: string): AuditServiceTierId {
   const lower = tier.toLowerCase();
@@ -116,8 +91,8 @@ function normalizeTierId(tier: string): AuditServiceTierId {
 }
 
 export async function POST(req: NextRequest) {
-  const authError = verifyApiAuth(req);
-  if (authError) return authError;
+  const auth = await resolveApiAuth(req);
+  if (auth.errorResponse) return auth.errorResponse;
 
   const startedAt = Date.now();
 
@@ -224,7 +199,17 @@ export async function POST(req: NextRequest) {
     const requestedModelId =
       data.ai?.model?.trim() || AI_PROVIDER_CATALOG[providerKey].defaultModel;
 
-    const resolved = resolveLanguageModel(data.ai);
+    const limited = checkAiRateLimit(req, auth);
+    if (limited) return limited;
+
+    const urlError = await vetAiConfig(data.ai);
+    if (urlError) {
+      return NextResponse.json({ error: urlError }, { status: 400 });
+    }
+
+    const resolved = resolveLanguageModel(data.ai, {
+      allowServerCredentials: auth.allowServerAiCredentials,
+    });
 
     if (!resolved) {
       if (data.ai?.allowPreviewFallback === false) {
@@ -309,8 +294,6 @@ Output ONLY the final Markdown document (no wrapping code fences around the whol
       { status: 200 }
     );
   } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "Failed to generate SOW & proposal";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return internalError(err, "Failed to generate SOW & proposal.");
   }
 }

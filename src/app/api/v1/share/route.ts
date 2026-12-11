@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createAuditShareLink } from "@/lib/supabase/audits-repo";
 import { getAuthenticatedServerContext } from "@/lib/supabase/server";
+import { internalError } from "@/lib/server/api-auth";
 
 const CreateShareSchema = z.object({
   auditId: z.string().trim().min(1).max(160),
@@ -13,15 +14,23 @@ const CreateShareSchema = z.object({
     .union([z.coerce.number().int().min(1).max(365), z.null()])
     .optional()
     .default(30),
-  allowStatusUpdates: z.boolean().optional().default(true),
+  allowStatusUpdates: z.boolean().optional().default(false),
 });
 
+/**
+ * Origin used to build share links. Prefer the configured public site URL so
+ * a forged Host or X-Forwarded-Host header cannot make the server hand out
+ * links that point somewhere else.
+ */
 function resolvePublicOrigin(req: NextRequest): string {
-  const forwardedHost = req.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
-  const forwardedProto =
-    req.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() || "https";
-  if (forwardedHost) {
-    return `${forwardedProto}://${forwardedHost}`;
+  const configured =
+    process.env.SCANGUARD_PUBLIC_ORIGIN?.trim() || process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (configured) {
+    try {
+      return new URL(configured).origin;
+    } catch {
+      // Fall through to the request origin when the setting is malformed.
+    }
   }
   return req.nextUrl.origin;
 }
@@ -55,7 +64,7 @@ export async function GET(req: NextRequest) {
 
     const { data, error } = await query;
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      return internalError(error, "Failed to list share links.");
     }
 
     const origin = resolvePublicOrigin(req);
@@ -75,8 +84,7 @@ export async function GET(req: NextRequest) {
       { status: 200, headers: { "Cache-Control": "no-store" } }
     );
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to list share links";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return internalError(err, "Failed to list share links.");
   }
 }
 
@@ -133,7 +141,6 @@ export async function POST(req: NextRequest) {
       { status: 201 }
     );
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to create share link";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return internalError(err, "Failed to create share link.");
   }
 }

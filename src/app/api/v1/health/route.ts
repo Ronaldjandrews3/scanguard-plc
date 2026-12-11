@@ -1,26 +1,35 @@
 import { NextResponse } from "next/server";
 import { getServerAiStatus } from "@/lib/ai/audit-engine";
 import { PLATFORM_CATALOG } from "@/lib/plc/types";
-import { getSupabaseServerConfig } from "@/lib/supabase/server";
+import {
+  getAuthenticatedServerContext,
+  getSupabaseServerConfig,
+} from "@/lib/supabase/server";
 
 export async function GET() {
   const aiStatus = getServerAiStatus();
   const supabaseConfig = getSupabaseServerConfig();
+  // Server AI credentials are only usable by signed-in callers, so only they
+  // learn which providers are configured. Nothing here names the backend.
+  let signedIn = false;
+  try {
+    const session = await getAuthenticatedServerContext();
+    signedIn = Boolean(session.user);
+  } catch {
+    signedIn = false;
+  }
 
   return NextResponse.json({
     service: "ScanGuard PLC Audit API",
     version: "1.1.0",
     status: "ok",
     timestamp: new Date().toISOString(),
-    authRequired: Boolean(process.env.SCANGUARD_API_KEY),
     supabase: {
       configured: supabaseConfig.configured,
-      serviceRoleConfigured: supabaseConfig.serviceRoleConfigured,
-      url: supabaseConfig.url,
     },
     ai: {
-      serverConfigured: aiStatus.hasEnvConfig,
-      configuredProviders: aiStatus.configuredProviders,
+      serverConfigured: signedIn && aiStatus.hasEnvConfig,
+      configuredProviders: signedIn ? aiStatus.configuredProviders : [],
       defaultProvider: aiStatus.defaultProvider,
       defaultModel: aiStatus.defaultModel,
       supportsPerRequestApiKey: true,

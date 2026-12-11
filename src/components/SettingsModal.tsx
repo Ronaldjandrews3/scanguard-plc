@@ -360,7 +360,7 @@ export function SettingsModal({
                         <div className="win98-tooltip mt-2 flex items-start gap-2 px-2.5 py-1.5 text-[11px]">
                           <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#000080]" />
                           <span>
-                            Stored locally in your browser and sent directly to your Next.js API route per request — never written to disk.
+                            Kept only for this browser session (cleared when you close it) and sent to the ScanGuard API route with each request.
                           </span>
                         </div>
                       </div>

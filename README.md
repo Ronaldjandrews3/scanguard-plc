@@ -198,7 +198,7 @@ ScanGuard works seamlessly in **Local Mode** (browser storage + `/portal/demo`) 
   - `public.integrator_api_keys` — Scoped API keys stored strictly as `key_prefix` + SHA-256 `key_hash` (plaintext is never persisted; soft revocation via `revoked_at`).
 - **Zero Direct `anon` Table Access:** All `public.*` table privileges are revoked from `public` and `anon`. Public client portal access and API key verification operate exclusively through hardened `SECURITY DEFINER` RPCs with `set search_path = ''`:
   - `public.get_shared_audit_by_token(p_token)` (strips `owner_id`, enforces expiry)
-  - `public.update_shared_audit_by_token(...)` (enforces `allow_status_updates` and expiry)
+  - `public.update_shared_finding_by_token(...)` (added in [`20261211000001_harden_shared_finding_updates.sql`](supabase/migrations/20261211000001_harden_shared_finding_updates.sql); changes only one finding's status and notes, recomputes scores in SQL, and enforces `allow_status_updates` and expiry). New share links are read-only unless the owner turns updates on.
   - `public.verify_integrator_api_key(p_key_hash)` (updates `last_used_at`, ignores revoked keys)
 
 ### Shareable Integrator Client Portal (`/portal/[token]` & `/portal/demo`)
@@ -220,14 +220,16 @@ All endpoints live under `/api/v1/*` and accept/return JSON (with `multipart/for
 | `/api/v1/health` | `GET` | Public | Service version, Supabase & AI provider readiness, supported platforms, and endpoint catalog |
 | `/api/v1/samples` | `GET` | Public | Built-in 6-vendor sample PLC exports for testing and demos |
 | `/api/v1/audit` | `POST` | Optional / `x-api-key` / Session | Parse PLC export (`JSON` or `multipart/form-data`), run 25 static rules + optional AI deep review, auto-persist if authenticated |
-| `/api/v1/ai-review` | `POST` | Optional | Run standalone AI semantic deep-review on an already-parsed `ParsedPlcProject` + `staticFindings` |
-| `/api/v1/ask` | `POST` | Optional | Stream live AI Controls Engineer Copilot answers (`text/plain` stream, `X-ScanGuard-Mode: live \| preview`) |
-| `/api/v1/proposal` | `POST` | Optional / `SCANGUARD_API_KEY` | Generate a tailored client-ready PLC audit SOW & Executive Proposal in Markdown (live AI or deterministic template) |
+| `/api/v1/ai-review` | `POST` | Optional / `x-api-key` / Session | Run standalone AI semantic deep-review on an already-parsed `ParsedPlcProject` + `staticFindings` |
+| `/api/v1/ask` | `POST` | Optional / `x-api-key` / Session | Stream live AI Controls Engineer Copilot answers (`text/plain` stream, `X-ScanGuard-Mode: live \| preview`) |
+| `/api/v1/proposal` | `POST` | Optional / `x-api-key` / Session | Generate a tailored client-ready PLC audit SOW & Executive Proposal in Markdown (live AI or deterministic template) |
 | `/api/v1/audits` | `GET`, `POST` | Session (graceful local fallback) | List or upsert cloud-synced audits in `public.audits` |
 | `/api/v1/audits/[id]` | `GET`, `PATCH`, `DELETE` | Supabase Session | Fetch, update findings/scores/AI review/branding, or delete an owned audit |
 | `/api/v1/share` | `GET`, `POST` | Supabase Session | List or mint expiring tokenized `/portal/[token]` share links for an owned audit |
 | `/api/v1/share/[token]` | `GET`, `PATCH` | Share Token (or `"demo"`) | Fetch a shared audit for the Client Portal or update a finding's status/notes (`410` if expired, `403` if read-only) |
 | `/api/v1/api-keys` | `GET`, `POST`, `DELETE` | Supabase Session | List keys, mint a new `sg_live_*` key (returned once), or soft-revoke via `?id=<uuid>` |
+
+**Who can use the server's AI keys.** "Optional" means an anonymous caller may run static audits and may use AI with its own key (`ai.apiKey`), but never with the keys set in the server environment. Those are used only for a valid `x-api-key` (the `SCANGUARD_API_KEY` or a scoped `sg_live_*` key) or a signed-in user, and only with the models listed in the provider catalog. Set `SCANGUARD_SERVER_AI_USERS` to limit signed-in use to a list of user ids or emails, and `SCANGUARD_REQUIRE_AUTH=true` to turn anonymous access off completely. A caller-supplied `ai.baseUrl` must be `https` on a public host (plain `http://localhost` is allowed only in local development). AI routes are rate limited per caller (`SCANGUARD_AI_RATE_LIMIT`, default 20 calls per 10 minutes per server instance).
 
 ### Example API Calls
 
@@ -282,6 +284,14 @@ AI_GATEWAY_MODEL=anthropic/claude-sonnet-5.5
 
 # Optional: Static master API key for /api/v1/*
 # SCANGUARD_API_KEY=
+# Optional: refuse all anonymous API calls (static audits included)
+# SCANGUARD_REQUIRE_AUTH=true
+# Optional: only these signed-in users (ids or emails, comma separated) may use the server's AI keys
+# SCANGUARD_SERVER_AI_USERS=
+# Optional: AI calls allowed per caller per 10 minutes (default 20)
+# SCANGUARD_AI_RATE_LIMIT=20
+# Optional: public site origin used in client portal share links (recommended in production)
+# SCANGUARD_PUBLIC_ORIGIN=https://your-domain.example
 
 # Optional: Supabase Cloud Sync, Auth, Live Client Portals & Scoped API Keys
 # NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co

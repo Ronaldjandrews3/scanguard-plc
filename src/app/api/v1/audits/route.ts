@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { internalError } from "@/lib/server/api-auth";
 import { z } from "zod";
 import type { AuditRecord } from "@/lib/plc/types";
 import { listUserAudits, upsertUserAudit } from "@/lib/supabase/audits-repo";
@@ -52,8 +53,7 @@ export async function GET() {
       { status: 200, headers: { "Cache-Control": "no-store" } }
     );
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to load audits";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return internalError(err, "Failed to load audits.");
   }
 }
 
@@ -93,7 +93,6 @@ export async function POST(req: NextRequest) {
       { status: 200 }
     );
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Failed to persist audit";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return internalError(err, "Failed to persist audit.");
   }
 }
