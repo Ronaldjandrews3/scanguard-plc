@@ -78,7 +78,8 @@ function formatShareBackendError(err: unknown, fallback: string): string {
   ) {
     return "The Supabase portal schema migration is missing or out of date. Apply the ScanGuard migration and retry.";
   }
-  return raw || fallback;
+  if (raw) console.error("[scanguard] share portal error", raw);
+  return fallback;
 }
 
 const UpdateSharedFindingSchema = z

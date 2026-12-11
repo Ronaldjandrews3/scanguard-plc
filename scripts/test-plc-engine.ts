@@ -8,6 +8,7 @@ import {
   generateDeterministicProposalMarkdown,
   PLC_EXPORT_GUIDES,
 } from "../src/lib/business/templates";
+import { checkCustomBaseUrlShape, isNonPublicAddress } from "../src/lib/ai/endpoint-guard";
 import { computeAuditScores, runStaticPlcAudit } from "../src/lib/plc/analyzer";
 import { detectPlatform, parsePlcSource } from "../src/lib/plc/parser";
 import { generateMarkdownReport } from "../src/lib/plc/report-markdown";
@@ -1326,7 +1327,35 @@ END_FUNCTION_BLOCK`;
     `PASS [offline:business-pricing-and-sow] fee=$${pricing.suggestedFlatFee} sowBytes=${sowMd.length} exportGuides=7`
   );
 
-  console.log("\nALL 16 PLC ENGINE & OFFLINE VERIFICATION SUITES PASSED.");
+  // Suite 17: caller-supplied AI base URLs cannot reach internal networks
+  for (const ip of ["10.1.2.3", "172.20.0.1", "192.168.1.1", "169.254.169.254", "127.0.0.1", "100.64.0.1", "::1", "fe80::1", "fd00::1", "::ffff:10.0.0.1"]) {
+    assert.ok(isNonPublicAddress(ip), `Expected ${ip} to be treated as non-public`);
+  }
+  for (const ip of ["8.8.8.8", "1.1.1.1", "2606:4700:4700::1111"]) {
+    assert.ok(!isNonPublicAddress(ip), `Expected ${ip} to be treated as public`);
+  }
+  const previousNodeEnv = process.env.NODE_ENV;
+  (process.env as Record<string, string | undefined>).NODE_ENV = "production";
+  try {
+    assert.equal(checkCustomBaseUrlShape("https://openrouter.ai/api/v1"), null);
+    for (const bad of [
+      "http://localhost:11434/v1",
+      "https://169.254.169.254/latest/meta-data",
+      "https://10.0.0.5/v1",
+      "https://[::1]/v1",
+      "https://user:pass@openrouter.ai/api/v1",
+      "https://metadata.internal/",
+      "ftp://example.com/",
+      "not a url",
+    ]) {
+      assert.notEqual(checkCustomBaseUrlShape(bad), null, `Expected ${bad} to be refused`);
+    }
+  } finally {
+    (process.env as Record<string, string | undefined>).NODE_ENV = previousNodeEnv;
+  }
+  console.log("PASS [security:ai-base-url-guard] private, loopback and non-https endpoints refused");
+
+  console.log("\nALL 17 PLC ENGINE & OFFLINE VERIFICATION SUITES PASSED.");
 }
 
 main().catch((err) => {

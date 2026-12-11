@@ -11,14 +11,13 @@ import {
   type AuditStage,
   type PlcPlatform,
 } from "@/lib/plc/types";
-import {
-  upsertUserAudit,
-  verifyIntegratorApiKey,
-} from "@/lib/supabase/audits-repo";
-import {
-  createSupabaseAdminClient,
-  getAuthenticatedServerContext,
-} from "@/lib/supabase/server";
+import { insertUserAudit, upsertUserAudit } from "@/lib/supabase/audits-repo";
+import { createSupabaseAdminClient } from "@/lib/supabase/server";
+import { AiConfigSchema, vetAiConfig } from "@/lib/server/ai-request";
+import { checkAiRateLimit, internalError, resolveApiAuth } from "@/lib/server/api-auth";
+
+/** Largest PLC export accepted, in bytes (matches the JSON content limit). */
+const MAX_UPLOAD_BYTES = 2_500_000;
 
 const AuditRequestSchema = z.object({
   fileName: z.string().min(1).max(260),
@@ -45,18 +44,7 @@ const AuditRequestSchema = z.object({
     .enum(["pre-fat", "pre-sat", "retrofit", "troubleshooting", "handover"])
     .optional()
     .default("pre-fat"),
-  ai: z
-    .object({
-      enabled: z.boolean().default(true),
-      provider: z
-        .enum(["gateway", "openai", "anthropic", "google", "openai-compatible"])
-        .default("gateway"),
-      model: z.string().default("anthropic/claude-sonnet-5.5"),
-      apiKey: z.string().optional(),
-      baseUrl: z.string().optional(),
-      allowPreviewFallback: z.boolean().optional().default(true),
-    })
-    .optional(),
+  ai: AiConfigSchema.optional(),
   branding: z
     .object({
       companyName: z.string().optional(),
@@ -69,68 +57,10 @@ const AuditRequestSchema = z.object({
     .optional(),
 });
 
-function timingSafeEquals(a: string, b: string): boolean {
-  const bufA = Buffer.from(a);
-  const bufB = Buffer.from(b);
-  if (bufA.length !== bufB.length) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
-}
-
-async function resolveAuditAuth(req: NextRequest): Promise<{
-  errorResponse: NextResponse | null;
-  sessionContext: Awaited<ReturnType<typeof getAuthenticatedServerContext>>;
-  apiKeyOwnerId: string | null;
-}> {
-  const requiredKey = process.env.SCANGUARD_API_KEY?.trim() || null;
-  const headerKey = (
-    req.headers.get("x-api-key") ||
-    req.headers.get("authorization")?.replace(/^Bearer\s+/i, "") ||
-    ""
-  ).trim();
-
-  const sessionContext = await getAuthenticatedServerContext();
-
-  if (headerKey) {
-    // 1. Static environment SCANGUARD_API_KEY
-    if (requiredKey && timingSafeEquals(headerKey, requiredKey)) {
-      return { errorResponse: null, sessionContext, apiKeyOwnerId: null };
-    }
-
-    // 2. Scoped integrator API key (SHA-256 verified against public.integrator_api_keys)
-    const apiKeyOwnerId = await verifyIntegratorApiKey(headerKey);
-    if (apiKeyOwnerId) {
-      return { errorResponse: null, sessionContext, apiKeyOwnerId };
-    }
-
-    // Reject explicitly provided invalid or revoked API keys
-    return {
-      errorResponse: NextResponse.json(
-        { error: "Unauthorized. Provided API key is invalid or revoked." },
-        { status: 401 }
-      ),
-      sessionContext,
-      apiKeyOwnerId: null,
-    };
-  }
-
-  // No API key header: enforce SCANGUARD_API_KEY unless caller is a signed-in Supabase user
-  if (requiredKey && !sessionContext.user) {
-    return {
-      errorResponse: NextResponse.json(
-        { error: "Unauthorized. Provide a valid x-api-key or Bearer token." },
-        { status: 401 }
-      ),
-      sessionContext,
-      apiKeyOwnerId: null,
-    };
-  }
-
-  return { errorResponse: null, sessionContext, apiKeyOwnerId: null };
-}
-
 export async function POST(req: NextRequest) {
-  const { errorResponse, sessionContext, apiKeyOwnerId } = await resolveAuditAuth(req);
-  if (errorResponse) return errorResponse;
+  const auth = await resolveApiAuth(req);
+  if (auth.errorResponse) return auth.errorResponse;
+  const { sessionContext, apiKeyOwnerId } = auth;
 
   try {
     let rawPayload: Record<string, unknown>;
@@ -143,6 +73,12 @@ export async function POST(req: NextRequest) {
         return NextResponse.json(
           { error: "Missing 'file' field in multipart/form-data payload." },
           { status: 400 }
+        );
+      }
+      if (file.size > MAX_UPLOAD_BYTES) {
+        return NextResponse.json(
+          { error: "PLC export is too large (2.5 MB limit)." },
+          { status: 413 }
         );
       }
       const text = await file.text();
@@ -159,13 +95,17 @@ export async function POST(req: NextRequest) {
         ai: {
           enabled: aiEnabled,
           provider: (form.get("aiProvider") as string) || "gateway",
-          model: (form.get("aiModel") as string) || "anthropic/claude-sonnet-5.5",
+          model: (form.get("aiModel") as string) || "",
           apiKey: (form.get("aiApiKey") as string) || undefined,
           baseUrl: (form.get("aiBaseUrl") as string) || undefined,
           allowPreviewFallback: form.get("allowPreviewFallback") !== "false",
         },
       };
     } else {
+      const declared = Number.parseInt(req.headers.get("content-length") || "", 10);
+      if (Number.isFinite(declared) && declared > MAX_UPLOAD_BYTES * 2) {
+        return NextResponse.json({ error: "Request body is too large." }, { status: 413 });
+      }
       rawPayload = (await req.json()) as Record<string, unknown>;
     }
 
@@ -181,6 +121,16 @@ export async function POST(req: NextRequest) {
     }
 
     const input: AuditRequestPayload = parsedInput.data;
+
+    if (input.ai?.enabled !== false) {
+      const limited = checkAiRateLimit(req, auth);
+      if (limited) return limited;
+      const urlError = await vetAiConfig(input.ai);
+      if (urlError) {
+        return NextResponse.json({ error: urlError }, { status: 400 });
+      }
+    }
+
     const project = parsePlcSource(input.fileName, input.content, input.platform || "auto");
     const staticAudit = runStaticPlcAudit(project);
 
@@ -196,6 +146,7 @@ export async function POST(req: NextRequest) {
         machineType: input.machineType || "Industrial Automated Cell",
         auditStage: input.auditStage || "pre-fat",
         aiConfig: input.ai,
+        allowServerCredentials: auth.allowServerAiCredentials,
       });
       combinedFindings = [...staticAudit.findings, ...aiReview.aiFindings];
     }
@@ -207,13 +158,16 @@ export async function POST(req: NextRequest) {
     const now = new Date().toISOString();
 
     const record: AuditRecord = {
-      id: `AUD-${Date.now().toString(36).toUpperCase()}`,
+      id: `AUD-${Date.now().toString(36).toUpperCase()}-${crypto
+        .randomBytes(5)
+        .toString("hex")
+        .toUpperCase()}`,
       createdAt: now,
       updatedAt: now,
       clientName: input.clientName || "End-User Plant Facility",
       integratorName: input.integratorName || "Partner System Integrator",
       projectCode:
-        input.projectCode || `SI-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`,
+        input.projectCode || `SI-${new Date().getFullYear()}-${crypto.randomInt(1000, 10000)}`,
       machineType: input.machineType || "Industrial Automated Cell",
       auditStage: input.auditStage || "pre-fat",
       healthScore: scores.healthScore,
@@ -237,7 +191,9 @@ export async function POST(req: NextRequest) {
       } else if (apiKeyOwnerId) {
         const admin = createSupabaseAdminClient();
         if (admin) {
-          await upsertUserAudit(admin, apiKeyOwnerId, record);
+          // Service-role writes bypass row-level security, so never upsert here:
+          // a plain insert cannot overwrite another account's audit.
+          await insertUserAudit(admin, apiKeyOwnerId, record);
           persisted = true;
         }
       }
@@ -253,8 +209,10 @@ export async function POST(req: NextRequest) {
       },
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Unexpected audit error";
-    const status = message.includes("No API credentials") ? 400 : 500;
-    return NextResponse.json({ error: message }, { status });
+    const message = err instanceof Error ? err.message : "";
+    if (message.startsWith("No API credentials")) {
+      return NextResponse.json({ error: message }, { status: 400 });
+    }
+    return internalError(err, "Unexpected audit error.");
   }
 }
