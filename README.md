@@ -17,7 +17,8 @@
 
 Small and mid-sized industrial system integrators routinely ship machines into Factory Acceptance Testing (**FAT**) and Site Acceptance Testing (**SAT**) carrying hidden PLC code defects that burn commissioning margin: duplicate destructive output coils (`OTE`), forgotten `AFI` / debug bypasses from shop-floor checkout, unlatched `OTL` bits, GuardLogix / Fail-Safe resets missing rising-edge one-shots (`ONS`/`R_TRIG`), unprotected CIP/PLCopen motion commands (`MAM`/`MC_MoveAbsolute`), broken PackML state transitions, and hardcoded OT passwords inside tag descriptions.
 
-**ScanGuard PLC** packages independent controls auditing into a single studio modeled after the high-density **1998 Windows 98 / RSLogix Classic industrial MDI workbench**:
+**ScanGuard PLC** brings independent controls auditing into a single studio. [Try the portfolio example](https://ronald-andrews-automation.vercel.app/#demo-scanguard-plc) to see how equal warning counts can conceal a new defect.
+
 - **Deterministic multi-platform PLC parsing & 25-rule static analysis** across 7 major automation ecosystems + Generic IEC 61131-3 before any LLM is ever invoked.
 - **Structured AI SDK v7 semantic deep review & streaming Controls Copilot** supporting Vercel AI Gateway, OpenAI, Anthropic, Google Gemini, and air-gapped local **Ollama** endpoints — with a zero-key deterministic preview fallback.
 - **Hardened Supabase multi-user cloud layer** with Row Level Security (RLS), zero direct `anon` table access, `SECURITY DEFINER` RPCs for tokenized `/portal/[token]` client portals, and SHA-256 hashed scoped API keys (`sg_live_*`).
@@ -46,7 +47,7 @@ flowchart LR
     end
 
     subgraph Delivery["4. Studio UI, Client Portal & REST API"]
-        Studio["Win98 / RSLogix Classic MDI UI\nWorkbench, Highlighter, Copilot"]
+        Studio["ScanGuard audit studio\nWorkbench, Highlighter, Copilot"]
         PDF["White-Label Client Deliverables\nPrintable PDF, Markdown, JSON, SOW"]
         Portal["Integrator Client Portal\n/portal/token (Supabase) & /portal/demo"]
         API["REST API (/api/v1/*)\nJSON + Multipart + sg_live_* Keys"]
@@ -306,7 +307,7 @@ To initialize Supabase Cloud Mode, apply [`supabase/migrations/20261209000001_sc
 ```text
 src/
   app/
-    page.tsx                          Main Win98 / RSLogix Classic ScanGuard Studio entry
+    page.tsx                          ScanGuard audit studio entry
     portal/[token]/page.tsx           Branded Integrator Client Portal (+ offline /portal/demo)
     api/v1/                           11 REST route handlers (16 HTTP operations)
     auth/callback/route.ts            Supabase PKCE OAuth / Magic-Link callback

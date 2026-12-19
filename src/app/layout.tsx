@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import "./ra.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "ScanGuard PLC 98 — Industrial Code Audit Studio for System Integrators",
+  title: "ScanGuard PLC — Controls audit studio",
   description:
     "Multi-platform PLC static analysis + AI semantic auditing for Rockwell Studio 5000, Siemens TIA Portal, Beckhoff TwinCAT 3, CODESYS, Schneider, Omron, and Mitsubishi.",
 };
@@ -14,7 +15,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="min-h-screen bg-[#008080] font-sans text-[#000000] selection:bg-[#000080] selection:text-[#ffffff]">
+      <body className="min-h-screen font-sans">
         {children}
       </body>
     </html>

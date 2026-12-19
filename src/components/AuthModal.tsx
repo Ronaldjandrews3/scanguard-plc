@@ -153,15 +153,15 @@ export function AuthModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="auth-modal-title"
-        className="win98-window flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden rounded-none text-black shadow-[4px_4px_0_rgba(0,0,0,0.45)]"
+        className="sg-window flex max-h-[90vh] w-full max-w-md flex-col overflow-hidden text-black"
       >
-        {/* Classic Win98 Blue Title Bar */}
-        <div className="win98-titlebar flex items-center justify-between gap-2 px-2 py-1 text-xs">
+        {/* Dialog header */}
+        <div className="sg-title flex items-center justify-between gap-2 px-2 py-1 text-xs">
           <div className="flex min-w-0 items-center gap-1.5">
             {isConfigured ? (
-              <Cloud className="h-3.5 w-3.5 shrink-0 text-[#ffff80]" />
+              <Cloud className="h-3.5 w-3.5 shrink-0 text-[#ff8955]" />
             ) : (
-              <CloudOff className="h-3.5 w-3.5 shrink-0 text-[#ffff80]" />
+              <CloudOff className="h-3.5 w-3.5 shrink-0 text-[#ff8955]" />
             )}
             <h2 id="auth-modal-title" className="truncate text-xs font-bold text-white">
               {isConfigured
@@ -174,7 +174,7 @@ export function AuthModal({
           <button
             type="button"
             onClick={onClose}
-            className="win98-btn flex h-5 w-5 shrink-0 items-center justify-center rounded-none p-0 text-black"
+            className="sg-btn flex h-5 w-5 shrink-0 items-center justify-center p-0 text-black"
             aria-label="Close authentication modal"
           >
             <X className="h-3 w-3 stroke-[2.5]" />
@@ -182,7 +182,7 @@ export function AuthModal({
         </div>
 
         {/* Sub-caption Strip */}
-        <div className="border-b border-[#808080] bg-[#c0c0c0] px-3 py-1.5 text-[11px] text-[#202020] shadow-[0_1px_0_#ffffff]">
+        <div className="border-b border-line bg-paper px-3 py-1.5 text-[13px] text-ink">
           {isConfigured
             ? "Sync audits, mint client portals & manage scoped API keys"
             : "Local Mode is active — configure Supabase to enable cloud features"}
@@ -191,37 +191,37 @@ export function AuthModal({
         {!isConfigured ? (
           /* Unconfigured Local Mode Setup Notice */
           <div className="space-y-3 overflow-y-auto p-3.5">
-            <div className="win98-tooltip rounded-none p-3 text-xs text-black">
+            <div className="sg-notice p-3 text-xs text-black">
               <div className="flex items-center gap-2 font-bold text-[#006600]">
                 <CheckCircle2 className="h-4 w-4 shrink-0" />
                 Local Mode Active — Everything Works Offline
               </div>
-              <p className="mt-1 leading-relaxed text-[#202020]">
+              <p className="mt-1 leading-relaxed text-ink">
                 Static PLC analysis, AI semantic reviews, white-label PDF reports, and
                 your audit history work seamlessly in browser Local Mode without any
                 database setup.
               </p>
             </div>
 
-            <fieldset className="win98-groupbox space-y-2 rounded-none p-3 text-xs text-black">
+            <fieldset className="sg-group space-y-2 p-3 text-xs text-black">
               <legend className="px-1 font-bold text-black">
                 Cloud Environment Configuration
               </legend>
-              <p className="leading-relaxed text-[#202020]">
+              <p className="leading-relaxed text-ink">
                 To unlock <strong>multi-device Supabase Cloud Sync</strong>, tokenized{" "}
                 <strong>Integrator Client Portals</strong>, and scoped{" "}
                 <strong>Integrator API Keys</strong>, add these environment variables
                 to{" "}
-                <code className="border border-[#808080] bg-white px-1 font-mono text-[11px] font-bold text-[#000080]">
+                <code className="border border-line bg-white px-1 font-mono text-[13px] font-bold text-ink">
                   .env.local
                 </code>{" "}
                 (or your Vercel project settings):
               </p>
-              <pre className="overflow-x-auto border-2 border-t-[#808080] border-l-[#808080] border-r-white border-b-white bg-black p-2.5 font-mono text-[11px] leading-relaxed text-[#00ff00]">
+              <pre className="overflow-x-auto border border-line rounded bg-carbon p-2.5 font-mono text-[13px] leading-relaxed text-[#e6ebdd]">
 {`NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...`}
               </pre>
-              <p className="text-[11px] text-[#404040]">
+              <p className="text-[13px] text-muted">
                 Apply the migration in{" "}
                 <code className="font-mono font-bold text-black">
                   supabase/migrations/20261209000001_scanguard_schema.sql
@@ -230,11 +230,11 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...`}
               </p>
             </fieldset>
 
-            <div className="flex justify-end border-t border-[#808080] pt-3 shadow-[inset_0_1px_0_#ffffff]">
+            <div className="flex justify-end border-t border-line pt-3">
               <button
                 type="button"
                 onClick={onClose}
-                className="win98-btn-primary rounded-none px-4 py-1.5 text-xs text-black"
+                className="sg-btn-primary px-4 py-1.5 text-xs text-black"
               >
                 Continue in Local Mode
               </button>
@@ -253,8 +253,8 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...`}
                 }}
                 className={`${
                   mode === "signin"
-                    ? "win98-tab-active text-black"
-                    : "win98-tab text-[#202020]"
+                    ? "sg-tab-active text-black"
+                    : "sg-tab text-ink"
                 } text-xs`}
               >
                 Sign In
@@ -268,8 +268,8 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...`}
                 }}
                 className={`${
                   mode === "signup"
-                    ? "win98-tab-active text-black"
-                    : "win98-tab text-[#202020]"
+                    ? "sg-tab-active text-black"
+                    : "sg-tab text-ink"
                 } text-xs`}
               >
                 Sign Up
@@ -278,52 +278,52 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...`}
 
             <form
               onSubmit={(e) => void handleSubmit(e)}
-              className="win98-raised relative z-0 space-y-3 rounded-none p-3.5"
+              className="sg-panel relative z-0 space-y-3 p-3.5"
             >
               {error ? (
-                <div className="flex items-start gap-2 border-2 border-t-[#808080] border-l-[#808080] border-r-white border-b-white bg-[#fff0f0] p-2.5 text-xs text-[#800000]">
+                <div className="flex items-start gap-2 border border-line rounded bg-[#fff0f0] p-2.5 text-xs text-[#800000]">
                   <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#cc0000]" />
                   <span>{error}</span>
                 </div>
               ) : null}
 
               {successNotice ? (
-                <div className="flex items-start gap-2 border-2 border-t-[#808080] border-l-[#808080] border-r-white border-b-white bg-[#f0fff0] p-2.5 text-xs text-[#004d00]">
+                <div className="flex items-start gap-2 border border-line rounded bg-[#f0fff0] p-2.5 text-xs text-[#004d00]">
                   <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#008000]" />
                   <span>{successNotice}</span>
                 </div>
               ) : null}
 
-              <fieldset className="win98-groupbox space-y-3 rounded-none p-3">
-                <legend className="px-1 text-[11px] font-bold text-black">
+              <fieldset className="sg-group space-y-3 p-3">
+                <legend className="px-1 text-[13px] font-bold text-black">
                   Auditor Credentials
                 </legend>
 
                 {mode === "signup" ? (
                   <div>
-                    <label className="mb-1 block text-[11px] font-bold text-black">
+                    <label className="mb-1 block text-[13px] font-bold text-black">
                       Full Name (Optional):
                     </label>
                     <div className="relative">
-                      <User className="pointer-events-none absolute left-2 top-2 h-3.5 w-3.5 text-[#404040]" />
+                      <User className="pointer-events-none absolute left-2 top-2 h-3.5 w-3.5 text-muted" />
                       <input
                         type="text"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="Alex Rivera, PE"
                         autoComplete="name"
-                        className="win98-input w-full rounded-none py-1.5 pl-7 pr-2.5 text-xs text-black"
+                        className="sg-input w-full py-1.5 pl-7 pr-2.5 text-xs text-black"
                       />
                     </div>
                   </div>
                 ) : null}
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-black">
+                  <label className="mb-1 block text-[13px] font-bold text-black">
                     Work Email:
                   </label>
                   <div className="relative">
-                    <Mail className="pointer-events-none absolute left-2 top-2 h-3.5 w-3.5 text-[#404040]" />
+                    <Mail className="pointer-events-none absolute left-2 top-2 h-3.5 w-3.5 text-muted" />
                     <input
                       type="email"
                       required
@@ -331,18 +331,18 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...`}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="auditor@controls-firm.com"
                       autoComplete="email"
-                      className="win98-input w-full rounded-none py-1.5 pl-7 pr-2.5 text-xs text-black"
+                      className="sg-input w-full py-1.5 pl-7 pr-2.5 text-xs text-black"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold text-black">
+                  <label className="mb-1 block text-[13px] font-bold text-black">
                     Password:
                   </label>
                   <div className="flex items-stretch gap-1">
                     <div className="relative flex-1">
-                      <Lock className="pointer-events-none absolute left-2 top-2 h-3.5 w-3.5 text-[#404040]" />
+                      <Lock className="pointer-events-none absolute left-2 top-2 h-3.5 w-3.5 text-muted" />
                       <input
                         type={showPassword ? "text" : "password"}
                         required
@@ -357,13 +357,13 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...`}
                         autoComplete={
                           mode === "signup" ? "new-password" : "current-password"
                         }
-                        className="win98-input w-full rounded-none py-1.5 pl-7 pr-2.5 text-xs text-black"
+                        className="sg-input w-full py-1.5 pl-7 pr-2.5 text-xs text-black"
                       />
                     </div>
                     <button
                       type="button"
                       onClick={() => setShowPassword((s) => !s)}
-                      className="win98-btn flex items-center justify-center rounded-none px-2 text-black"
+                      className="sg-btn flex items-center justify-center px-2 text-black"
                       aria-label="Toggle password visibility"
                     >
                       {showPassword ? (
@@ -376,7 +376,7 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...`}
                 </div>
               </fieldset>
 
-              <div className="win98-sunken-gray flex items-start gap-2 p-2 text-[11px] text-[#202020]">
+              <div className="sg-inset flex items-start gap-2 p-2 text-[13px] text-ink">
                 <ShieldCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#008000]" />
                 <span>
                   Audits are protected by Supabase Row-Level Security. Existing local
@@ -384,22 +384,22 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...`}
                 </span>
               </div>
 
-              <div className="flex items-center justify-end gap-2 border-t border-[#808080] pt-3 shadow-[inset_0_1px_0_#ffffff]">
+              <div className="flex items-center justify-end gap-2 border-t border-line pt-3">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="win98-btn rounded-none px-4 py-1.5 text-xs font-bold text-black"
+                  className="sg-btn px-4 py-1.5 text-xs font-bold text-black"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="win98-btn-primary inline-flex items-center gap-1.5 rounded-none px-4 py-1.5 text-xs text-black"
+                  className="sg-btn-primary inline-flex items-center gap-1.5 px-4 py-1.5 text-xs text-black"
                 >
                   {submitting ? (
                     <>
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#000080]" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-ink" />
                       {mode === "signin" ? "Signing In..." : "Creating Account..."}
                     </>
                   ) : mode === "signin" ? (

@@ -375,14 +375,14 @@ print(f"Findings: {len(audit['findings'])}")`,
 
   return (
     <div className="mx-auto max-w-6xl space-y-4 p-3 text-black sm:p-4">
-      {/* SECTION 1: Win98 Developer Utility Hero Window */}
-      <section className="win98-raised rounded-none">
-        <div className="win98-titlebar flex flex-wrap items-center justify-between gap-2 px-2 py-1 text-[11px]">
+      {/* SECTION 1: Studio Developer Utility Hero Window */}
+      <section className="sg-panel">
+        <div className="sg-title flex flex-wrap items-center justify-between gap-2 px-2 py-1 text-[13px]">
           <div className="flex items-center gap-1.5 font-bold">
-            <Terminal className="h-3.5 w-3.5 text-[#00ff00]" />
-            <span>ScanGuard 98 — REST API &amp; AI Orchestration Utility</span>
+            <Terminal className="h-3.5 w-3.5 text-[#ff8955]" />
+            <span>ScanGuard PLC — REST API &amp; AI Orchestration Utility</span>
           </div>
-          <span className="font-mono text-[10px] text-[#dce6ff]">
+          <span className="font-mono text-[12px] text-[#dce6ff]">
             HTTP JSON &amp; Streaming Endpoints
           </span>
         </div>
@@ -393,11 +393,11 @@ print(f"Findings: {len(audit['findings'])}")`,
               <h1 className="text-lg font-bold tracking-tight text-black sm:text-xl">
                 Use Static + AI PLC Auditing as an API Call
               </h1>
-              <p className="mt-1 max-w-3xl text-xs leading-relaxed text-[#202020]">
+              <p className="mt-1 max-w-3xl text-xs leading-relaxed text-ink">
                 Every capability in ScanGuard is exposed as a clean JSON or streaming
                 HTTP API. Small system integrators—or your own internal scripts and CI
                 pipelines—can submit{" "}
-                <code className="border border-[#808080] bg-white px-1 py-0.5 font-mono text-[11px] font-bold text-[#000080]">
+                <code className="border border-line bg-white px-1 py-0.5 font-mono text-[13px] font-bold text-ink">
                   .L5X / .SCL / .TcPOU / .ST
                 </code>{" "}
                 exports and receive deterministic findings + structured AI remediation
@@ -405,12 +405,12 @@ print(f"Findings: {len(audit['findings'])}")`,
               </p>
             </div>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-1.5 font-mono text-[10px]">
-              <span className="win98-sunken-gray inline-flex items-center gap-1.5 px-2 py-1 font-bold text-black">
+            <div className="flex shrink-0 flex-wrap items-center gap-1.5 font-mono text-[12px]">
+              <span className="sg-inset inline-flex items-center gap-1.5 px-2 py-1 font-bold text-black">
                 <span className="h-2 w-2 border border-black bg-[#008000]" />
                 Provider: {aiConfig.provider}
               </span>
-              <span className="win98-sunken-gray px-2 py-1 text-black">
+              <span className="sg-inset px-2 py-1 text-black">
                 {aiConfig.model}
               </span>
             </div>
@@ -462,22 +462,22 @@ print(f"Findings: {len(audit['findings'])}")`,
                         }
                       : undefined
                   }
-                  className={`rounded-none p-2.5 text-left ${
+                  className={`p-2.5 text-left ${
                     active
-                      ? "border-2 border-t-[#404040] border-l-[#404040] border-r-white border-b-white bg-[#000080] text-white"
+                      ? "border border-ink rounded bg-carbon text-white"
                       : clickable
-                        ? "win98-btn cursor-pointer text-black"
-                        : "win98-sunken-gray text-black"
+                        ? "sg-btn cursor-pointer text-black"
+                        : "sg-inset text-black"
                   }`}
                 >
                   <div className="flex items-center justify-between gap-1.5 font-mono text-xs">
                     <div className="flex min-w-0 items-center gap-1.5">
                       <span
-                        className={`shrink-0 border px-1 py-0 text-[9px] font-bold ${
+                        className={`shrink-0 border px-1 py-0 text-[11px] font-bold ${
                           active
-                            ? "border-white bg-[#ffff00] text-black"
+                            ? "border-white bg-[#ffae80] text-black"
                             : ep.method === "POST"
-                              ? "border-black bg-[#000080] text-white"
+                              ? "border-black bg-carbon text-white"
                               : "border-black bg-[#008000] text-white"
                         }`}
                       >
@@ -487,8 +487,8 @@ print(f"Findings: {len(audit['findings'])}")`,
                     </div>
                     {clickable ? (
                       <span
-                        className={`shrink-0 font-mono text-[9px] font-bold uppercase ${
-                          active ? "text-[#ffff99]" : "text-[#000080]"
+                        className={`shrink-0 font-mono text-[11px] font-bold uppercase ${
+                          active ? "text-[#ffac7d]" : "text-ink"
                         }`}
                       >
                         {active ? "ACTIVE" : "TRY"}
@@ -496,8 +496,8 @@ print(f"Findings: {len(audit['findings'])}")`,
                     ) : null}
                   </div>
                   <p
-                    className={`mt-1 text-[11px] ${
-                      active ? "text-[#dce6ff]" : "text-[#404040]"
+                    className={`mt-1 text-[13px] ${
+                      active ? "text-[#dce6ff]" : "text-muted"
                     }`}
                   >
                     {ep.desc}
@@ -512,13 +512,13 @@ print(f"Findings: {len(audit['findings'])}")`,
       {/* SECTION 2: Code Snippets & Interactive Live Runner */}
       <section className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Left 6 cols: Client Integration Snippets */}
-        <div className="win98-raised flex flex-col rounded-none lg:col-span-6">
-          <div className="win98-titlebar flex items-center justify-between px-2 py-1 text-[11px]">
+        <div className="sg-panel flex flex-col lg:col-span-6">
+          <div className="sg-title flex items-center justify-between px-2 py-1 text-[13px]">
             <div className="flex items-center gap-1.5 font-bold">
-              <Code2 className="h-3.5 w-3.5 text-[#ffff80]" />
+              <Code2 className="h-3.5 w-3.5 text-[#ff8955]" />
               <span>Client Integration Snippets</span>
             </div>
-            <span className="font-mono text-[10px] text-[#dce6ff]">
+            <span className="font-mono text-[12px] text-[#dce6ff]">
               {sample.fileName}
             </span>
           </div>
@@ -549,9 +549,9 @@ print(f"Findings: {len(audit['findings'])}")`,
                       onClick={() => setLangTab(tab.id)}
                       className={`${
                         active
-                          ? "win98-tab-active text-black"
-                          : "win98-tab text-[#202020]"
-                      } font-mono text-[11px]`}
+                          ? "sg-tab-active text-black"
+                          : "sg-tab text-ink"
+                      } font-mono text-[13px]`}
                     >
                       {tab.label}
                     </button>
@@ -562,7 +562,7 @@ print(f"Findings: {len(audit['findings'])}")`,
               <button
                 type="button"
                 onClick={handleCopySnippet}
-                className="win98-btn mb-1 inline-flex items-center gap-1 rounded-none px-2.5 py-1 font-mono text-[10px] font-bold text-black"
+                className="sg-btn mb-1 inline-flex items-center gap-1 px-2.5 py-1 font-mono text-[12px] font-bold text-black"
               >
                 {copied ? (
                   <>
@@ -576,29 +576,29 @@ print(f"Findings: {len(audit['findings'])}")`,
               </button>
             </div>
 
-            {/* Tab Page Containing Classic DOS / Terminal Black + Bright Green Code Well */}
-            <div className="win98-raised relative z-0 flex flex-1 flex-col rounded-none p-2.5">
-              <pre className="max-h-[420px] flex-1 overflow-auto border-2 border-t-[#808080] border-l-[#808080] border-r-white border-b-white bg-black p-3 font-mono text-[11px] leading-relaxed text-[#00ff00]">
+            {/* Integration snippet */}
+            <div className="sg-panel relative z-0 flex flex-1 flex-col p-2.5">
+              <pre className="max-h-[420px] flex-1 overflow-auto border border-line rounded bg-carbon p-3 font-mono text-[13px] leading-relaxed text-[#e6ebdd]">
                 {codeSnippets[langTab]}
               </pre>
 
-              <fieldset className="win98-groupbox mt-3 rounded-none p-2.5 text-xs text-black">
-                <legend className="flex items-center gap-1 px-1 font-bold text-[#000080]">
+              <fieldset className="sg-group mt-3 p-2.5 text-xs text-black">
+                <legend className="flex items-center gap-1 px-1 font-bold text-ink">
                   <Server className="h-3 w-3" />
                   Flexible AI Authentication &amp; Multipart Uploads
                 </legend>
-                <p className="text-[11px] leading-relaxed text-[#202020]">
+                <p className="text-[13px] leading-relaxed text-ink">
                   Set{" "}
-                  <code className="border border-[#808080] bg-white px-1 font-mono text-[10px] font-bold text-black">
+                  <code className="border border-line bg-white px-1 font-mono text-[12px] font-bold text-black">
                     AI_GATEWAY_API_KEY
                   </code>{" "}
                   (or OpenAI/Anthropic/Gemini keys) in{" "}
-                  <code className="border border-[#808080] bg-white px-1 font-mono text-[10px] font-bold text-black">
+                  <code className="border border-line bg-white px-1 font-mono text-[12px] font-bold text-black">
                     .env.local
                   </code>{" "}
                   for managed server-side calls, OR pass a per-request{" "}
-                  <code className="font-mono font-bold text-[#000080]">ai.apiKey</code> /{" "}
-                  <code className="font-mono font-bold text-[#000080]">aiApiKey</code>{" "}
+                  <code className="font-mono font-bold text-ink">ai.apiKey</code> /{" "}
+                  <code className="font-mono font-bold text-ink">aiApiKey</code>{" "}
                   form field. Set{" "}
                   <code className="font-mono font-bold text-black">
                     SCANGUARD_API_KEY
@@ -613,17 +613,17 @@ print(f"Findings: {len(audit['findings'])}")`,
         </div>
 
         {/* Right 6 cols: Live API Request Runner */}
-        <div className="win98-raised flex flex-col rounded-none lg:col-span-6">
-          <div className="win98-titlebar flex flex-wrap items-center justify-between gap-2 px-2 py-1 text-[11px]">
+        <div className="sg-panel flex flex-col lg:col-span-6">
+          <div className="sg-title flex flex-wrap items-center justify-between gap-2 px-2 py-1 text-[13px]">
             <div className="flex items-center gap-1.5 font-bold">
               {runnerMode === "audit" ? (
-                <Zap className="h-3.5 w-3.5 text-[#ffff80]" />
+                <Zap className="h-3.5 w-3.5 text-[#ff8955]" />
               ) : (
-                <MessageSquareCode className="h-3.5 w-3.5 text-[#ffff80]" />
+                <MessageSquareCode className="h-3.5 w-3.5 text-[#ff8955]" />
               )}
               <span>Live API Request Runner</span>
             </div>
-            <span className="font-mono text-[10px] text-[#dce6ff]">
+            <span className="font-mono text-[12px] text-[#dce6ff]">
               {runnerMode === "audit" ? "POST /api/v1/audit" : "POST /api/v1/ask"}
             </span>
           </div>
@@ -634,10 +634,10 @@ print(f"Findings: {len(audit['findings'])}")`,
               <button
                 type="button"
                 onClick={() => setRunnerMode("audit")}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-none px-2.5 py-1.5 font-mono text-[11px] font-bold ${
+                className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 font-mono text-[13px] font-bold ${
                   runnerMode === "audit"
-                    ? "border-2 border-t-[#404040] border-l-[#404040] border-r-white border-b-white bg-[#000080] text-white"
-                    : "win98-btn text-black"
+                    ? "border border-ink rounded bg-carbon text-white"
+                    : "sg-btn text-black"
                 }`}
               >
                 <Zap className="h-3.5 w-3.5" />
@@ -646,10 +646,10 @@ print(f"Findings: {len(audit['findings'])}")`,
               <button
                 type="button"
                 onClick={() => setRunnerMode("ask")}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-none px-2.5 py-1.5 font-mono text-[11px] font-bold ${
+                className={`inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 font-mono text-[13px] font-bold ${
                   runnerMode === "ask"
-                    ? "border-2 border-t-[#404040] border-l-[#404040] border-r-white border-b-white bg-[#000080] text-white"
-                    : "win98-btn text-black"
+                    ? "border border-ink rounded bg-carbon text-white"
+                    : "sg-btn text-black"
                 }`}
               >
                 <MessageSquareCode className="h-3.5 w-3.5" />
@@ -658,19 +658,19 @@ print(f"Findings: {len(audit['findings'])}")`,
             </div>
 
             {/* Shared Sample PLC Payload Selector */}
-            <fieldset className="win98-groupbox space-y-2.5 rounded-none p-2.5">
-              <legend className="px-1 font-mono text-[10px] font-bold uppercase text-black">
+            <fieldset className="sg-group space-y-2.5 p-2.5">
+              <legend className="px-1 font-mono text-[12px] font-bold uppercase text-black">
                 Request Configuration ({SAMPLE_PLC_PROJECTS.length} Sample Vendors)
               </legend>
 
               <div>
-                <label className="mb-1 block text-[11px] font-bold text-black">
+                <label className="mb-1 block text-[13px] font-bold text-black">
                   Sample PLC Payload:
                 </label>
                 <select
                   value={selectedSampleIdx}
                   onChange={(e) => setSelectedSampleIdx(Number(e.target.value))}
-                  className="win98-input w-full rounded-none px-2 py-1 text-xs text-black"
+                  className="sg-input w-full px-2 py-1 text-xs text-black"
                 >
                   {SAMPLE_PLC_PROJECTS.map((s, idx) => (
                     <option key={s.id} value={idx}>
@@ -687,7 +687,7 @@ print(f"Findings: {len(audit['findings'])}")`,
                       type="checkbox"
                       checked={includeAi}
                       onChange={(e) => setIncludeAi(e.target.checked)}
-                      className="h-3.5 w-3.5 accent-[#000080]"
+                      className="h-3.5 w-3.5 accent-rust"
                     />
                     Include AI Deep-Review ({aiConfig.provider} / {aiConfig.model})
                   </label>
@@ -696,11 +696,11 @@ print(f"Findings: {len(audit['findings'])}")`,
                     type="button"
                     disabled={isSending}
                     onClick={() => void handleLiveApiTest()}
-                    className="win98-btn-primary inline-flex items-center gap-1.5 rounded-none px-3.5 py-1.5 text-xs text-black"
+                    className="sg-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs text-black"
                   >
                     {isSending ? (
                       <>
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#000080]" />{" "}
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-ink" />{" "}
                         Calling API...
                       </>
                     ) : (
@@ -714,7 +714,7 @@ print(f"Findings: {len(audit['findings'])}")`,
               ) : (
                 <div className="space-y-2 pt-1">
                   <div className="flex flex-wrap items-center justify-between gap-1">
-                    <label className="text-[11px] font-bold text-black">
+                    <label className="text-[13px] font-bold text-black">
                       PLC Engineering Question:
                     </label>
                     <div className="flex flex-wrap items-center gap-1">
@@ -723,7 +723,7 @@ print(f"Findings: {len(audit['findings'])}")`,
                           key={preset.label}
                           type="button"
                           onClick={() => setAskQuestion(preset.prompt)}
-                          className="win98-btn rounded-none px-2 py-0.5 font-mono text-[10px] font-bold text-black"
+                          className="sg-btn px-2 py-0.5 font-mono text-[12px] font-bold text-black"
                         >
                           {preset.label}
                         </button>
@@ -735,11 +735,11 @@ print(f"Findings: {len(audit['findings'])}")`,
                     value={askQuestion}
                     onChange={(e) => setAskQuestion(e.target.value)}
                     placeholder="Ask about safety interlocks, duplicate coils, scan-time risks, or request refactored PLC code..."
-                    className="win98-input w-full rounded-none p-2 text-xs text-black"
+                    className="sg-input w-full p-2 text-xs text-black"
                   />
 
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-mono text-[10px] text-[#404040]">
+                    <span className="font-mono text-[12px] text-muted">
                       Provider: {aiConfig.provider} / {aiConfig.model}
                     </span>
 
@@ -748,7 +748,7 @@ print(f"Findings: {len(audit['findings'])}")`,
                         <button
                           type="button"
                           onClick={handleStopAskStream}
-                          className="win98-btn inline-flex items-center gap-1 rounded-none px-2.5 py-1 text-xs font-bold text-[#990000]"
+                          className="sg-btn inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-[#990000]"
                         >
                           <Square className="h-3 w-3 fill-current" /> Stop
                         </button>
@@ -757,11 +757,11 @@ print(f"Findings: {len(audit['findings'])}")`,
                         type="button"
                         disabled={isStreamingAsk || !askQuestion.trim()}
                         onClick={() => void handleLiveAskStream()}
-                        className="win98-btn-primary inline-flex items-center gap-1.5 rounded-none px-3.5 py-1.5 text-xs text-black"
+                        className="sg-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs text-black"
                       >
                         {isStreamingAsk ? (
                           <>
-                            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#000080]" />{" "}
+                            <Loader2 className="h-3.5 w-3.5 animate-spin text-ink" />{" "}
                             Streaming chunks...
                           </>
                         ) : (
@@ -777,11 +777,11 @@ print(f"Findings: {len(audit['findings'])}")`,
               )}
             </fieldset>
 
-            {/* Response Metadata Status Strip + DOS Terminal Output Panel */}
+            {/* Response metadata and output */}
             {runnerMode === "audit" ? (
               <div className="mt-3 flex flex-1 flex-col">
                 <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+                  <div className="flex flex-wrap items-center gap-1.5 font-mono text-[12px]">
                     <span className="font-bold uppercase text-black">
                       JSON Output Terminal
                     </span>
@@ -796,11 +796,11 @@ print(f"Findings: {len(audit['findings'])}")`,
                         >
                           HTTP {responseMeta.status}
                         </span>
-                        <span className="win98-sunken-gray px-1.5 py-0.5 tabular-nums text-black">
+                        <span className="sg-inset px-1.5 py-0.5 tabular-nums text-black">
                           {responseMeta.latencyMs}ms
                         </span>
                         {responseMeta.bytes ? (
-                          <span className="win98-sunken-gray px-1.5 py-0.5 tabular-nums text-black">
+                          <span className="sg-inset px-1.5 py-0.5 tabular-nums text-black">
                             {(responseMeta.bytes / 1024).toFixed(1)} KB
                           </span>
                         ) : null}
@@ -812,7 +812,7 @@ print(f"Findings: {len(audit['findings'])}")`,
                       <button
                         type="button"
                         onClick={() => handleCopyOutput(responseJson)}
-                        className="win98-btn inline-flex items-center gap-1 rounded-none px-2 py-0.5 font-mono text-[10px] font-bold text-black"
+                        className="sg-btn inline-flex items-center gap-1 px-2 py-0.5 font-mono text-[12px] font-bold text-black"
                       >
                         {copiedOutput ? (
                           <>
@@ -829,7 +829,7 @@ print(f"Findings: {len(audit['findings'])}")`,
                       <button
                         type="button"
                         onClick={() => onImportApiResult(lastRecord)}
-                        className="win98-btn-primary inline-flex items-center gap-1 rounded-none px-2.5 py-0.5 font-mono text-[10px] text-black"
+                        className="sg-btn-primary inline-flex items-center gap-1 px-2.5 py-0.5 font-mono text-[12px] text-black"
                       >
                         Open in Workbench
                         <ArrowUpRight className="h-3 w-3" />
@@ -837,15 +837,15 @@ print(f"Findings: {len(audit['findings'])}")`,
                     ) : null}
                   </div>
                 </div>
-                <pre className="h-[310px] overflow-auto whitespace-pre-wrap border-2 border-t-[#808080] border-l-[#808080] border-r-white border-b-white bg-black p-3 font-mono text-[11px] leading-relaxed text-[#00ff00]">
+                <pre className="h-[310px] overflow-auto whitespace-pre-wrap border border-line rounded bg-carbon p-3 font-mono text-[13px] leading-relaxed text-[#e6ebdd]">
                   {responseJson ||
-                    'C:\\SCANGUARD> Click "Execute POST /api/v1/audit" to inspect live JSON output.'}
+                    'Click "Execute POST /api/v1/audit" to inspect live JSON output.'}
                 </pre>
               </div>
             ) : (
               <div className="mt-3 flex flex-1 flex-col">
                 <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+                  <div className="flex flex-wrap items-center gap-1.5 font-mono text-[12px]">
                     <span className="font-bold uppercase text-black">
                       Streaming AI Terminal
                     </span>
@@ -856,7 +856,7 @@ print(f"Findings: {len(audit['findings'])}")`,
                             askStreamMeta.status >= 200 && askStreamMeta.status < 300
                               ? askStreamMeta.done
                                 ? "border-[#006600] bg-[#e6ffe6] text-[#006600]"
-                                : "border-[#000080] bg-[#eef2ff] text-[#000080]"
+                                : "border-ink bg-[#eef2ff] text-ink"
                               : "border-[#990000] bg-[#fff0f0] text-[#990000]"
                           }`}
                         >
@@ -864,13 +864,13 @@ print(f"Findings: {len(audit['findings'])}")`,
                             ? `HTTP ${askStreamMeta.status}`
                             : "STREAMING"}
                         </span>
-                        <span className="win98-sunken-gray px-1.5 py-0.5 uppercase text-black">
+                        <span className="sg-inset px-1.5 py-0.5 uppercase text-black">
                           {askStreamMeta.mode}
                         </span>
-                        <span className="win98-sunken-gray px-1.5 py-0.5 tabular-nums text-black">
+                        <span className="sg-inset px-1.5 py-0.5 tabular-nums text-black">
                           {askStreamMeta.chunks} chunks
                         </span>
-                        <span className="win98-sunken-gray px-1.5 py-0.5 tabular-nums text-black">
+                        <span className="sg-inset px-1.5 py-0.5 tabular-nums text-black">
                           {askStreamMeta.latencyMs}ms
                         </span>
                       </>
@@ -880,7 +880,7 @@ print(f"Findings: {len(audit['findings'])}")`,
                     <button
                       type="button"
                       onClick={() => handleCopyOutput(askStreamText)}
-                      className="win98-btn inline-flex items-center gap-1 rounded-none px-2 py-0.5 font-mono text-[10px] font-bold text-black"
+                      className="sg-btn inline-flex items-center gap-1 px-2 py-0.5 font-mono text-[12px] font-bold text-black"
                     >
                       {copiedOutput ? (
                         <>
@@ -894,11 +894,11 @@ print(f"Findings: {len(audit['findings'])}")`,
                     </button>
                   ) : null}
                 </div>
-                <pre className="h-[245px] overflow-auto whitespace-pre-wrap border-2 border-t-[#808080] border-l-[#808080] border-r-white border-b-white bg-black p-3 font-mono text-[11px] leading-relaxed text-[#00ff00]">
+                <pre className="h-[245px] overflow-auto whitespace-pre-wrap border border-line rounded bg-carbon p-3 font-mono text-[13px] leading-relaxed text-[#e6ebdd]">
                   {askStreamText ||
-                    'C:\\SCANGUARD> Click "Stream POST /api/v1/ask" to watch real-time PLC AI output.'}
+                    'Click "Stream POST /api/v1/ask" to watch real-time PLC AI output.'}
                   {isStreamingAsk ? (
-                    <span className="ml-0.5 inline-block animate-pulse text-[#ffff00]">
+                    <span className="ml-0.5 inline-block animate-pulse text-[#ff8955]">
                       _
                     </span>
                   ) : null}
@@ -911,8 +911,8 @@ print(f"Findings: {len(audit['findings'])}")`,
 
       {/* SECTION 3: Scoped Integrator API Keys Management */}
       <section className="space-y-2">
-        <div className="flex items-center gap-1.5 px-1 font-mono text-[10px] font-bold uppercase text-[#202020]">
-          <KeyRound className="h-3.5 w-3.5 text-[#000080]" />
+        <div className="flex items-center gap-1.5 px-1 font-mono text-[12px] font-bold uppercase text-ink">
+          <KeyRound className="h-3.5 w-3.5 text-ink" />
           <span>Integrator Access &amp; CI Credentials (SHA-256 &amp; RLS)</span>
         </div>
 

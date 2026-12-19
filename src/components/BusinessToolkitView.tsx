@@ -62,7 +62,7 @@ const VENDOR_SWATCH_COLORS: Record<MajorPlcPlatform, string> = {
   rockwell: "bg-[#cc0000]",
   siemens: "bg-[#008080]",
   beckhoff: "bg-[#b85c00]",
-  codesys: "bg-[#000080]",
+  codesys: "bg-carbon",
   schneider: "bg-[#007a33]",
   omron: "bg-[#0055aa]",
   mitsubishi: "bg-[#800080]",
@@ -132,7 +132,7 @@ function renderInlineMarkdown(text: string): ReactNode[] {
     const token = match[0];
     if (token.startsWith("**") && token.endsWith("**")) {
       tokens.push(
-        <strong key={`b-${keyIdx++}`} className="font-bold text-[#000000]">
+        <strong key={`b-${keyIdx++}`} className="font-bold text-ink">
           {token.slice(2, -2)}
         </strong>
       );
@@ -140,14 +140,14 @@ function renderInlineMarkdown(text: string): ReactNode[] {
       tokens.push(
         <code
           key={`c-${keyIdx++}`}
-          className="border border-[#808080] bg-[#f0f0f0] px-1 py-0.5 font-mono text-[11px] font-bold text-[#000080]"
+          className="border border-line bg-surface px-1 py-0.5 font-mono text-[13px] font-bold text-ink"
         >
           {token.slice(1, -1)}
         </code>
       );
     } else if (token.startsWith("*") && token.endsWith("*")) {
       tokens.push(
-        <em key={`i-${keyIdx++}`} className="italic text-[#222222]">
+        <em key={`i-${keyIdx++}`} className="italic text-ink">
           {token.slice(1, -1)}
         </em>
       );
@@ -189,7 +189,7 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
         elements.push(
           <pre
             key={`code-${key++}`}
-            className="my-3 overflow-x-auto border border-[#808080] bg-[#f4f4f4] p-3 font-mono text-xs text-[#000000]"
+            className="my-3 overflow-x-auto border border-line bg-[#f4f4f4] p-3 font-mono text-xs text-ink"
           >
             <code>{codeLines.join("\n")}</code>
           </pre>
@@ -199,7 +199,7 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
 
       // Horizontal rule
       if (/^---+$/.test(trimmed)) {
-        elements.push(<hr key={`hr-${key++}`} className="my-4 border-t border-[#808080]" />);
+        elements.push(<hr key={`hr-${key++}`} className="my-4 border-t border-line" />);
         i++;
         continue;
       }
@@ -209,7 +209,7 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
         elements.push(
           <h1
             key={`h1-${key++}`}
-            className="mb-3 border-b-2 border-[#000080] pb-2 text-lg font-bold tracking-tight text-[#000080] sm:text-xl"
+            className="mb-3 border-b-2 border-ink pb-2 text-lg font-bold tracking-tight text-ink sm:text-xl"
           >
             {renderInlineMarkdown(trimmed.slice(2))}
           </h1>
@@ -221,7 +221,7 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
         elements.push(
           <h2
             key={`h2-${key++}`}
-            className="mb-2 mt-5 border-l-4 border-[#000080] bg-[#eef2ff] px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-[#000080]"
+            className="mb-2 mt-5 border-l-4 border-ink bg-[#eef2ff] px-2.5 py-1 font-mono text-xs font-bold uppercase tracking-wider text-ink"
           >
             {renderInlineMarkdown(trimmed.slice(3))}
           </h2>
@@ -252,7 +252,7 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
         elements.push(
           <blockquote
             key={`bq-${key++}`}
-            className="my-3 space-y-1 border border-l-4 border-[#808080] border-l-[#000080] bg-[#ffffe1] px-3.5 py-2.5 text-xs leading-relaxed text-[#000000]"
+            className="my-3 space-y-1 border border-l-4 border-line border-l-rust bg-tint px-3.5 py-2.5 text-xs leading-relaxed text-ink"
           >
             {quoteLines.map((ql, idx) =>
               ql ? <p key={idx}>{renderInlineMarkdown(ql)}</p> : null
@@ -285,27 +285,27 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
         }
 
         elements.push(
-          <div key={`tbl-${key++}`} className="my-3 overflow-x-auto border border-[#808080]">
+          <div key={`tbl-${key++}`} className="my-3 overflow-x-auto border border-line">
             <table className="w-full border-collapse text-left text-xs">
               <thead>
-                <tr className="border-b border-[#808080] bg-[#c0c0c0] font-mono text-[10px] uppercase text-[#000000]">
+                <tr className="border-b border-line bg-paper font-mono text-[12px] uppercase text-ink">
                   {headers.map((h, hIdx) => (
                     <th
                       key={hIdx}
-                      className="border-r border-[#808080] px-3 py-1.5 font-bold last:border-r-0"
+                      className="border-r border-line px-3 py-1.5 font-bold last:border-r-0"
                     >
                       {renderInlineMarkdown(h)}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#d4d4d4] bg-[#ffffff]">
+              <tbody className="divide-y divide-line bg-white">
                 {rows.map((r, rIdx) => (
                   <tr key={rIdx} className="even:bg-[#f7f7f7]">
                     {r.map((cell, cIdx) => (
                       <td
                         key={cIdx}
-                        className="border-r border-[#dfdfdf] px-3 py-1.5 text-[#000000] last:border-r-0"
+                        className="border-r border-[#dfdfdf] px-3 py-1.5 text-ink last:border-r-0"
                       >
                         {renderInlineMarkdown(cell)}
                       </td>
@@ -329,7 +329,7 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
         elements.push(
           <ul
             key={`ul-${key++}`}
-            className="my-2.5 list-disc space-y-1 pl-5 text-xs leading-relaxed text-[#000000] marker:text-[#000080]"
+            className="my-2.5 list-disc space-y-1 pl-5 text-xs leading-relaxed text-ink marker:text-ink"
           >
             {items.map((item, idx) => (
               <li key={idx}>{renderInlineMarkdown(item)}</li>
@@ -349,7 +349,7 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
         elements.push(
           <ol
             key={`ol-${key++}`}
-            className="my-2.5 list-decimal space-y-1 pl-5 text-xs leading-relaxed text-[#000000] marker:font-mono marker:font-bold marker:text-[#000080]"
+            className="my-2.5 list-decimal space-y-1 pl-5 text-xs leading-relaxed text-ink marker:font-mono marker:font-bold marker:text-ink"
           >
             {items.map((item, idx) => (
               <li key={idx}>{renderInlineMarkdown(item)}</li>
@@ -377,7 +377,7 @@ function MarkdownPreview({ markdown }: { markdown: string }) {
       }
 
       elements.push(
-        <p key={`p-${key++}`} className="my-2 text-xs leading-relaxed text-[#000000]">
+        <p key={`p-${key++}`} className="my-2 text-xs leading-relaxed text-ink">
           {paraLines.map((pl, idx) => (
             <Fragment key={idx}>
               {idx > 0 ? <br /> : null}
@@ -669,18 +669,18 @@ export function BusinessToolkitView({
   ];
 
   return (
-    <div className="mx-auto max-w-[1320px] space-y-3.5 p-3 text-[#000000] sm:p-4">
-      {/* Top Win98 Window Header */}
-      <header className="win98-window rounded-none bg-[#c0c0c0]">
-        <div className="win98-titlebar flex items-center justify-between gap-2 px-2 py-1 text-xs">
+    <div className="mx-auto max-w-[1320px] space-y-3.5 p-3 text-ink sm:p-4">
+      {/* Top Studio Window Header */}
+      <header className="sg-window bg-paper">
+        <div className="sg-title flex items-center justify-between gap-2 px-2 py-1 text-xs">
           <div className="flex min-w-0 items-center gap-2">
-            <Briefcase className="h-3.5 w-3.5 shrink-0 text-[#ffff00]" />
-            <span className="truncate font-bold text-[#ffffff]">
-              ScanGuard 98 — Business &amp; Scoping Toolkit
+            <Briefcase className="h-3.5 w-3.5 shrink-0 text-[#ff8955]" />
+            <span className="truncate font-bold text-white">
+              ScanGuard PLC — Business &amp; Scoping Toolkit
             </span>
           </div>
           {activeAudit ? (
-            <span className="hidden shrink-0 border border-[#ffffff]/40 bg-[#000080] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#ffff99] sm:inline-flex sm:items-center sm:gap-1">
+            <span className="hidden shrink-0 border border-[#ffffff]/40 bg-carbon px-1.5 py-0.5 font-mono text-[12px] font-bold text-[#ffac7d] sm:inline-flex sm:items-center sm:gap-1">
               <ShieldCheck className="h-3 w-3" />
               Linked: {activeAudit.projectCode} ({activeAudit.healthScore}/100)
             </span>
@@ -689,12 +689,12 @@ export function BusinessToolkitView({
 
         <div className="flex flex-col justify-between gap-2.5 p-3 sm:flex-row sm:items-center">
           <div className="min-w-0">
-            <h1 className="text-sm font-bold text-[#000000] sm:text-base">
+            <h1 className="text-sm font-bold text-ink sm:text-base">
               Integrator Commercial Scoping, SOWs &amp; Offline Export Kit
             </h1>
-            <p className="mt-0.5 text-[11px] leading-snug text-[#333333]">
+            <p className="mt-0.5 text-[13px] leading-snug text-muted">
               Quote fixed-fee PLC audits with downtime ROI math, draft client SOWs branded for{" "}
-              <strong className="font-bold text-[#000000]">{branding.companyName}</strong>, and
+              <strong className="font-bold text-ink">{branding.companyName}</strong>, and
               send read-only export instructions to system integrators.
             </p>
           </div>
@@ -702,15 +702,15 @@ export function BusinessToolkitView({
           <button
             type="button"
             onClick={onOpenSettings}
-            className="win98-btn inline-flex shrink-0 items-center gap-1.5 rounded-none px-3 py-1.5 text-xs font-bold text-[#000000]"
+            className="sg-btn inline-flex shrink-0 items-center gap-1.5 px-3 py-1.5 text-xs font-bold text-ink"
           >
-            <Settings className="h-3.5 w-3.5 text-[#000080]" />
+            <Settings className="h-3.5 w-3.5 text-ink" />
             {aiConfig.enabled ? `AI: ${aiConfig.provider}` : "AI: Offline"} • Branding...
           </button>
         </div>
       </header>
 
-      {/* Classic Win98 Property Sheet Tabs + Raised #c0c0c0 Body */}
+      {/* Studio Property Sheet Tabs + Raised #c0c0c0 Body */}
       <div>
         <nav
           role="tablist"
@@ -727,11 +727,11 @@ export function BusinessToolkitView({
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-1.5 rounded-none text-xs text-[#000000] ${
-                  isActive ? "win98-tab-active" : "win98-tab"
+                className={`inline-flex items-center gap-1.5 text-xs text-ink ${
+                  isActive ? "sg-tab-active" : "sg-tab"
                 }`}
               >
-                <Icon className="h-3.5 w-3.5 text-[#000080]" />
+                <Icon className="h-3.5 w-3.5 text-ink" />
                 <span>{tab.label}</span>
               </button>
             );
@@ -739,7 +739,7 @@ export function BusinessToolkitView({
         </nav>
 
         {/* Unified Raised Property Sheet Body */}
-        <div className="win98-raised rounded-none bg-[#c0c0c0] p-3.5 sm:p-4">
+        <div className="sg-panel bg-paper p-3.5 sm:p-4">
           {/* ================================================================ */}
           {/* SUB-TAB 1: PRICING & ROI CALCULATOR                              */}
           {/* ================================================================ */}
@@ -748,10 +748,10 @@ export function BusinessToolkitView({
               {/* Left Controls */}
               <div className="space-y-4 lg:col-span-7">
                 {activeAudit ? (
-                  <div className="win98-tooltip flex flex-wrap items-center justify-between gap-2 rounded-none bg-[#ffffe1] px-3 py-2">
-                    <div className="text-xs text-[#000000]">
+                  <div className="sg-notice flex flex-wrap items-center justify-between gap-2 bg-tint px-3 py-2">
+                    <div className="text-xs text-ink">
                       <strong className="font-bold">Active audit detected:</strong>{" "}
-                      <span className="font-mono font-bold text-[#000080]">
+                      <span className="font-mono font-bold text-ink">
                         {activeAudit.project.projectName}
                       </span>{" "}
                       ({activeAudit.project.metrics.totalRoutines} routines,{" "}
@@ -760,17 +760,17 @@ export function BusinessToolkitView({
                     <button
                       type="button"
                       onClick={handleLoadFromActiveAudit}
-                      className="win98-btn inline-flex items-center gap-1.5 rounded-none px-2.5 py-1 text-[11px] font-bold text-[#000000]"
+                      className="sg-btn inline-flex items-center gap-1.5 px-2.5 py-1 text-[13px] font-bold text-ink"
                     >
-                      <RefreshCw className="h-3 w-3 text-[#000080]" />
+                      <RefreshCw className="h-3 w-3 text-ink" />
                       Load Scope from Active Audit
                     </button>
                   </div>
                 ) : null}
 
                 {/* Etched GroupBox 1: Service Tier Selection */}
-                <fieldset className="win98-groupbox rounded-none p-3">
-                  <legend className="px-1.5 text-xs font-bold text-[#000000]">
+                <fieldset className="sg-group p-3">
+                  <legend className="px-1.5 text-xs font-bold text-ink">
                     1. Select Audit Service Tier (Fixed-Fee Packaging)
                   </legend>
 
@@ -784,26 +784,27 @@ export function BusinessToolkitView({
                         <button
                           key={id}
                           type="button"
+                          aria-pressed={selected}
                           onClick={() => setTier(id)}
-                          className={`flex flex-col justify-between rounded-none p-0 text-left transition-none ${
+                          className={`flex flex-col justify-between p-0 text-left transition-none ${
                             selected
-                              ? "win98-raised ring-2 ring-[#000080]"
-                              : "win98-raised hover:bg-[#c8c8c8]"
+                              ? "sg-panel ring-2 ring-rust"
+                              : "sg-panel hover:bg-paper"
                           }`}
                         >
                           <div className="w-full">
-                            {/* Classic Red/Navy RECOMMENDED Ribbon */}
+                            {/* Service tier and selection */}
                             {isRecommended ? (
-                              <div className="flex items-center justify-between bg-[#cc0000] px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#ffffff]">
-                                <span>★ RECOMMENDED</span>
+                              <div className="flex items-center justify-between bg-[#ff915c] px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider text-ink">
+                                <span>RECOMMENDED</span>
                                 {selected ? <span>ACTIVE</span> : null}
                               </div>
                             ) : (
                               <div
-                                className={`flex items-center justify-between px-2 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider ${
+                                className={`flex items-center justify-between px-2 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wider ${
                                   selected
-                                    ? "bg-[#000080] text-[#ffffff]"
-                                    : "bg-[#808080] text-[#ffffff]"
+                                    ? "bg-carbon text-white"
+                                    : "bg-surface text-ink"
                                 }`}
                               >
                                 <span>
@@ -817,30 +818,30 @@ export function BusinessToolkitView({
 
                             <div className="p-2.5">
                               <div className="flex items-start justify-between gap-2">
-                                <span className="text-xs font-bold leading-snug text-[#000000]">
+                                <span className="text-xs font-bold leading-snug text-ink">
                                   {t.name}
                                 </span>
                                 <span
                                   aria-hidden="true"
-                                  className="win98-sunken mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-none bg-[#ffffff]"
+                                  className="sg-sheet mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center bg-white"
                                 >
                                   {selected ? (
-                                    <span className="h-2 w-2 bg-[#000080]" />
+                                    <span className="h-2 w-2 bg-carbon" />
                                   ) : null}
                                 </span>
                               </div>
-                              <p className="mt-1.5 text-[11px] leading-snug text-[#333333]">
+                              <p className="mt-1.5 text-[13px] leading-snug text-muted">
                                 {t.tagline}
                               </p>
                             </div>
                           </div>
 
-                          <div className="w-full border-t border-[#808080] p-2">
-                            <div className="win98-sunken flex items-baseline justify-between rounded-none bg-[#ffffff] px-2 py-1">
-                              <span className="font-mono text-sm font-bold tabular-nums text-[#000080]">
+                          <div className="w-full border-t border-line p-2">
+                            <div className="sg-sheet flex items-baseline justify-between bg-white px-2 py-1">
+                              <span className="font-mono text-sm font-bold tabular-nums text-ink">
                                 {formatCurrencyUsd(t.baseFeeUsd)}+
                               </span>
-                              <span className="font-mono text-[9px] font-bold uppercase text-[#404040]">
+                              <span className="font-mono text-[11px] font-bold uppercase text-muted">
                                 {t.billingCadence === "quarterly" ? "/ quarter" : "flat fee"}
                               </span>
                             </div>
@@ -852,8 +853,8 @@ export function BusinessToolkitView({
                 </fieldset>
 
                 {/* Etched GroupBox 2: Controller Footprint, Sliders & Turnaround */}
-                <fieldset className="win98-groupbox space-y-3.5 rounded-none p-3">
-                  <legend className="px-1.5 text-xs font-bold text-[#000000]">
+                <fieldset className="sg-group space-y-3.5 p-3">
+                  <legend className="px-1.5 text-xs font-bold text-ink">
                     2. Controller Footprint &amp; Turnaround Parameters
                   </legend>
 
@@ -861,7 +862,7 @@ export function BusinessToolkitView({
                   <div>
                     <label
                       htmlFor="calc-platform"
-                      className="mb-1 block text-[11px] font-bold text-[#000000]"
+                      className="mb-1 block text-[13px] font-bold text-ink"
                     >
                       Target PLC Platform:
                     </label>
@@ -869,7 +870,7 @@ export function BusinessToolkitView({
                       id="calc-platform"
                       value={platform}
                       onChange={(e) => setPlatform(e.target.value as PlcPlatform)}
-                      className="win98-input w-full rounded-none px-2 py-1.5 text-xs text-[#000000]"
+                      className="sg-input w-full px-2 py-1.5 text-xs text-ink"
                     >
                       {(Object.keys(PLATFORM_CATALOG) as PlcPlatform[]).map((p) => (
                         <option key={p} value={p}>
@@ -880,15 +881,15 @@ export function BusinessToolkitView({
                   </div>
 
                   {/* Routines Slider with Sunken Numeric Readout */}
-                  <div className="win98-sunken-gray rounded-none bg-[#c0c0c0] p-2.5">
+                  <div className="sg-inset bg-paper p-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <label
                         htmlFor="calc-routines"
-                        className="text-xs font-bold text-[#000000]"
+                        className="text-xs font-bold text-ink"
                       >
                         PLC Routines / Program Blocks (POUs, FBs, FCs):
                       </label>
-                      <span className="win98-sunken rounded-none bg-[#ffffff] px-2.5 py-0.5 font-mono text-xs font-bold tabular-nums text-[#000080]">
+                      <span className="sg-sheet bg-white px-2.5 py-0.5 font-mono text-xs font-bold tabular-nums text-ink">
                         {routineCount} routines
                       </span>
                     </div>
@@ -901,22 +902,22 @@ export function BusinessToolkitView({
                         step={1}
                         value={routineCount}
                         onChange={(e) => setRoutineCount(Number(e.target.value))}
-                        className="h-2 w-full cursor-pointer accent-[#000080]"
+                        className="h-2 w-full cursor-pointer accent-rust"
                       />
                     </div>
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-[#333333]">
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[12px] text-muted">
                       <span>2 (Small Skid)</span>
                       <div className="flex items-center gap-1">
-                        <span className="mr-1 text-[#404040]">Presets:</span>
+                        <span className="mr-1 text-muted">Presets:</span>
                         {[8, 18, 35, 65].map((preset) => (
                           <button
                             key={preset}
                             type="button"
                             onClick={() => setRoutineCount(preset)}
-                            className={`rounded-none px-2 py-0.5 tabular-nums ${
+                            className={`px-2 py-0.5 tabular-nums ${
                               routineCount === preset
-                                ? "win98-sunken !bg-[#000080] !text-[#ffffff] font-bold"
-                                : "win98-btn text-[#000000]"
+                                ? "sg-sheet !bg-carbon !text-white font-bold"
+                                : "sg-btn text-ink"
                             }`}
                           >
                             {preset}
@@ -928,12 +929,12 @@ export function BusinessToolkitView({
                   </div>
 
                   {/* I/O Count Slider with Sunken Numeric Readout */}
-                  <div className="win98-sunken-gray rounded-none bg-[#c0c0c0] p-2.5">
+                  <div className="sg-inset bg-paper p-2.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <label htmlFor="calc-io" className="text-xs font-bold text-[#000000]">
+                      <label htmlFor="calc-io" className="text-xs font-bold text-ink">
                         Physical &amp; Networked I/O Points:
                       </label>
-                      <span className="win98-sunken rounded-none bg-[#ffffff] px-2.5 py-0.5 font-mono text-xs font-bold tabular-nums text-[#000080]">
+                      <span className="sg-sheet bg-white px-2.5 py-0.5 font-mono text-xs font-bold tabular-nums text-ink">
                         {ioCount.toLocaleString()} I/O pts
                       </span>
                     </div>
@@ -946,22 +947,22 @@ export function BusinessToolkitView({
                         step={8}
                         value={ioCount}
                         onChange={(e) => setIoCount(Number(e.target.value))}
-                        className="h-2 w-full cursor-pointer accent-[#000080]"
+                        className="h-2 w-full cursor-pointer accent-rust"
                       />
                     </div>
-                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] text-[#333333]">
+                    <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-mono text-[12px] text-muted">
                       <span>16 I/O</span>
                       <div className="flex items-center gap-1">
-                        <span className="mr-1 text-[#404040]">Presets:</span>
+                        <span className="mr-1 text-muted">Presets:</span>
                         {[64, 180, 400, 900].map((preset) => (
                           <button
                             key={preset}
                             type="button"
                             onClick={() => setIoCount(preset)}
-                            className={`rounded-none px-2 py-0.5 tabular-nums ${
+                            className={`px-2 py-0.5 tabular-nums ${
                               ioCount === preset
-                                ? "win98-sunken !bg-[#000080] !text-[#ffffff] font-bold"
-                                : "win98-btn text-[#000000]"
+                                ? "sg-sheet !bg-carbon !text-white font-bold"
+                                : "sg-btn text-ink"
                             }`}
                           >
                             {preset}
@@ -974,7 +975,7 @@ export function BusinessToolkitView({
 
                   {/* Urgency Selector */}
                   <div className="space-y-1.5">
-                    <span className="block text-[11px] font-bold text-[#000000]">
+                    <span className="block text-[13px] font-bold text-ink">
                       Delivery Urgency / SLA Window:
                     </span>
                     <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -986,10 +987,10 @@ export function BusinessToolkitView({
                             key={uKey}
                             type="button"
                             onClick={() => setUrgency(uKey)}
-                            className={`rounded-none p-2 text-left ${
+                            className={`p-2 text-left ${
                               selected
-                                ? "win98-sunken !bg-[#000080] !text-[#ffffff]"
-                                : "win98-btn text-[#000000]"
+                                ? "sg-sheet !bg-carbon !text-white"
+                                : "sg-btn text-ink"
                             }`}
                           >
                             <div className="flex items-center justify-between gap-1">
@@ -1001,10 +1002,10 @@ export function BusinessToolkitView({
                                     : "Pre-FAT Rush"}
                               </span>
                               <span
-                                className={`border px-1 py-0.5 font-mono text-[10px] font-bold ${
+                                className={`border px-1 py-0.5 font-mono text-[12px] font-bold ${
                                   selected
-                                    ? "border-[#ffff00] bg-[#ffff00] text-[#000000]"
-                                    : "border-[#808080] bg-[#ffffff] text-[#000080]"
+                                    ? "border-[#ffae80] bg-[#ffae80] text-ink"
+                                    : "border-line bg-white text-ink"
                                 }`}
                               >
                                 {u.multiplier === 1
@@ -1013,8 +1014,8 @@ export function BusinessToolkitView({
                               </span>
                             </div>
                             <div
-                              className={`mt-1 font-mono text-[10px] ${
-                                selected ? "text-[#dfdfdf]" : "text-[#404040]"
+                              className={`mt-1 font-mono text-[12px] ${
+                                selected ? "text-[#dfdfdf]" : "text-muted"
                               }`}
                             >
                               {u.turnaround}
@@ -1026,11 +1027,11 @@ export function BusinessToolkitView({
                   </div>
 
                   {/* ROI Assumptions */}
-                  <div className="grid grid-cols-1 gap-3 border-t border-[#808080] pt-3 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 border-t border-line pt-3 sm:grid-cols-2">
                     <div>
                       <label
                         htmlFor="calc-si-rate"
-                        className="mb-1 block text-[11px] font-bold text-[#000000]"
+                        className="mb-1 block text-[13px] font-bold text-ink"
                       >
                         Integrator Loaded Rate ($/hr):
                       </label>
@@ -1044,13 +1045,13 @@ export function BusinessToolkitView({
                         onChange={(e) =>
                           setIntegratorHourlyRate(Math.max(85, Number(e.target.value) || 165))
                         }
-                        className="win98-input w-full rounded-none px-2 py-1.5 font-mono text-xs tabular-nums text-[#000000]"
+                        className="sg-input w-full px-2 py-1.5 font-mono text-xs tabular-nums text-ink"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="calc-downtime-rate"
-                        className="mb-1 block text-[11px] font-bold text-[#000000]"
+                        className="mb-1 block text-[13px] font-bold text-ink"
                       >
                         Plant Downtime Exposure ($/hr):
                       </label>
@@ -1066,7 +1067,7 @@ export function BusinessToolkitView({
                             Math.max(500, Number(e.target.value) || 4500)
                           )
                         }
-                        className="win98-input w-full rounded-none px-2 py-1.5 font-mono text-xs tabular-nums text-[#000000]"
+                        className="sg-input w-full px-2 py-1.5 font-mono text-xs tabular-nums text-ink"
                       />
                     </div>
                   </div>
@@ -1075,92 +1076,92 @@ export function BusinessToolkitView({
 
               {/* Right Column: Sunken White Quote & ROI Summary Ledger */}
               <aside className="lg:col-span-5">
-                <fieldset className="win98-groupbox sticky top-3 space-y-3 rounded-none p-3">
-                  <legend className="px-1.5 text-xs font-bold text-[#000000]">
+                <fieldset className="sg-group sticky top-3 space-y-3 p-3">
+                  <legend className="px-1.5 text-xs font-bold text-ink">
                     Quote &amp; ROI Summary Ledger
                   </legend>
 
                   {/* Complexity & Turnaround Recessed Bar */}
                   <div className="grid grid-cols-2 gap-1.5">
-                    <div className="win98-sunken-gray truncate rounded-none px-2 py-1 font-mono text-[10px] font-bold text-[#000000]">
+                    <div className="sg-inset truncate px-2 py-1 font-mono text-[12px] font-bold text-ink">
                       {estimate.scopeComplexityLabel}
                     </div>
-                    <div className="win98-sunken-gray flex items-center justify-end gap-1 rounded-none px-2 py-1 font-mono text-[10px] font-bold text-[#000080]">
+                    <div className="sg-inset flex items-center justify-end gap-1 px-2 py-1 font-mono text-[12px] font-bold text-ink">
                       <Clock className="h-3 w-3 shrink-0" />
                       <span className="truncate">{estimate.turnaroundBusinessDays}</span>
                     </div>
                   </div>
 
                   {/* Sunken White Financial Ledger Sheet */}
-                  <div className="win98-sunken space-y-3 rounded-none bg-[#ffffff] p-3.5 text-[#000000]">
+                  <div className="sg-sheet space-y-3 bg-white p-3.5 text-ink">
                     {/* Fixed Fee Header */}
-                    <div className="border-b-2 border-[#000080] pb-2.5">
-                      <div className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#404040]">
+                    <div className="border-b-2 border-ink pb-2.5">
+                      <div className="font-mono text-[12px] font-bold uppercase tracking-wider text-muted">
                         Recommended Fixed Fee — {estimate.tierName}
                       </div>
                       <div className="mt-1 flex items-baseline gap-2">
-                        <span className="font-mono text-3xl font-bold tracking-tight tabular-nums text-[#000080]">
+                        <span className="font-mono text-3xl font-bold tracking-tight tabular-nums text-ink">
                           {formatCurrencyUsd(estimate.suggestedFlatFee)}
                         </span>
-                        <span className="font-mono text-xs font-bold text-[#404040]">
+                        <span className="font-mono text-xs font-bold text-muted">
                           {estimate.billingCadence === "quarterly"
                             ? "USD / quarter"
                             : "USD flat"}
                         </span>
                       </div>
-                      <div className="mt-0.5 font-mono text-[10px] tabular-nums text-[#404040]">
+                      <div className="mt-0.5 font-mono text-[12px] tabular-nums text-muted">
                         Negotiation band: {formatCurrencyUsd(estimate.feeRangeLow)} –{" "}
                         {formatCurrencyUsd(estimate.feeRangeHigh)}
                       </div>
                     </div>
 
                     {/* Projected Client ROI Highlight Ledger Box */}
-                    <div className="border border-[#000000] bg-[#ffffe1] p-2.5">
+                    <div className="border border-[#000000] bg-tint p-2.5">
                       <div className="flex items-start justify-between gap-2">
                         <div>
-                          <div className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#006400]">
+                          <div className="inline-flex items-center gap-1 font-mono text-[12px] font-bold uppercase tracking-wider text-[#006400]">
                             <TrendingUp className="h-3.5 w-3.5" />
                             Projected Client ROI
                           </div>
-                          <div className="mt-0.5 font-mono text-xl font-bold tabular-nums text-[#000000]">
+                          <div className="mt-0.5 font-mono text-xl font-bold tabular-nums text-ink">
                             {formatCurrencyUsd(totalProjectedSavingsUsd)}
                           </div>
-                          <div className="text-[10px] text-[#333333]">
+                          <div className="text-[12px] text-muted">
                             Est. commissioning labor + downtime risk avoided
                           </div>
                         </div>
-                        <div className="shrink-0 border border-[#000000] bg-[#000080] px-2 py-1 text-right font-mono text-[#ffffff]">
-                          <div className="text-sm font-bold leading-none tabular-nums text-[#ffff00]">
+                        <div className="shrink-0 border border-[#000000] bg-carbon px-2 py-1 text-right font-mono text-white">
+                          <div className="text-sm font-bold leading-none tabular-nums text-[#ff8955]">
                             {estimate.totalRiskAdjustedRoiMultiple}x
                           </div>
-                          <div className="mt-0.5 text-[9px] uppercase">Total ROI</div>
+                          <div className="mt-0.5 text-[11px] uppercase">Total ROI</div>
                         </div>
                       </div>
 
                       <div className="mt-2.5 grid grid-cols-2 gap-2 border-t border-[#c0b880] pt-2">
-                        <div className="border border-[#808080] bg-[#ffffff] p-2">
-                          <div className="flex items-center gap-1 font-mono text-[9px] font-bold uppercase text-[#000080]">
+                        <div className="border border-line bg-white p-2">
+                          <div className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase text-ink">
                             <Clock className="h-3 w-3" />
                             SI Labor Saved
                           </div>
-                          <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[#000000]">
+                          <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-ink">
                             ~{estimate.estimatedIntegratorHoursSaved}h
                           </div>
-                          <div className="font-mono text-[10px] text-[#404040]">
+                          <div className="font-mono text-[12px] text-muted">
                             {formatCurrencyUsd(estimate.integratorLaborSavingsUsd)} (
                             {estimate.directLaborRoiMultiple}x)
                           </div>
                         </div>
 
-                        <div className="border border-[#808080] bg-[#ffffff] p-2">
-                          <div className="flex items-center gap-1 font-mono text-[9px] font-bold uppercase text-[#006400]">
+                        <div className="border border-line bg-white p-2">
+                          <div className="flex items-center gap-1 font-mono text-[11px] font-bold uppercase text-[#006400]">
                             <DollarSign className="h-3 w-3" />
                             Downtime Avoided
                           </div>
-                          <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-[#000000]">
+                          <div className="mt-0.5 font-mono text-sm font-bold tabular-nums text-ink">
                             {formatCurrencyUsd(estimate.typicalDowntimeRiskAvoidedUsd)}
                           </div>
-                          <div className="font-mono text-[10px] text-[#404040]">
+                          <div className="font-mono text-[12px] text-muted">
                             ~{estimate.typicalDowntimeHoursAvoided}h stop risk
                           </div>
                         </div>
@@ -1169,20 +1170,20 @@ export function BusinessToolkitView({
 
                     {/* Transparent Line-Item Fee Breakdown */}
                     <div>
-                      <div className="mb-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#000080]">
+                      <div className="mb-1 font-mono text-[12px] font-bold uppercase tracking-wider text-ink">
                         Fee Breakdown Ledger
                       </div>
-                      <div className="divide-y divide-[#d4d4d4] border border-[#808080]">
+                      <div className="divide-y divide-line border border-line">
                         {estimate.lineItemBreakdown.map((item, idx) => (
                           <div
                             key={idx}
-                            className="flex items-start justify-between gap-2 px-2.5 py-1.5 text-[11px] even:bg-[#f7f7f7]"
+                            className="flex items-start justify-between gap-2 px-2.5 py-1.5 text-[13px] even:bg-[#f7f7f7]"
                           >
                             <div>
-                              <div className="font-bold text-[#000000]">{item.label}</div>
-                              <div className="text-[10px] text-[#404040]">{item.detail}</div>
+                              <div className="font-bold text-ink">{item.label}</div>
+                              <div className="text-[12px] text-muted">{item.detail}</div>
                             </div>
-                            <span className="shrink-0 font-mono font-bold tabular-nums text-[#000000]">
+                            <span className="shrink-0 font-mono font-bold tabular-nums text-ink">
                               {item.amountUsd >= 0
                                 ? formatCurrencyUsd(item.amountUsd)
                                 : `-${formatCurrencyUsd(Math.abs(item.amountUsd))}`}
@@ -1194,14 +1195,14 @@ export function BusinessToolkitView({
 
                     {/* Included Deliverables */}
                     <div>
-                      <div className="mb-1 font-mono text-[10px] font-bold uppercase tracking-wider text-[#000080]">
+                      <div className="mb-1 font-mono text-[12px] font-bold uppercase tracking-wider text-ink">
                         Included Deliverables
                       </div>
                       <ul className="space-y-1">
                         {estimate.includedDeliverables.map((d, idx) => (
                           <li
                             key={idx}
-                            className="flex items-start gap-1.5 text-[11px] leading-snug text-[#222222]"
+                            className="flex items-start gap-1.5 text-[13px] leading-snug text-ink"
                           >
                             <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#008000]" />
                             <span>{d}</span>
@@ -1215,11 +1216,11 @@ export function BusinessToolkitView({
                   <button
                     type="button"
                     onClick={handleGenerateFromQuote}
-                    className="win98-btn-primary flex w-full items-center justify-center gap-2 rounded-none px-4 py-2 text-xs font-bold text-[#000000]"
+                    className="sg-btn-primary flex w-full items-center justify-center gap-2 px-4 py-2 text-xs font-bold text-ink"
                   >
-                    <Sparkles className="h-3.5 w-3.5 text-[#000080]" />
+                    <Sparkles className="h-3.5 w-3.5 text-ink" />
                     Generate Proposal from Quote
-                    <ArrowRight className="h-3.5 w-3.5 text-[#000080]" />
+                    <ArrowRight className="h-3.5 w-3.5 text-ink" />
                   </button>
                 </fieldset>
               </aside>
@@ -1232,22 +1233,22 @@ export function BusinessToolkitView({
           {activeTab === "proposal" ? (
             <section className="grid grid-cols-1 gap-4 xl:grid-cols-12">
               {/* Left Scoping Inputs GroupBox */}
-              <fieldset className="win98-groupbox space-y-3 rounded-none p-3 xl:col-span-4">
-                <legend className="px-1.5 text-xs font-bold text-[#000000]">
+              <fieldset className="sg-group space-y-3 p-3 xl:col-span-4">
+                <legend className="px-1.5 text-xs font-bold text-ink">
                   Proposal &amp; SOW Parameters
                 </legend>
 
                 {activeAudit ? (
-                  <div className="flex items-center justify-between gap-2 border-b border-[#808080] pb-2">
-                    <span className="font-mono text-[10px] text-[#333333]">
+                  <div className="flex items-center justify-between gap-2 border-b border-line pb-2">
+                    <span className="font-mono text-[12px] text-muted">
                       Active: <strong>{activeAudit.projectCode}</strong>
                     </span>
                     <button
                       type="button"
                       onClick={handleLoadFromActiveAudit}
-                      className="win98-btn inline-flex items-center gap-1 rounded-none px-2 py-0.5 text-[11px] font-bold text-[#000000]"
+                      className="sg-btn inline-flex items-center gap-1 px-2 py-0.5 text-[13px] font-bold text-ink"
                     >
-                      <RefreshCw className="h-3 w-3 text-[#000080]" />
+                      <RefreshCw className="h-3 w-3 text-ink" />
                       Sync Active Audit
                     </button>
                   </div>
@@ -1257,7 +1258,7 @@ export function BusinessToolkitView({
                   <div>
                     <label
                       htmlFor="prop-integrator"
-                      className="mb-1 block text-[11px] font-bold text-[#000000]"
+                      className="mb-1 block text-[13px] font-bold text-ink"
                     >
                       System Integrator (Buyer):
                     </label>
@@ -1266,14 +1267,14 @@ export function BusinessToolkitView({
                       type="text"
                       value={integratorName}
                       onChange={(e) => setIntegratorName(e.target.value)}
-                      className="win98-input w-full rounded-none px-2 py-1 text-xs text-[#000000]"
+                      className="sg-input w-full px-2 py-1 text-xs text-ink"
                     />
                   </div>
 
                   <div>
                     <label
                       htmlFor="prop-client"
-                      className="mb-1 block text-[11px] font-bold text-[#000000]"
+                      className="mb-1 block text-[13px] font-bold text-ink"
                     >
                       End-User Plant / Client:
                     </label>
@@ -1282,7 +1283,7 @@ export function BusinessToolkitView({
                       type="text"
                       value={clientName}
                       onChange={(e) => setClientName(e.target.value)}
-                      className="win98-input w-full rounded-none px-2 py-1 text-xs text-[#000000]"
+                      className="sg-input w-full px-2 py-1 text-xs text-ink"
                     />
                   </div>
 
@@ -1290,7 +1291,7 @@ export function BusinessToolkitView({
                     <div>
                       <label
                         htmlFor="prop-code"
-                        className="mb-1 block text-[11px] font-bold text-[#000000]"
+                        className="mb-1 block text-[13px] font-bold text-ink"
                       >
                         Project Code:
                       </label>
@@ -1299,13 +1300,13 @@ export function BusinessToolkitView({
                         type="text"
                         value={projectCode}
                         onChange={(e) => setProjectCode(e.target.value)}
-                        className="win98-input w-full rounded-none px-2 py-1 font-mono text-xs text-[#000000]"
+                        className="sg-input w-full px-2 py-1 font-mono text-xs text-ink"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="prop-fee"
-                        className="mb-1 block text-[11px] font-bold text-[#000000]"
+                        className="mb-1 block text-[13px] font-bold text-ink"
                       >
                         Quoted Fee (USD):
                       </label>
@@ -1317,7 +1318,7 @@ export function BusinessToolkitView({
                         placeholder={String(estimate.suggestedFlatFee)}
                         value={customFeeOverride}
                         onChange={(e) => setCustomFeeOverride(e.target.value)}
-                        className="win98-input w-full rounded-none px-2 py-1 font-mono text-xs font-bold tabular-nums text-[#000080]"
+                        className="sg-input w-full px-2 py-1 font-mono text-xs font-bold tabular-nums text-ink"
                       />
                     </div>
                   </div>
@@ -1325,7 +1326,7 @@ export function BusinessToolkitView({
                   <div>
                     <label
                       htmlFor="prop-machine"
-                      className="mb-1 block text-[11px] font-bold text-[#000000]"
+                      className="mb-1 block text-[13px] font-bold text-ink"
                     >
                       Machine / Process Description:
                     </label>
@@ -1334,7 +1335,7 @@ export function BusinessToolkitView({
                       type="text"
                       value={machineType}
                       onChange={(e) => setMachineType(e.target.value)}
-                      className="win98-input w-full rounded-none px-2 py-1 text-xs text-[#000000]"
+                      className="sg-input w-full px-2 py-1 text-xs text-ink"
                     />
                   </div>
 
@@ -1342,7 +1343,7 @@ export function BusinessToolkitView({
                     <div>
                       <label
                         htmlFor="prop-platform"
-                        className="mb-1 block text-[11px] font-bold text-[#000000]"
+                        className="mb-1 block text-[13px] font-bold text-ink"
                       >
                         PLC Platform:
                       </label>
@@ -1350,7 +1351,7 @@ export function BusinessToolkitView({
                         id="prop-platform"
                         value={platform}
                         onChange={(e) => setPlatform(e.target.value as PlcPlatform)}
-                        className="win98-input w-full rounded-none px-2 py-1 text-xs text-[#000000]"
+                        className="sg-input w-full px-2 py-1 text-xs text-ink"
                       >
                         {(Object.keys(PLATFORM_CATALOG) as PlcPlatform[]).map((p) => (
                           <option key={p} value={p}>
@@ -1363,7 +1364,7 @@ export function BusinessToolkitView({
                     <div>
                       <label
                         htmlFor="prop-tier"
-                        className="mb-1 block text-[11px] font-bold text-[#000000]"
+                        className="mb-1 block text-[13px] font-bold text-ink"
                       >
                         Service Tier:
                       </label>
@@ -1371,7 +1372,7 @@ export function BusinessToolkitView({
                         id="prop-tier"
                         value={tier}
                         onChange={(e) => setTier(e.target.value as AuditServiceTierId)}
-                        className="win98-input w-full rounded-none px-2 py-1 text-xs text-[#000000]"
+                        className="sg-input w-full px-2 py-1 text-xs text-ink"
                       >
                         {(Object.keys(AUDIT_SERVICE_TIERS) as AuditServiceTierId[]).map((t) => (
                           <option key={t} value={t}>
@@ -1386,7 +1387,7 @@ export function BusinessToolkitView({
                     <div>
                       <label
                         htmlFor="prop-routines"
-                        className="mb-1 block text-[11px] font-bold text-[#000000]"
+                        className="mb-1 block text-[13px] font-bold text-ink"
                       >
                         Routine Count:
                       </label>
@@ -1399,13 +1400,13 @@ export function BusinessToolkitView({
                         onChange={(e) =>
                           setRoutineCount(Math.max(1, Number(e.target.value) || 1))
                         }
-                        className="win98-input w-full rounded-none px-2 py-1 font-mono text-xs tabular-nums text-[#000000]"
+                        className="sg-input w-full px-2 py-1 font-mono text-xs tabular-nums text-ink"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="prop-io"
-                        className="mb-1 block text-[11px] font-bold text-[#000000]"
+                        className="mb-1 block text-[13px] font-bold text-ink"
                       >
                         I/O Points:
                       </label>
@@ -1416,7 +1417,7 @@ export function BusinessToolkitView({
                         max={5000}
                         value={ioCount}
                         onChange={(e) => setIoCount(Math.max(8, Number(e.target.value) || 16))}
-                        className="win98-input w-full rounded-none px-2 py-1 font-mono text-xs tabular-nums text-[#000000]"
+                        className="sg-input w-full px-2 py-1 font-mono text-xs tabular-nums text-ink"
                       />
                     </div>
                   </div>
@@ -1425,7 +1426,7 @@ export function BusinessToolkitView({
                     <div className="mb-1 flex items-center justify-between">
                       <label
                         htmlFor="prop-findings"
-                        className="text-[11px] font-bold text-[#000000]"
+                        className="text-[13px] font-bold text-ink"
                       >
                         Preliminary Findings Summary (Optional):
                       </label>
@@ -1433,7 +1434,7 @@ export function BusinessToolkitView({
                         <button
                           type="button"
                           onClick={() => setFindingsSummary("")}
-                          className="win98-btn rounded-none px-1.5 py-0 text-[10px] text-[#000000]"
+                          className="sg-btn px-1.5 py-0 text-[12px] text-ink"
                         >
                           Clear
                         </button>
@@ -1445,22 +1446,22 @@ export function BusinessToolkitView({
                       value={findingsSummary}
                       onChange={(e) => setFindingsSummary(e.target.value)}
                       placeholder="Optional: paste preliminary audit findings or leave blank for proactive pre-FAT positioning..."
-                      className="win98-input w-full rounded-none px-2 py-1.5 text-xs leading-relaxed text-[#000000]"
+                      className="sg-input w-full px-2 py-1.5 text-xs leading-relaxed text-ink"
                     />
                   </div>
 
-                  <div className="win98-sunken-gray rounded-none p-2 text-[11px] text-[#000000]">
+                  <div className="sg-inset p-2 text-[13px] text-ink">
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate font-bold">{branding.companyName}</span>
                       <button
                         type="button"
                         onClick={onOpenSettings}
-                        className="win98-btn shrink-0 rounded-none px-2 py-0.5 text-[10px] font-bold text-[#000080]"
+                        className="sg-btn shrink-0 px-2 py-0.5 text-[12px] font-bold text-ink"
                       >
                         Edit AI / Branding
                       </button>
                     </div>
-                    <div className="mt-0.5 truncate text-[10px] text-[#333333]">
+                    <div className="mt-0.5 truncate text-[12px] text-muted">
                       {branding.auditorName} • {branding.contactEmail}
                     </div>
                   </div>
@@ -1469,16 +1470,16 @@ export function BusinessToolkitView({
                     type="button"
                     disabled={isGeneratingProposal}
                     onClick={() => void handleGenerateProposal()}
-                    className="win98-btn-primary flex w-full items-center justify-center gap-2 rounded-none px-3.5 py-2 text-xs font-bold text-[#000000]"
+                    className="sg-btn-primary flex w-full items-center justify-center gap-2 px-3.5 py-2 text-xs font-bold text-ink"
                   >
                     {isGeneratingProposal ? (
                       <>
-                        <Loader2 className="h-3.5 w-3.5 animate-spin text-[#000080]" />
+                        <Loader2 className="h-3.5 w-3.5 animate-spin text-ink" />
                         Generating SOW via API...
                       </>
                     ) : (
                       <>
-                        <Sparkles className="h-3.5 w-3.5 text-[#000080]" />
+                        <Sparkles className="h-3.5 w-3.5 text-ink" />
                         {proposalResult
                           ? "Regenerate SOW & Proposal"
                           : "AI Generate SOW & Proposal"}
@@ -1488,28 +1489,28 @@ export function BusinessToolkitView({
                 </div>
               </fieldset>
 
-              {/* Right Win98 WordPad / Notepad Document Window */}
-              <div className="win98-window flex flex-col rounded-none bg-[#c0c0c0] xl:col-span-8">
+              {/* Right Studio WordPad / Notepad Document Window */}
+              <div className="sg-window flex flex-col bg-paper xl:col-span-8">
                 {/* WordPad Titlebar */}
-                <div className="win98-titlebar flex items-center justify-between gap-2 px-2 py-1 text-xs">
+                <div className="sg-title flex items-center justify-between gap-2 px-2 py-1 text-xs">
                   <div className="flex min-w-0 items-center gap-1.5">
-                    <FileText className="h-3.5 w-3.5 shrink-0 text-[#ffff00]" />
-                    <span className="truncate font-bold text-[#ffffff]">
+                    <FileText className="h-3.5 w-3.5 shrink-0 text-[#ff8955]" />
+                    <span className="truncate font-bold text-white">
                       {projectCode || "Draft"}_PLC_Audit_SOW.md — ScanGuard WordPad
                     </span>
                   </div>
-                  <span className="shrink-0 font-mono text-[10px] text-[#ffff99]">
+                  <span className="shrink-0 font-mono text-[12px] text-[#ffac7d]">
                     {formatCurrencyUsd(effectiveFlatFee)}
                   </span>
                 </div>
 
                 {/* WordPad Raised Toolbar */}
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#808080] bg-[#c0c0c0] px-2.5 py-2 shadow-[0_1px_0_#ffffff]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-paper px-2.5 py-2">
                   <div className="flex flex-wrap items-center gap-1.5">
                     {proposalResult ? (
                       <>
                         <span
-                          className={`inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
+                          className={`inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[12px] font-bold uppercase ${
                             proposalResult.mode === "live"
                               ? "border-[#006400] bg-[#d8f5d8] text-[#004d00]"
                               : "border-[#996600] bg-[#ffffcc] text-[#664400]"
@@ -1524,13 +1525,13 @@ export function BusinessToolkitView({
                             ? "Live AI Generated"
                             : "Preview Fallback"}
                         </span>
-                        <span className="win98-sunken-gray px-1.5 py-0.5 font-mono text-[10px] text-[#000000]">
+                        <span className="sg-inset px-1.5 py-0.5 font-mono text-[12px] text-ink">
                           {proposalResult.provider} • {proposalResult.model}
                           {proposalResult.latencyMs ? ` • ${proposalResult.latencyMs}ms` : ""}
                         </span>
                       </>
                     ) : (
-                      <span className="win98-sunken-gray px-2 py-0.5 font-mono text-[10px] font-bold text-[#000080]">
+                      <span className="sg-inset px-2 py-0.5 font-mono text-[12px] font-bold text-ink">
                         POST /api/v1/proposal • Ready
                       </span>
                     )}
@@ -1542,10 +1543,10 @@ export function BusinessToolkitView({
                         <button
                           type="button"
                           onClick={() => setProposalViewMode("preview")}
-                          className={`inline-flex items-center gap-1 rounded-none px-2 py-1 text-[11px] ${
+                          className={`inline-flex items-center gap-1 px-2 py-1 text-[13px] ${
                             proposalViewMode === "preview"
-                              ? "win98-sunken !bg-[#000080] !text-[#ffffff] font-bold"
-                              : "win98-btn text-[#000000]"
+                              ? "sg-sheet !bg-carbon !text-white font-bold"
+                              : "sg-btn text-ink"
                           }`}
                         >
                           <Eye className="h-3 w-3" />
@@ -1554,10 +1555,10 @@ export function BusinessToolkitView({
                         <button
                           type="button"
                           onClick={() => setProposalViewMode("raw")}
-                          className={`inline-flex items-center gap-1 rounded-none px-2 py-1 text-[11px] ${
+                          className={`inline-flex items-center gap-1 px-2 py-1 text-[13px] ${
                             proposalViewMode === "raw"
-                              ? "win98-sunken !bg-[#000080] !text-[#ffffff] font-bold"
-                              : "win98-btn text-[#000000]"
+                              ? "sg-sheet !bg-carbon !text-white font-bold"
+                              : "sg-btn text-ink"
                           }`}
                         >
                           <Code2 className="h-3 w-3" />
@@ -1570,12 +1571,12 @@ export function BusinessToolkitView({
                       type="button"
                       disabled={isGeneratingProposal}
                       onClick={() => void handleGenerateProposal()}
-                      className="win98-btn inline-flex items-center gap-1 rounded-none px-2.5 py-1 text-[11px] font-bold text-[#000000]"
+                      className="sg-btn inline-flex items-center gap-1 px-2.5 py-1 text-[13px] font-bold text-ink"
                     >
                       {isGeneratingProposal ? (
-                        <Loader2 className="h-3 w-3 animate-spin text-[#000080]" />
+                        <Loader2 className="h-3 w-3 animate-spin text-ink" />
                       ) : (
-                        <Sparkles className="h-3 w-3 text-[#000080]" />
+                        <Sparkles className="h-3 w-3 text-ink" />
                       )}
                       AI Generate
                     </button>
@@ -1584,7 +1585,7 @@ export function BusinessToolkitView({
                       type="button"
                       disabled={!proposalResult?.markdown}
                       onClick={() => void handleCopyProposal()}
-                      className="win98-btn inline-flex items-center gap-1 rounded-none px-2.5 py-1 text-[11px] font-bold text-[#000000]"
+                      className="sg-btn inline-flex items-center gap-1 px-2.5 py-1 text-[13px] font-bold text-ink"
                     >
                       {copiedProposal ? (
                         <>
@@ -1593,7 +1594,7 @@ export function BusinessToolkitView({
                         </>
                       ) : (
                         <>
-                          <Copy className="h-3 w-3 text-[#000080]" />
+                          <Copy className="h-3 w-3 text-ink" />
                           Copy Markdown
                         </>
                       )}
@@ -1603,9 +1604,9 @@ export function BusinessToolkitView({
                       type="button"
                       disabled={!proposalResult?.markdown}
                       onClick={handleDownloadProposal}
-                      className="win98-btn inline-flex items-center gap-1 rounded-none px-2.5 py-1 text-[11px] font-bold text-[#000000]"
+                      className="sg-btn inline-flex items-center gap-1 px-2.5 py-1 text-[13px] font-bold text-ink"
                     >
-                      <Download className="h-3 w-3 text-[#000080]" />
+                      <Download className="h-3 w-3 text-ink" />
                       Download .md
                     </button>
                   </div>
@@ -1617,18 +1618,18 @@ export function BusinessToolkitView({
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#cc0000]" />
                     <div>
                       <div className="font-bold">Proposal Generation Error</div>
-                      <div className="mt-0.5 text-[#000000]">{proposalError}</div>
+                      <div className="mt-0.5 text-ink">{proposalError}</div>
                     </div>
                   </div>
                 ) : null}
 
                 {proposalResult?.notice ? (
-                  <div className="win98-tooltip mx-3 mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-none bg-[#ffffe1] px-3 py-2 text-xs text-[#000000]">
+                  <div className="sg-notice mx-3 mt-2.5 flex flex-wrap items-center justify-between gap-2 bg-tint px-3 py-2 text-xs text-ink">
                     <span>{proposalResult.notice}</span>
                     <button
                       type="button"
                       onClick={onOpenSettings}
-                      className="win98-btn shrink-0 rounded-none px-2.5 py-0.5 text-[11px] font-bold text-[#000080]"
+                      className="sg-btn shrink-0 px-2.5 py-0.5 text-[13px] font-bold text-ink"
                     >
                       Connect AI Key...
                     </button>
@@ -1638,12 +1639,12 @@ export function BusinessToolkitView({
                 {/* Sunken White WordPad / Notepad Document Well */}
                 <div className="flex-1 p-3">
                   {isGeneratingProposal ? (
-                    <div className="win98-sunken flex min-h-[440px] flex-col items-center justify-center gap-2.5 rounded-none bg-[#ffffff] p-6 text-center">
-                      <Loader2 className="h-7 w-7 animate-spin text-[#000080]" />
-                      <div className="text-sm font-bold text-[#000000]">
+                    <div className="sg-sheet flex min-h-[440px] flex-col items-center justify-center gap-2.5 bg-white p-6 text-center">
+                      <Loader2 className="h-7 w-7 animate-spin text-ink" />
+                      <div className="text-sm font-bold text-ink">
                         Drafting Statement of Work &amp; Executive Proposal...
                       </div>
-                      <p className="max-w-md text-xs leading-relaxed text-[#333333]">
+                      <p className="max-w-md text-xs leading-relaxed text-muted">
                         Compiling commercial scope ({formatCurrencyUsd(effectiveFlatFee)}),
                         read-only offline boundaries, delivery schedule, and PE/safety
                         disclaimers for {integratorName}.
@@ -1651,25 +1652,25 @@ export function BusinessToolkitView({
                     </div>
                   ) : proposalResult?.markdown ? (
                     proposalViewMode === "preview" ? (
-                      <article className="win98-sunken min-h-[460px] rounded-none bg-[#ffffff] text-[#000000]">
+                      <article className="sg-sheet min-h-[460px] bg-white text-ink">
                         {/* Classic Document Letterhead Strip */}
-                        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#000080] bg-[#f4f6fb] px-5 py-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink bg-[#f4f6fb] px-5 py-3">
                           <div className="flex items-center gap-2">
-                            <FileText className="h-4 w-4 text-[#000080]" />
+                            <FileText className="h-4 w-4 text-ink" />
                             <div>
-                              <div className="text-xs font-bold text-[#000000]">
+                              <div className="text-xs font-bold text-ink">
                                 {branding.companyName}
                               </div>
-                              <div className="font-mono text-[10px] text-[#404040]">
+                              <div className="font-mono text-[12px] text-muted">
                                 Statement of Work • Ref {projectCode || "DRAFT"}
                               </div>
                             </div>
                           </div>
-                          <div className="flex items-center gap-1.5 font-mono text-[11px]">
-                            <span className="border border-[#808080] bg-[#ffffff] px-2 py-0.5 font-bold text-[#000000]">
+                          <div className="flex items-center gap-1.5 font-mono text-[13px]">
+                            <span className="border border-line bg-white px-2 py-0.5 font-bold text-ink">
                               {PLATFORM_CATALOG[platform].label}
                             </span>
-                            <span className="border border-[#000080] bg-[#000080] px-2 py-0.5 font-bold tabular-nums text-[#ffffff]">
+                            <span className="border border-ink bg-carbon px-2 py-0.5 font-bold tabular-nums text-white">
                               {formatCurrencyUsd(effectiveFlatFee)}
                             </span>
                           </div>
@@ -1680,21 +1681,21 @@ export function BusinessToolkitView({
                         </div>
                       </article>
                     ) : (
-                      <pre className="win98-sunken max-h-[680px] min-h-[460px] overflow-auto rounded-none bg-[#ffffff] p-4 font-mono text-xs leading-relaxed text-[#000000] whitespace-pre-wrap">
+                      <pre className="sg-sheet max-h-[680px] min-h-[460px] overflow-auto bg-white p-4 font-mono text-xs leading-relaxed text-ink whitespace-pre-wrap">
                         {proposalResult.markdown}
                       </pre>
                     )
                   ) : (
-                    <div className="win98-sunken flex min-h-[440px] flex-col items-center justify-center rounded-none bg-[#ffffff] p-8 text-center">
-                      <div className="win98-raised flex h-12 w-12 items-center justify-center rounded-none bg-[#c0c0c0] text-[#000080]">
+                    <div className="sg-sheet flex min-h-[440px] flex-col items-center justify-center bg-white p-8 text-center">
+                      <div className="sg-panel flex h-12 w-12 items-center justify-center bg-paper text-ink">
                         <FileText className="h-6 w-6" />
                       </div>
-                      <h3 className="mt-3 text-sm font-bold text-[#000000]">
+                      <h3 className="mt-3 text-sm font-bold text-ink">
                         Generate a Client-Ready PLC Audit SOW &amp; Proposal
                       </h3>
-                      <p className="mt-1.5 max-w-md text-xs leading-relaxed text-[#333333]">
+                      <p className="mt-1.5 max-w-md text-xs leading-relaxed text-muted">
                         Calls{" "}
-                        <code className="border border-[#808080] bg-[#f0f0f0] px-1 py-0.5 font-mono text-[11px] font-bold text-[#000080]">
+                        <code className="border border-line bg-surface px-1 py-0.5 font-mono text-[13px] font-bold text-ink">
                           POST /api/v1/proposal
                         </code>{" "}
                         using your configured AI provider (with automatic deterministic
@@ -1705,9 +1706,9 @@ export function BusinessToolkitView({
                       <button
                         type="button"
                         onClick={() => void handleGenerateProposal()}
-                        className="win98-btn-primary mt-5 inline-flex items-center gap-2 rounded-none px-4 py-2 text-xs font-bold text-[#000000]"
+                        className="sg-btn-primary mt-5 inline-flex items-center gap-2 px-4 py-2 text-xs font-bold text-ink"
                       >
-                        <Sparkles className="h-3.5 w-3.5 text-[#000080]" />
+                        <Sparkles className="h-3.5 w-3.5 text-ink" />
                         AI Generate SOW &amp; Proposal Now
                       </button>
                     </div>
@@ -1723,8 +1724,8 @@ export function BusinessToolkitView({
           {activeTab === "exports" ? (
             <section className="space-y-4">
               {/* Raised 7-Vendor Selector Strip */}
-              <fieldset className="win98-groupbox rounded-none p-3">
-                <legend className="px-1.5 text-xs font-bold text-[#000000]">
+              <fieldset className="sg-group p-3">
+                <legend className="px-1.5 text-xs font-bold text-ink">
                   Select Client PLC Platform (7 Major Vendors — 100% Read-Only Offline)
                 </legend>
 
@@ -1737,15 +1738,15 @@ export function BusinessToolkitView({
                         key={vendorKey}
                         type="button"
                         onClick={() => setSelectedExportVendor(vendorKey)}
-                        className={`flex flex-col items-start rounded-none px-2.5 py-2 text-left ${
+                        className={`flex flex-col items-start px-2.5 py-2 text-left ${
                           selected
-                            ? "win98-sunken !bg-[#000080] !text-[#ffffff]"
-                            : "win98-btn text-[#000000]"
+                            ? "sg-sheet !bg-carbon !text-white"
+                            : "sg-btn text-ink"
                         }`}
                       >
                         <div className="flex w-full items-center gap-1.5">
                           <span
-                            className={`h-2 w-2 shrink-0 rounded-none border ${
+                            className={`h-2 w-2 shrink-0 border ${
                               selected ? "border-[#ffffff]" : "border-[#000000]"
                             } ${VENDOR_SWATCH_COLORS[vendorKey]}`}
                           />
@@ -1754,8 +1755,8 @@ export function BusinessToolkitView({
                           </span>
                         </div>
                         <span
-                          className={`mt-1 font-mono text-[10px] ${
-                            selected ? "text-[#ffff99]" : "text-[#404040]"
+                          className={`mt-1 font-mono text-[12px] ${
+                            selected ? "text-[#ffac7d]" : "text-muted"
                           }`}
                         >
                           {g.acceptedExtensions.slice(0, 2).join(" ")}
@@ -1769,24 +1770,24 @@ export function BusinessToolkitView({
               <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
                 {/* Left: Safe Step-by-Step Export Instructions */}
                 <div className="lg:col-span-7">
-                  <fieldset className="win98-groupbox space-y-3 rounded-none p-3">
-                    <legend className="px-1.5 text-xs font-bold text-[#000000]">
+                  <fieldset className="sg-group space-y-3 p-3">
+                    <legend className="px-1.5 text-xs font-bold text-ink">
                       Safe Offline Export Procedure — {activeGuide.name}
                     </legend>
 
                     {/* Vendor Metadata Bar */}
-                    <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#808080] pb-2.5">
+                    <div className="flex flex-wrap items-start justify-between gap-2 border-b border-line pb-2.5">
                       <div>
-                        <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-[#000080]">
+                        <div className="inline-flex items-center gap-1.5 font-mono text-[12px] font-bold uppercase text-ink">
                           <span
-                            className={`h-2 w-2 rounded-none border border-[#000000] ${VENDOR_SWATCH_COLORS[selectedExportVendor]}`}
+                            className={`h-2 w-2 border border-[#000000] ${VENDOR_SWATCH_COLORS[selectedExportVendor]}`}
                           />
                           {activeGuide.vendor}
                         </div>
-                        <h3 className="mt-0.5 text-sm font-bold text-[#000000]">
+                        <h3 className="mt-0.5 text-sm font-bold text-ink">
                           {activeGuide.name}
                         </h3>
-                        <p className="text-[11px] text-[#333333]">
+                        <p className="text-[13px] text-muted">
                           {activeGuide.ide} • {activeGuide.controllerFamilies}
                         </p>
                       </div>
@@ -1794,23 +1795,23 @@ export function BusinessToolkitView({
                         {activeGuide.acceptedExtensions.map((ext) => (
                           <span
                             key={ext}
-                            className="border border-[#000080] bg-[#ffffff] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#000080]"
+                            className="border border-ink bg-white px-1.5 py-0.5 font-mono text-[12px] font-bold text-ink"
                           >
                             {ext}
                           </span>
                         ))}
-                        <span className="win98-sunken-gray inline-flex items-center gap-1 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#000000]">
-                          <Clock className="h-3 w-3 text-[#000080]" />~
+                        <span className="sg-inset inline-flex items-center gap-1 px-1.5 py-0.5 font-mono text-[12px] font-bold text-ink">
+                          <Clock className="h-3 w-3 text-ink" />~
                           {activeGuide.estimatedMinutes}m
                         </span>
                       </div>
                     </div>
 
                     {/* Mandatory Offline Safety Boundary Yellow Callout */}
-                    <div className="win98-tooltip flex items-start gap-2 rounded-none bg-[#ffffe1] p-2.5 text-xs leading-relaxed text-[#000000]">
+                    <div className="sg-notice flex items-start gap-2 bg-tint p-2.5 text-xs leading-relaxed text-ink">
                       <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#cc0000]" />
                       <div>
-                        <strong className="font-mono text-[10px] font-bold uppercase text-[#800000]">
+                        <strong className="font-mono text-[12px] font-bold uppercase text-[#800000]">
                           Mandatory Offline Safety Boundary:{" "}
                         </strong>
                         {activeGuide.safetyBoundary}
@@ -1819,30 +1820,30 @@ export function BusinessToolkitView({
 
                     {/* Progress Bar */}
                     <div className="space-y-1">
-                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                        <span className="font-bold text-[#000000]">
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+                        <span className="font-bold text-ink">
                           Preferred Format:{" "}
-                          <span className="font-mono text-[#000080]">
+                          <span className="font-mono text-ink">
                             {activeGuide.preferredFormat}
                           </span>
                         </span>
-                        <span className="font-mono text-[10px] font-bold tabular-nums text-[#006400]">
+                        <span className="font-mono text-[12px] font-bold tabular-nums text-[#006400]">
                           {completedGuideSteps}/{activeGuide.steps.length} steps checked
                         </span>
                       </div>
-                      <div className="win98-progress h-3.5 w-full">
+                      <div className="sg-progress h-3.5 w-full">
                         <div
-                          className="win98-progress-fill"
+                          className="sg-progress-fill"
                           style={{
                             width: `${guideProgressPct}%`,
-                            ["--win98-progress-color" as string]: "#000080",
+                            ["--sg-progress-color" as string]: "var(--ra-orange)",
                           }}
                         />
                       </div>
                     </div>
 
                     {/* Sunken White Step-by-Step Instructions Well */}
-                    <div className="win98-sunken divide-y divide-[#d4d4d4] rounded-none bg-[#ffffff]">
+                    <div className="sg-sheet divide-y divide-line bg-white">
                       {activeGuide.steps.map((step) => {
                         const checked = Boolean(
                           checkedSteps[`${selectedExportVendor}-${step.stepNumber}`]
@@ -1855,12 +1856,12 @@ export function BusinessToolkitView({
                             className={`flex w-full items-start gap-3 p-3 text-left transition-colors ${
                               checked
                                 ? "bg-[#f0fff0]"
-                                : "bg-[#ffffff] hover:bg-[#eef4ff]"
+                                : "bg-white hover:bg-paper"
                             }`}
                           >
                             <span
                               aria-hidden="true"
-                              className="win98-sunken mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-none bg-[#ffffff] font-mono text-[11px] font-bold text-[#000000]"
+                              className="sg-sheet mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center bg-white font-mono text-[13px] font-bold text-ink"
                             >
                               {checked ? (
                                 <Check className="h-3.5 w-3.5 stroke-[3] text-[#008000]" />
@@ -1873,17 +1874,17 @@ export function BusinessToolkitView({
                                 className={`text-xs font-bold ${
                                   checked
                                     ? "text-[#006400] line-through"
-                                    : "text-[#000000]"
+                                    : "text-ink"
                                 }`}
                               >
                                 Step {step.stepNumber}: {step.title}
                               </div>
-                              <p className="mt-1 text-xs leading-relaxed text-[#222222]">
+                              <p className="mt-1 text-xs leading-relaxed text-ink">
                                 {step.instruction}
                               </p>
                               {step.tip ? (
-                                <p className="mt-1.5 border border-[#c0b880] bg-[#ffffe1] px-2.5 py-1 text-[11px] text-[#000000]">
-                                  <strong className="font-mono text-[10px] uppercase text-[#000080]">
+                                <p className="mt-1.5 border border-[#c0b880] bg-tint px-2.5 py-1 text-[13px] text-ink">
+                                  <strong className="font-mono text-[12px] uppercase text-ink">
                                     Tip:
                                   </strong>{" "}
                                   {step.tip}
@@ -1897,12 +1898,12 @@ export function BusinessToolkitView({
 
                     {/* Verification + Do Not Include Sub-Boxes */}
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                      <div className="win98-sunken rounded-none bg-[#f4fff4] p-3">
-                        <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-[#006400]">
+                      <div className="sg-sheet bg-[#f4fff4] p-3">
+                        <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[12px] font-bold uppercase text-[#006400]">
                           <CheckCircle2 className="h-3.5 w-3.5" />
                           Verify Before Sending
                         </div>
-                        <ul className="space-y-1 text-[11px] leading-snug text-[#000000]">
+                        <ul className="space-y-1 text-[13px] leading-snug text-ink">
                           {activeGuide.verificationChecks.map((chk, idx) => (
                             <li key={idx} className="flex items-start gap-1.5">
                               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#008000]" />
@@ -1912,12 +1913,12 @@ export function BusinessToolkitView({
                         </ul>
                       </div>
 
-                      <div className="win98-sunken rounded-none bg-[#fff5f5] p-3">
-                        <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[10px] font-bold uppercase text-[#800000]">
+                      <div className="sg-sheet bg-[#fff5f5] p-3">
+                        <div className="mb-1.5 flex items-center gap-1.5 font-mono text-[12px] font-bold uppercase text-[#800000]">
                           <Ban className="h-3.5 w-3.5" />
                           Do Not Include (NDA / IP)
                         </div>
-                        <ul className="space-y-1 text-[11px] leading-snug text-[#000000]">
+                        <ul className="space-y-1 text-[13px] leading-snug text-ink">
                           {activeGuide.doNotInclude.map((item, idx) => (
                             <li key={idx} className="flex items-start gap-1.5">
                               <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#cc0000]" />
@@ -1932,9 +1933,9 @@ export function BusinessToolkitView({
 
                 {/* Right: Copyable Client Export Request Email */}
                 <div className="lg:col-span-5">
-                  <fieldset className="win98-groupbox sticky top-3 space-y-3 rounded-none p-3">
-                    <legend className="flex items-center gap-1.5 px-1.5 text-xs font-bold text-[#000000]">
-                      <Mail className="h-3.5 w-3.5 text-[#000080]" />
+                  <fieldset className="sg-group sticky top-3 space-y-3 p-3">
+                    <legend className="flex items-center gap-1.5 px-1.5 text-xs font-bold text-ink">
+                      <Mail className="h-3.5 w-3.5 text-ink" />
                       Client Export Request Email ({activeGuide.shortName})
                     </legend>
 
@@ -1943,7 +1944,7 @@ export function BusinessToolkitView({
                       <div>
                         <label
                           htmlFor="email-integrator"
-                          className="mb-1 block text-[11px] font-bold text-[#000000]"
+                          className="mb-1 block text-[13px] font-bold text-ink"
                         >
                           Integrator Name:
                         </label>
@@ -1952,13 +1953,13 @@ export function BusinessToolkitView({
                           type="text"
                           value={integratorName}
                           onChange={(e) => setIntegratorName(e.target.value)}
-                          className="win98-input w-full rounded-none px-2 py-1 text-xs text-[#000000]"
+                          className="sg-input w-full px-2 py-1 text-xs text-ink"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor="email-project"
-                          className="mb-1 block text-[11px] font-bold text-[#000000]"
+                          className="mb-1 block text-[13px] font-bold text-ink"
                         >
                           Project Ref:
                         </label>
@@ -1967,21 +1968,21 @@ export function BusinessToolkitView({
                           type="text"
                           value={projectCode}
                           onChange={(e) => setProjectCode(e.target.value)}
-                          className="win98-input w-full rounded-none px-2 py-1 font-mono text-xs text-[#000000]"
+                          className="sg-input w-full px-2 py-1 font-mono text-xs text-ink"
                         />
                       </div>
                     </div>
 
                     {/* Subject Bar */}
-                    <div className="win98-sunken rounded-none bg-[#ffffff] px-2.5 py-1.5 text-xs">
-                      <span className="font-bold text-[#000080]">Subject: </span>
-                      <span className="font-medium text-[#000000]">
+                    <div className="sg-sheet bg-white px-2.5 py-1.5 text-xs">
+                      <span className="font-bold text-ink">Subject: </span>
+                      <span className="font-medium text-ink">
                         {exportEmail.subject}
                       </span>
                     </div>
 
                     {/* Sunken White Notepad Email Body */}
-                    <pre className="win98-sunken max-h-[380px] overflow-auto rounded-none bg-[#ffffff] p-3 font-mono text-[11px] leading-relaxed text-[#000000] whitespace-pre-wrap">
+                    <pre className="sg-sheet max-h-[380px] overflow-auto bg-white p-3 font-mono text-[13px] leading-relaxed text-ink whitespace-pre-wrap">
                       {exportEmail.body}
                     </pre>
 
@@ -1990,7 +1991,7 @@ export function BusinessToolkitView({
                       <button
                         type="button"
                         onClick={() => void handleCopyExportEmail()}
-                        className="win98-btn-primary flex flex-1 items-center justify-center gap-1.5 rounded-none px-3 py-2 text-xs font-bold text-[#000000]"
+                        className="sg-btn-primary flex flex-1 items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-ink"
                       >
                         {copiedEmail ? (
                           <>
@@ -1999,7 +2000,7 @@ export function BusinessToolkitView({
                           </>
                         ) : (
                           <>
-                            <Copy className="h-3.5 w-3.5 text-[#000080]" />
+                            <Copy className="h-3.5 w-3.5 text-ink" />
                             Copy Email to Send Integrator
                           </>
                         )}
@@ -2008,7 +2009,7 @@ export function BusinessToolkitView({
                       <button
                         type="button"
                         onClick={() => void handleCopyStepsOnly()}
-                        className="win98-btn inline-flex items-center justify-center gap-1.5 rounded-none px-3 py-2 text-xs font-bold text-[#000000]"
+                        className="sg-btn inline-flex items-center justify-center gap-1.5 px-3 py-2 text-xs font-bold text-ink"
                       >
                         {copiedStepsOnly ? (
                           <>
@@ -2017,7 +2018,7 @@ export function BusinessToolkitView({
                           </>
                         ) : (
                           <>
-                            <Copy className="h-3.5 w-3.5 text-[#000080]" />
+                            <Copy className="h-3.5 w-3.5 text-ink" />
                             Steps Only
                           </>
                         )}
