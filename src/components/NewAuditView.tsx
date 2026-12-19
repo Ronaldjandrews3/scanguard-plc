@@ -498,6 +498,12 @@ export function NewAuditView({
                 </div>
               </div>
 
+              <a href="/compare" target="_blank" rel="noopener noreferrer"
+                className="win98-btn-primary inline-flex items-center gap-2 px-3 py-2 text-sm">
+                <Play className="h-4 w-4 text-[#000080]" />
+                Compare two Siemens revisions (demo in new tab)
+              </a>
+
               {/* Compact Recessed 3-Cell Capabilities Strip */}
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 {capabilityMetrics.map((metric) => {

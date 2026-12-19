@@ -15,6 +15,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { SavedAuditComparison } from "./SavedAuditComparison";
 import { VerdictBadge } from "./ui-helpers";
 import { PLATFORM_CATALOG, type AuditRecord, type PlcPlatform } from "@/lib/plc/types";
 
@@ -386,6 +387,8 @@ export function ClientHistoryView({
               </div>
             </fieldset>
           </div>
+
+          {audits.length > 0 && <SavedAuditComparison audits={audits} />}
 
           {/* Search & Raised Platform Filter Toolbar */}
           {audits.length > 0 ? (
