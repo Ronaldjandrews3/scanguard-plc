@@ -9,6 +9,8 @@ import {
   PLC_EXPORT_GUIDES,
 } from "../src/lib/business/templates";
 import { computeAuditScores, runStaticPlcAudit } from "../src/lib/plc/analyzer";
+import { canCompareAudits, compareStaticFindings } from "../src/lib/plc/compare";
+import { BASE_GUARDS, inspectExample, REVIEW_GUARDS } from "../src/lib/plc/revision-example";
 import { detectPlatform, parsePlcSource } from "../src/lib/plc/parser";
 import { generateMarkdownReport } from "../src/lib/plc/report-markdown";
 import { SAMPLE_PLC_PROJECTS } from "../src/lib/plc/samples";
@@ -322,6 +324,53 @@ CASE nStep OF
         nStep := 0;
 END_CASE;
 END_PROGRAM`;
+
+function verifyComparisons(demoRecord: AuditRecord) {
+  const revision = { ...demoRecord, id: "AUD-TEST-002" };
+  assert.ok(canCompareAudits(demoRecord, revision));
+  assert.ok(!canCompareAudits(demoRecord, demoRecord));
+  assert.ok(!canCompareAudits(demoRecord, { ...revision, clientName: "Other plant" }));
+  assert.ok(!canCompareAudits(demoRecord, { ...revision, projectCode: "Other code" }));
+  assert.ok(!canCompareAudits(demoRecord, {
+    ...revision, project: { ...revision.project, platform: "siemens" },
+  }));
+  const original = inspectExample(BASE_GUARDS).findings;
+  const candidate = inspectExample(REVIEW_GUARDS).findings;
+  const diff = compareStaticFindings(original, candidate);
+  assert.equal(diff.baselineCount, 2);
+  assert.equal(diff.candidateCount, 2);
+  assert.deepEqual(diff.changes.map((change) => [
+    change.kind,
+    "before" in change ? change.before.lineNumber : null,
+    "after" in change ? change.after.lineNumber : null,
+    "after" in change ? change.after.symbol : change.before.symbol,
+  ]), [
+    ["new", null, 10, "windowMs"],
+    ["retained", 4, 8, "parts"],
+    ["absent", 2, null, "cycleMs"],
+  ]);
+  for (const cycleMs of [false, true]) {
+    for (const parts of [false, true]) {
+      for (const windowMs of [false, true]) {
+        const toggles = { cycleMs, parts, windowMs };
+        const actual = inspectExample(toggles).findings.map((f) => f.symbol);
+        const expected = Object.entries(toggles).filter(([, on]) => !on).map(([key]) => key);
+        assert.deepEqual(actual, expected);
+      }
+    }
+  }
+  const [first] = original;
+  const shifted = { ...first, id: "ST-999", lineNumber: 44, status: "fixed" as const };
+  const repeated = compareStaticFindings([first, shifted], [shifted, ...demoRecord.findings.filter((f) => f.source === "ai")]);
+  assert.equal(repeated.retained, 1);
+  assert.equal(repeated.absent, 1);
+  assert.equal(repeated.added, 0);
+  assert.equal(compareStaticFindings([first], [shifted, first]).added, 1);
+  for (const edit of [{ severity: "low" as const }, { programName: "Other" },
+    { routineName: "Other" }, { codeSnippet: "#other := 1.0 / #cycleMs;" }]) {
+    assert.equal(compareStaticFindings([first], [{ ...first, ...edit }]).retained, 0);
+  }
+}
 
 async function main(): Promise<void> {
   console.log("=== ScanGuard PLC Engine Verification Suite ===\n");
@@ -1268,6 +1317,7 @@ END_FUNCTION_BLOCK`;
       companyName: "Acme Industrial Controls Audits LLC",
     },
   };
+  verifyComparisons(demoRecord);
   const reportMd = generateMarkdownReport(demoRecord);
   assert.ok(
     reportMd.includes("Acme Industrial Controls Audits LLC"),

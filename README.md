@@ -6,7 +6,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)
 ![AI SDK](https://img.shields.io/badge/Vercel%20AI%20SDK-v7.1-000000?logo=vercel&logoColor=white)
 ![Supabase](https://img.shields.io/badge/Supabase-RLS%20%2B%20RPCs-3ECF8E?logo=supabase&logoColor=white)
-![Tests](https://img.shields.io/badge/Verification-16%20suites%20%7C%2078%20assertions%20passing-16A34A)
+[![CI](https://github.com/Ronaldjandrews3/scanguard-plc/actions/workflows/ci.yml/badge.svg)](https://github.com/Ronaldjandrews3/scanguard-plc/actions/workflows/ci.yml)
 ![OT Safety](https://img.shields.io/badge/OT%20Boundary-Read--Only%20%7C%20Zero%20PLC%20Writes-0EA5E9)
 
 > **100% Read-Only & Offline-Safe by Design:** ScanGuard inspects exported PLC text and XML archives only — it never connects to live controllers, modifies running plant hardware, or pushes downloads. All 25 deterministic static PLC rules, white-label PDF report generation, Business SOW/ROI tooling, and Offline Client Portal previews run locally with **$0 API spend and zero Supabase credentials required**.
@@ -92,12 +92,20 @@ Open **[http://localhost:3000](http://localhost:3000)** (Local Mode starts immed
 
 ```bash
 npm run typecheck   # Strict TypeScript check (tsc --noEmit)
-npm test            # 16 verification suites (78 assertions) across parsers, 25 rules & offline exports
+npm test            # Check parsers, static rules, revision comparisons and offline exports
 npm run build       # Production Next.js 15 build
 npm run verify      # Full CI pipeline: next typegen + typecheck + test + build
 ```
 
 ---
+
+## Can two revisions have the same finding count and different defects?
+
+Open [the revision demo](http://localhost:3000/compare) or choose **Compare two Siemens revisions** under **New PLC Audit**. Both versions of the synthetic shift report start with two unguarded divisions. Revision B checks cycle time but loses the check on sample duration. Expand **In both** to see the total-parts calculation move from line 4 to line 8.
+
+Check **Sample duration** and **Total parts**. Each click runs the real parser and static analyzer locally. The demo shows only rule `PLC-LOG-003`, a nearby-line heuristic. No AI key, PLC connection or project upload is needed.
+
+For your own saved records, open **Client Portfolio → Compare saved audits**. Select a baseline and a candidate with the same client, project code and platform. Check that both exports cover the same scope. Matching uses the static rule, severity, program, routine, symbol, title and trimmed snippet. It ignores IDs, locations, AI findings and triage status, pairing repeated occurrences one-to-one. Changed evidence may split into two entries. A baseline-only finding still needs engineering review.
 
 ## 2-Minute Offline Demo Walkthrough (Zero Credentials Required)
 
@@ -129,7 +137,7 @@ ScanGuard auto-detects the controller ecosystem from file extensions and syntax 
 
 ## Static & Vendor-Specific Rule Engine (25 Rules)
 
-Every uploaded PLC export is evaluated deterministically before any optional AI call runs. All 16 verification suites (including 3 clean negative suites verifying 0 false positives on safety, motion, PackML, Siemens, and Rockwell rules) live in [`scripts/test-plc-engine.ts`](scripts/test-plc-engine.ts).
+Every uploaded PLC export is evaluated deterministically before any optional AI call runs. The verification suites, including negative fixtures and revision comparison checks, live in [`scripts/test-plc-engine.ts`](scripts/test-plc-engine.ts).
 
 ### Core Cross-Platform Rules (20)
 
@@ -312,7 +320,7 @@ src/
     business/templates.ts             7-vendor export guides, pricing/ROI math & SOW templates
     supabase/                         SSR/browser clients + RLS/RPC audit repository
 supabase/migrations/                  462-line hardened Postgres schema, 16 RLS policies & 3 RPCs
-scripts/test-plc-engine.ts            16 verification suites (78 assertions), zero external network calls
+scripts/test-plc-engine.ts            Offline engine, revision comparison and report verification
 ```
 
 ---
