@@ -1,6 +1,7 @@
 "use client";
 
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { RaMark } from "./RaMark";
 import Link from "next/link";
 import {
   AlertCircle,
@@ -59,11 +60,11 @@ type PortalLoadError =
   | { kind: "error"; message: string };
 
 const SEVERITY_ACCENT: Record<FindingSeverity, string> = {
-  critical: "bg-[#cc0000]",
+  critical: "bg-[#bc3025]",
   high: "bg-[#cc5500]",
-  medium: "bg-[#cc9900]",
-  low: "bg-[#000080]",
-  info: "bg-[#808080]",
+  medium: "bg-[#b9870e]",
+  low: "bg-[#315e85]",
+  info: "bg-[#a5a8a0]",
 };
 
 const PLC_TOKEN_REGEX =
@@ -78,12 +79,12 @@ function renderHighlightedPlc(code: string): ReactNode {
       const start = match.index ?? 0;
       if (start > lastIndex) nodes.push(line.slice(lastIndex, start));
       let cls = "";
-      if (match[1]) cls = "italic text-[#008000]";
+      if (match[1]) cls = "italic text-[#176d47]";
       else if (match[2]) cls = "text-[#800080]";
       else if (match[3])
         cls = "border border-[#e0b894] bg-[#fff4e6] px-0.5 font-bold text-[#993300]";
       else if (match[4]) cls = "font-semibold text-[#800080]";
-      else if (match[5]) cls = "font-bold text-[#000080]";
+      else if (match[5]) cls = "font-bold text-ink";
       else if (match[6]) cls = "font-bold text-[#0000cc]";
       else if (match[7]) cls = "font-bold text-[#800080]";
       else if (match[8]) cls = "font-semibold text-[#006699]";
@@ -346,30 +347,29 @@ export function PortalClientView({ token }: PortalClientViewProps) {
     }
   };
 
-  /* Loading Dialog on Classic Win98 #008080 Teal Desktop */
+  /* Loading the shared audit */
   if (loading) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#008080] px-4 text-black">
-        <div className="win98-window w-full max-w-md rounded-none shadow-[4px_4px_0_rgba(0,0,0,0.45)]">
-          <div className="win98-titlebar flex items-center gap-1.5 px-2 py-1 text-xs font-bold">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#ffff80]" />
-            <span>ScanGuard 98 — Integrator Client Portal</span>
+      <div className="flex min-h-screen flex-col items-center justify-center bg-paper px-4 text-black">
+        <div className="sg-window w-full max-w-md">
+          <div className="sg-title flex items-center gap-1.5 px-2 py-1 text-xs font-bold">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#ff8955]" />
+            <span>ScanGuard PLC — Integrator Client Portal</span>
           </div>
           <div className="flex flex-col items-center gap-3 p-6 text-center">
-            <Loader2 className="h-7 w-7 animate-spin text-[#000080]" />
+            <Loader2 className="h-7 w-7 animate-spin text-ink" />
             <h1 className="text-sm font-bold text-black">
               Loading Client Audit Portal...
             </h1>
-            <p className="max-w-xs text-xs text-[#202020]">
+            <p className="max-w-xs text-xs text-ink">
               Validating share token and loading PLC findings, health scorecard, and
               FAT checklist...
             </p>
-            <div className="win98-sunken mt-1 h-4 w-full bg-white p-[2px]">
+            <div className="sg-sheet mt-1 h-4 w-full bg-white p-[2px]">
               <div
                 className="h-full w-2/3 animate-pulse"
                 style={{
-                  backgroundImage:
-                    "repeating-linear-gradient(90deg, #000080 0 10px, transparent 10px 12px)",
+                  backgroundColor: "#315e85",
                 }}
               />
             </div>
@@ -379,21 +379,21 @@ export function PortalClientView({ token }: PortalClientViewProps) {
     );
   }
 
-  /* Clean 404 / 410 / Error Win98 Error Dialog Box */
+  /* Clean 404 / 410 / Error Studio Error Dialog Box */
   if (loadError || !audit) {
     const isExpired = loadError?.kind === "expired";
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#008080] px-4 text-black">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-paper px-4 text-black">
         <div
           role="alertdialog"
           aria-labelledby="portal-error-title"
-          className="win98-window w-full max-w-md rounded-none shadow-[4px_4px_0_rgba(0,0,0,0.45)]"
+          className="sg-window w-full max-w-md"
         >
-          <div className="win98-titlebar flex items-center justify-between px-2 py-1 text-xs font-bold">
+          <div className="sg-title flex items-center justify-between px-2 py-1 text-xs font-bold">
             <div className="flex items-center gap-1.5">
-              <AlertTriangle className="h-3.5 w-3.5 text-[#ffff00]" />
+              <AlertTriangle className="h-3.5 w-3.5 text-[#ff8955]" />
               <span>
-                ScanGuard 98 —{" "}
+                ScanGuard PLC —{" "}
                 {isExpired
                   ? "Portal Link Expired"
                   : loadError?.kind === "not_found"
@@ -401,7 +401,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                     : "Portal Access Error"}
               </span>
             </div>
-            <span className="font-mono text-[10px] text-[#dce6ff]">
+            <span className="font-mono text-[12px] text-[#dce6ff]">
               {isExpired ? "HTTP 410" : loadError?.kind === "not_found" ? "HTTP 404" : "ERR"}
             </span>
           </div>
@@ -411,8 +411,8 @@ export function PortalClientView({ token }: PortalClientViewProps) {
               <div
                 className={`flex h-10 w-10 shrink-0 items-center justify-center border-2 border-black ${
                   isExpired
-                    ? "bg-[#ffff00] text-black"
-                    : "bg-[#cc0000] text-white"
+                    ? "bg-[#ffae80] text-black"
+                    : "bg-[#bc3025] text-white"
                 }`}
               >
                 {isExpired ? (
@@ -432,34 +432,34 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                       ? "Audit Portal Link Not Found"
                       : "Unable to Open Audit Portal"}
                 </h1>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#202020]">
+                <p className="mt-1.5 text-xs leading-relaxed text-ink">
                   {loadError?.message ||
                     "We could not locate an active PLC audit for this token."}
                 </p>
                 {loadError?.kind === "expired" && loadError.expiresAt ? (
-                  <p className="win98-tooltip mt-2 px-2 py-1 font-mono text-[11px] font-bold text-[#800000]">
+                  <p className="sg-notice mt-2 px-2 py-1 font-mono text-[13px] font-bold text-[#800000]">
                     Expired on {new Date(loadError.expiresAt).toLocaleString()}
                   </p>
                 ) : null}
               </div>
             </div>
 
-            <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-[#808080] pt-3 shadow-[inset_0_1px_0_#ffffff]">
+            <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-line pt-3">
               {loadError?.kind === "error" ? (
                 <button
                   type="button"
                   onClick={() => void fetchSharedAudit()}
-                  className="win98-btn-primary inline-flex items-center gap-1.5 rounded-none px-4 py-1.5 text-xs text-black"
+                  className="sg-btn-primary inline-flex items-center gap-1.5 px-4 py-1.5 text-xs text-black"
                 >
-                  <RefreshCw className="h-3.5 w-3.5 text-[#000080]" />
+                  <RefreshCw className="h-3.5 w-3.5 text-ink" />
                   Retry
                 </button>
               ) : null}
               <Link
                 href="/"
-                className="win98-btn-primary inline-flex items-center gap-1.5 rounded-none px-4 py-1.5 text-xs text-black"
+                className="sg-btn-primary inline-flex items-center gap-1.5 px-4 py-1.5 text-xs text-black"
               >
-                <ShieldCheck className="h-3.5 w-3.5 text-[#000080]" />
+                <ShieldCheck className="h-3.5 w-3.5 text-ink" />
                 Open ScanGuard PLC
               </Link>
             </div>
@@ -470,26 +470,20 @@ export function PortalClientView({ token }: PortalClientViewProps) {
   }
 
   return (
-    <div className="min-h-screen bg-[#008080] p-2 text-black sm:p-4">
-      <div className="win98-window mx-auto max-w-6xl rounded-none shadow-[4px_4px_0_rgba(0,0,0,0.45)] print:border-0 print:bg-white print:shadow-none">
-        {/* Classic Win98 Application Title Bar (hidden on print) */}
-        <div className="no-print win98-titlebar flex flex-wrap items-center justify-between gap-2 px-2 py-1 text-xs">
-          <div className="flex min-w-0 items-center gap-1.5 font-bold">
-            <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#ffff80]" />
-            <span className="truncate">
-              ScanGuard 98 — Integrator Client Portal — {audit.project.projectName}
-            </span>
-          </div>
-          <span className="shrink-0 font-mono text-[10px] text-[#dce6ff]">
-            {branding.companyName}
-          </span>
-        </div>
-
-        {/* Classic Raised Toolbar Header (hidden on print) */}
-        <header className="no-print border-b-2 border-[#808080] bg-[#c0c0c0] px-3 py-2.5 shadow-[inset_0_1px_0_#ffffff]">
+    <div className="sg-portal min-h-screen">
+      <div className="no-print sg-mast">
+        {token === "demo" && <RaMark />}
+        <span className="sg-name">ScanGuard PLC</span>
+        <span className="sg-label ml-auto hidden sm:block">
+          {token === "demo" ? "Client portal / Demo" : "Client portal"}
+        </span>
+      </div>
+      <div className="mx-auto max-w-6xl print:bg-white">
+        {/* Report toolbar (hidden on print) */}
+        <header className="no-print border-b border-line px-3 py-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
-              <div className="win98-sunken flex h-9 w-9 shrink-0 items-center justify-center bg-white text-[#000080]">
+              <div className="sg-sheet flex h-9 w-9 shrink-0 items-center justify-center bg-white text-ink">
                 <ShieldCheck className="h-5 w-5" />
               </div>
               <div>
@@ -497,21 +491,21 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                   <span className="text-sm font-bold text-black">
                     {branding.companyName}
                   </span>
-                  <span className="border border-black bg-[#000080] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-white">
+                  <span className="border border-black bg-carbon px-1.5 py-0.5 font-mono text-[12px] font-bold uppercase text-white">
                     Client Portal
                   </span>
                   {allowStatusUpdates ? (
-                    <span className="inline-flex items-center gap-1 border border-[#006600] bg-[#e6ffe6] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#006600]">
-                      <span className="h-2 w-2 border border-black bg-[#008000]" />
+                    <span className="inline-flex items-center gap-1 border border-[#006600] bg-[#e6ffe6] px-1.5 py-0.5 font-mono text-[12px] font-bold text-[#006600]">
+                      <span className="h-2 w-2 border border-black bg-[#176d47]" />
                       Live Remediation
                     </span>
                   ) : (
-                    <span className="win98-sunken-gray inline-flex items-center gap-1 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#404040]">
+                    <span className="sg-inset inline-flex items-center gap-1 px-1.5 py-0.5 font-mono text-[12px] font-bold text-muted">
                       <Lock className="h-2.5 w-2.5" /> Read-Only
                     </span>
                   )}
                 </div>
-                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-[10px] text-[#404040]">
+                <div className="mt-0.5 flex flex-wrap items-center gap-1.5 font-mono text-[12px] text-muted">
                   <span className="font-bold text-black">{branding.auditorName}</span>
                   {integratorEmail ? (
                     <>
@@ -536,10 +530,10 @@ export function PortalClientView({ token }: PortalClientViewProps) {
               <button
                 type="button"
                 onClick={() => setViewMode("interactive")}
-                className={`inline-flex items-center gap-1.5 rounded-none px-2.5 py-1 text-xs font-bold ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold ${
                   viewMode === "interactive"
-                    ? "border-2 border-t-[#404040] border-l-[#404040] border-r-white border-b-white bg-[#000080] text-white"
-                    : "win98-btn text-black"
+                    ? "border border-ink rounded bg-carbon text-white"
+                    : "sg-btn text-black"
                 }`}
               >
                 <Eye className="h-3.5 w-3.5" />
@@ -548,10 +542,10 @@ export function PortalClientView({ token }: PortalClientViewProps) {
               <button
                 type="button"
                 onClick={() => setViewMode("pdf")}
-                className={`inline-flex items-center gap-1.5 rounded-none px-2.5 py-1 text-xs font-bold ${
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold ${
                   viewMode === "pdf"
-                    ? "border-2 border-t-[#404040] border-l-[#404040] border-r-white border-b-white bg-[#000080] text-white"
-                    : "win98-btn text-black"
+                    ? "border border-ink rounded bg-carbon text-white"
+                    : "sg-btn text-black"
                 }`}
               >
                 <FileText className="h-3.5 w-3.5" />
@@ -560,9 +554,9 @@ export function PortalClientView({ token }: PortalClientViewProps) {
               <button
                 type="button"
                 onClick={handlePrintPdf}
-                className="win98-btn-primary inline-flex items-center gap-1.5 rounded-none px-3.5 py-1 text-xs text-black"
+                className="sg-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1 text-xs text-black"
               >
-                <Printer className="h-3.5 w-3.5 text-[#000080]" />
+                <Printer className="h-3.5 w-3.5 text-ink" />
                 Print / Save PDF
               </button>
             </div>
@@ -571,11 +565,11 @@ export function PortalClientView({ token }: PortalClientViewProps) {
 
         {viewMode === "pdf" ? (
           /* PRINT / WHITE-LABEL PDF VIEW */
-          <main className="bg-[#808080] p-4 sm:p-6 print:bg-white print:p-0">
-            <article className="print-only-container mx-auto max-w-5xl border-2 border-black bg-white p-8 text-slate-900 shadow-[4px_4px_0_rgba(0,0,0,0.4)] sm:p-12">
+          <main className="bg-[#a5a8a0] p-4 sm:p-6 print:bg-white print:p-0">
+            <article className="print-only-container mx-auto max-w-5xl border-2 border-black bg-white p-8 text-slate-900 sm:p-12">
               <header className="flex flex-col justify-between gap-4 border-b-2 border-slate-900 pb-6 sm:flex-row sm:items-end">
                 <div>
-                  <div className="flex items-center gap-2 text-[#000080]">
+                  <div className="flex items-center gap-2 text-ink">
                     <ShieldCheck className="h-6 w-6" />
                     <span className="font-mono text-xs font-bold uppercase tracking-widest">
                       Independent PLC Code Audit Deliverable
@@ -592,7 +586,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                   </div>
                   <div>{branding.auditorCredentials}</div>
                   <div>{branding.contactEmail}</div>
-                  <div className="font-mono text-[11px] text-slate-500">
+                  <div className="font-mono text-[13px] text-slate-500">
                     Report ID: {audit.id}
                   </div>
                 </div>
@@ -600,7 +594,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
 
               <section className="mt-6 grid grid-cols-2 gap-4 border border-slate-300 bg-slate-50 p-4 text-xs sm:grid-cols-4">
                 <div>
-                  <div className="font-mono text-[10px] uppercase text-slate-500">
+                  <div className="font-mono text-[12px] uppercase text-slate-500">
                     System Integrator
                   </div>
                   <div className="mt-0.5 font-semibold text-slate-900">
@@ -608,7 +602,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                   </div>
                 </div>
                 <div>
-                  <div className="font-mono text-[10px] uppercase text-slate-500">
+                  <div className="font-mono text-[12px] uppercase text-slate-500">
                     End-User Plant
                   </div>
                   <div className="mt-0.5 font-semibold text-slate-900">
@@ -616,7 +610,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                   </div>
                 </div>
                 <div>
-                  <div className="font-mono text-[10px] uppercase text-slate-500">
+                  <div className="font-mono text-[12px] uppercase text-slate-500">
                     Project / Machine
                   </div>
                   <div className="mt-0.5 font-semibold text-slate-900">
@@ -624,7 +618,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                   </div>
                 </div>
                 <div>
-                  <div className="font-mono text-[10px] uppercase text-slate-500">
+                  <div className="font-mono text-[12px] uppercase text-slate-500">
                     PLC Platform &amp; Updated
                   </div>
                   <div className="mt-0.5 font-semibold text-slate-900">
@@ -636,7 +630,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
 
               <section className="print-break-avoid mt-8 grid grid-cols-1 gap-6 sm:grid-cols-12">
                 <div className="flex flex-col items-center justify-center border border-slate-900 bg-slate-950 p-5 text-center text-white sm:col-span-4">
-                  <div className="font-mono text-[10px] uppercase tracking-widest text-slate-400">
+                  <div className="font-mono text-[12px] uppercase tracking-widest text-slate-400">
                     Overall Code Health
                   </div>
                   <div className="mt-2 font-mono text-5xl font-extrabold text-amber-400">
@@ -666,7 +660,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                   </p>
                   <div className="grid grid-cols-3 gap-2 pt-1 text-center text-xs">
                     <div className="border border-slate-300 p-2">
-                      <div className="font-mono text-[10px] uppercase text-slate-500">
+                      <div className="font-mono text-[12px] uppercase text-slate-500">
                         Open Findings
                       </div>
                       <div className="mt-0.5 font-mono text-base font-bold text-slate-900">
@@ -674,7 +668,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                       </div>
                     </div>
                     <div className="border border-slate-300 p-2">
-                      <div className="font-mono text-[10px] uppercase text-slate-500">
+                      <div className="font-mono text-[12px] uppercase text-slate-500">
                         Marked Fixed
                       </div>
                       <div className="mt-0.5 font-mono text-base font-bold text-emerald-700">
@@ -682,7 +676,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                       </div>
                     </div>
                     <div className="border border-slate-300 p-2">
-                      <div className="font-mono text-[10px] uppercase text-slate-500">
+                      <div className="font-mono text-[12px] uppercase text-slate-500">
                         Remaining Rework
                       </div>
                       <div className="mt-0.5 font-mono text-base font-bold text-slate-900">
@@ -755,12 +749,12 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                           </span>
                           <h3 className="text-sm font-bold text-slate-950">{f.title}</h3>
                           {f.status === "fixed" ? (
-                            <span className="border border-emerald-400 bg-emerald-100 px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-emerald-800">
+                            <span className="border border-emerald-400 bg-emerald-100 px-2 py-0.5 font-mono text-[12px] font-bold uppercase text-emerald-800">
                               FIXED
                             </span>
                           ) : null}
                         </div>
-                        <span className="font-mono text-[11px] text-slate-500">
+                        <span className="font-mono text-[13px] text-slate-500">
                           {f.routineName}
                           {f.lineNumber ? `:${f.lineNumber}` : ""} • ~
                           {f.estimatedFixMinutes}m
@@ -771,20 +765,20 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                       </p>
                       <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
                         <div className="border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-950">
-                          <strong className="font-mono text-[10px] uppercase text-rose-700">
+                          <strong className="font-mono text-[12px] uppercase text-rose-700">
                             Operational Impact:
                           </strong>{" "}
                           {f.impact}
                         </div>
                         <div className="border border-emerald-200 bg-emerald-50 p-2.5 text-xs text-emerald-950">
-                          <strong className="font-mono text-[10px] uppercase text-emerald-700">
+                          <strong className="font-mono text-[12px] uppercase text-emerald-700">
                             Recommended Fix:
                           </strong>{" "}
                           {f.recommendation}
                         </div>
                       </div>
                       {f.codeSnippet ? (
-                        <pre className="mt-2.5 overflow-x-auto border border-slate-300 bg-slate-50 p-2.5 font-mono text-[11px] text-slate-900">
+                        <pre className="mt-2.5 overflow-x-auto border border-slate-300 bg-slate-50 p-2.5 font-mono text-[13px] text-slate-900">
                           {f.codeSnippet}
                         </pre>
                       ) : null}
@@ -805,7 +799,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                   </h2>
                   <table className="w-full border-collapse border border-slate-300 text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-300 bg-slate-100 font-mono text-[10px] uppercase text-slate-600">
+                      <tr className="border-b border-slate-300 bg-slate-100 font-mono text-[12px] uppercase text-slate-600">
                         <th className="border-r border-slate-300 p-2">Pass</th>
                         <th className="border-r border-slate-300 p-2">Priority</th>
                         <th className="border-r border-slate-300 p-2">Routine</th>
@@ -818,7 +812,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                           <td className="border-r border-slate-200 p-2 font-mono">
                             {checkedFat[idx] ? "[ X ]" : "[   ]"}
                           </td>
-                          <td className="border-r border-slate-200 p-2 font-mono text-[10px] font-bold uppercase text-slate-700">
+                          <td className="border-r border-slate-200 p-2 font-mono text-[12px] font-bold uppercase text-slate-700">
                             {item.priority}
                           </td>
                           <td className="border-r border-slate-200 p-2 font-mono text-slate-600">
@@ -826,7 +820,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                           </td>
                           <td className="p-2 text-slate-800">
                             <div className="font-medium">{item.item}</div>
-                            <div className="text-[11px] text-slate-500">
+                            <div className="text-[13px] text-slate-500">
                               {item.rationale}
                             </div>
                           </td>
@@ -837,7 +831,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                 </section>
               ) : null}
 
-              <footer className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-slate-300 pt-4 text-[11px] text-slate-500">
+              <footer className="mt-10 flex flex-wrap items-center justify-between gap-2 border-t border-slate-300 pt-4 text-[13px] text-slate-500">
                 <span>
                   {branding.companyName} • {branding.website}
                 </span>
@@ -849,18 +843,18 @@ export function PortalClientView({ token }: PortalClientViewProps) {
             </article>
           </main>
         ) : (
-          /* INTERACTIVE INTEGRATOR CLIENT PORTAL (Win98 Style) */
-          <main className="space-y-4 bg-[#c0c0c0] p-3 sm:p-4">
+          /* INTERACTIVE INTEGRATOR CLIENT PORTAL (Interactive) */
+          <main className="space-y-4 p-3 sm:p-4">
             {mutationError ? (
-              <div className="flex items-center justify-between gap-3 border-2 border-t-[#808080] border-l-[#808080] border-r-white border-b-white bg-[#fff0f0] px-3 py-2 text-xs text-[#800000]">
+              <div className="flex items-center justify-between gap-3 border border-line rounded bg-[#fff0f0] px-3 py-2 text-xs text-[#800000]">
                 <div className="flex items-center gap-2">
-                  <AlertCircle className="h-4 w-4 shrink-0 text-[#cc0000]" />
+                  <AlertCircle className="h-4 w-4 shrink-0 text-[#bc3025]" />
                   <span>{mutationError}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setMutationError(null)}
-                  className="win98-btn rounded-none px-2 py-0.5 text-[11px] font-bold text-black"
+                  className="sg-btn px-2 py-0.5 text-[13px] font-bold text-black"
                 >
                   Dismiss
                 </button>
@@ -868,22 +862,22 @@ export function PortalClientView({ token }: PortalClientViewProps) {
             ) : null}
 
             {/* Branded Audit Telemetry Card */}
-            <section className="win98-raised rounded-none p-3.5">
+            <section className="sg-panel p-3.5">
               <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
                 <div className="flex items-start gap-4">
                   <ScoreRing score={audit.healthScore} grade={audit.grade} size={92} />
                   <div>
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="border border-black bg-[#000080] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-white">
+                      <span className="border border-black bg-carbon px-2 py-0.5 font-mono text-[12px] font-bold uppercase text-white">
                         {audit.project.platformLabel}
                       </span>
                       {audit.project.controllerType ? (
-                        <span className="win98-sunken-gray px-2 py-0.5 font-mono text-[10px] font-semibold text-black">
+                        <span className="sg-inset px-2 py-0.5 font-mono text-[12px] font-semibold text-black">
                           {audit.project.controllerType}{" "}
                           {audit.project.firmwareVersion || ""}
                         </span>
                       ) : null}
-                      <span className="border border-[#808080] bg-[#dfdfdf] px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-[#202020]">
+                      <span className="border border-line bg-surface px-2 py-0.5 font-mono text-[12px] font-bold uppercase text-ink">
                         {audit.auditStage}
                       </span>
                       {audit.aiReview ? (
@@ -896,20 +890,20 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                     <h1 className="mt-1.5 text-xl font-bold tracking-tight text-black">
                       {audit.project.projectName}
                     </h1>
-                    <p className="mt-0.5 text-xs text-[#202020]">
+                    <p className="mt-0.5 text-xs text-ink">
                       Integrator:{" "}
                       <strong className="font-bold text-black">
                         {audit.integratorName}
                       </strong>{" "}
-                      <span className="mx-1 text-[#808080]">|</span>
+                      <span className="mx-1 text-muted">|</span>
                       Client:{" "}
                       <strong className="font-bold text-black">
                         {audit.clientName}
                       </strong>{" "}
-                      <span className="mx-1 text-[#808080]">|</span>
+                      <span className="mx-1 text-muted">|</span>
                       {audit.machineType}{" "}
-                      <span className="mx-1 text-[#808080]">|</span>
-                      <span className="font-mono text-[#404040]">
+                      <span className="mx-1 text-muted">|</span>
+                      <span className="font-mono text-muted">
                         {audit.projectCode}
                       </span>
                     </p>
@@ -917,49 +911,49 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                 </div>
 
                 {/* Auditor Firm Signature GroupBox */}
-                <fieldset className="win98-groupbox rounded-none p-2.5 text-xs lg:min-w-[245px] lg:text-right">
-                  <legend className="px-1 font-mono text-[10px] font-bold uppercase text-[#000080]">
+                <fieldset className="sg-group p-2.5 text-xs lg:min-w-[245px] lg:text-right">
+                  <legend className="px-1 font-mono text-[12px] font-bold uppercase text-ink">
                     Independent Audit Firm
                   </legend>
                   <div className="font-bold text-black">{branding.companyName}</div>
-                  <div className="text-[11px] text-[#202020]">
+                  <div className="text-[13px] text-ink">
                     {branding.auditorName}
                   </div>
-                  <div className="text-[10px] text-[#404040]">
+                  <div className="text-[12px] text-muted">
                     {branding.auditorCredentials}
                   </div>
-                  <div className="mt-1 font-mono text-[10px] font-bold text-[#000080]">
+                  <div className="mt-1 font-mono text-[12px] font-bold text-ink">
                     {branding.contactEmail}
                   </div>
                 </fieldset>
               </div>
 
               {/* Segmented Navy Remediation Progress Bar */}
-              <fieldset className="win98-groupbox mt-3.5 rounded-none p-3">
-                <legend className="px-1 font-mono text-[10px] font-bold uppercase text-black">
+              <fieldset className="sg-group mt-3.5 p-3">
+                <legend className="px-1 font-mono text-[12px] font-bold uppercase text-black">
                   Remediation Progress
                 </legend>
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="border border-[#006600] bg-[#e6ffe6] px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums text-[#006600]">
+                    <span className="border border-[#006600] bg-[#e6ffe6] px-2 py-0.5 font-mono text-[13px] font-bold tabular-nums text-[#006600]">
                       {fixedCount} of {totalReportable} findings fixed
                     </span>
                     {totalReportable > 0 && fixedCount === totalReportable ? (
-                      <span className="inline-flex items-center gap-1 border border-black bg-[#008000] px-2 py-0.5 font-mono text-[10px] font-bold text-white">
+                      <span className="inline-flex items-center gap-1 border border-black bg-[#176d47] px-2 py-0.5 font-mono text-[12px] font-bold text-white">
                         <CheckCircle2 className="h-3 w-3" /> All Remediated
                       </span>
                     ) : null}
                   </div>
-                  <div className="flex items-center gap-2.5 font-mono text-[11px] tabular-nums">
-                    <span className="text-[#404040]">
+                  <div className="flex items-center gap-2.5 font-mono text-[13px] tabular-nums">
+                    <span className="text-muted">
                       {openCount} open | ~{remainingFixHours}h remaining
                     </span>
-                    <span className="font-bold text-[#000080]">{remediationPct}%</span>
+                    <span className="font-bold text-ink">{remediationPct}%</span>
                   </div>
                 </div>
 
                 <div
-                  className="win98-sunken mt-2 h-5 w-full overflow-hidden bg-white p-[2px]"
+                  className="sg-sheet mt-2 h-5 w-full overflow-hidden bg-white p-[2px]"
                   role="progressbar"
                   aria-valuenow={remediationPct}
                   aria-valuemin={0}
@@ -970,8 +964,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                     className="h-full transition-all duration-300"
                     style={{
                       width: `${remediationPct}%`,
-                      backgroundImage:
-                        "repeating-linear-gradient(90deg, #000080 0 10px, transparent 10px 12px)",
+                      backgroundColor: "#315e85",
                     }}
                   />
                 </div>
@@ -979,48 +972,48 @@ export function PortalClientView({ token }: PortalClientViewProps) {
 
               {/* Live Sunken Counters Strip */}
               <div className="mt-3 grid grid-cols-2 gap-1.5 sm:grid-cols-6">
-                <div className="win98-sunken border-l-4 border-l-[#cc0000] bg-white px-2.5 py-1.5">
-                  <div className="font-mono text-[10px] font-bold uppercase text-[#990000]">
+                <div className="sg-sheet border-l-4 border-l-[#bc3025] bg-white px-2.5 py-1.5">
+                  <div className="font-mono text-[12px] font-bold uppercase text-[#990000]">
                     Critical Open
                   </div>
-                  <div className="mt-0.5 font-mono text-lg font-bold tabular-nums text-[#cc0000]">
+                  <div className="mt-0.5 font-mono text-lg font-bold tabular-nums text-[#bc3025]">
                     {severityCounts.critical}
                   </div>
                 </div>
-                <div className="win98-sunken border-l-4 border-l-[#cc5500] bg-white px-2.5 py-1.5">
-                  <div className="font-mono text-[10px] font-bold uppercase text-[#993d00]">
+                <div className="sg-sheet border-l-4 border-l-[#cc5500] bg-white px-2.5 py-1.5">
+                  <div className="font-mono text-[12px] font-bold uppercase text-[#993d00]">
                     High Open
                   </div>
                   <div className="mt-0.5 font-mono text-lg font-bold tabular-nums text-[#cc5500]">
                     {severityCounts.high}
                   </div>
                 </div>
-                <div className="win98-sunken border-l-4 border-l-[#cc9900] bg-white px-2.5 py-1.5">
-                  <div className="font-mono text-[10px] font-bold uppercase text-[#7a5c00]">
+                <div className="sg-sheet border-l-4 border-l-[#b9870e] bg-white px-2.5 py-1.5">
+                  <div className="font-mono text-[12px] font-bold uppercase text-[#7a5c00]">
                     Medium Open
                   </div>
                   <div className="mt-0.5 font-mono text-lg font-bold tabular-nums text-[#8a6500]">
                     {severityCounts.medium}
                   </div>
                 </div>
-                <div className="win98-sunken border-l-4 border-l-[#000080] bg-white px-2.5 py-1.5">
-                  <div className="font-mono text-[10px] font-bold uppercase text-[#000080]">
+                <div className="sg-sheet border-l-4 border-l-[#315e85] bg-white px-2.5 py-1.5">
+                  <div className="font-mono text-[12px] font-bold uppercase text-ink">
                     Low Open
                   </div>
-                  <div className="mt-0.5 font-mono text-lg font-bold tabular-nums text-[#000080]">
+                  <div className="mt-0.5 font-mono text-lg font-bold tabular-nums text-ink">
                     {severityCounts.low}
                   </div>
                 </div>
-                <div className="win98-sunken-gray border-l-4 border-l-[#008000] px-2.5 py-1.5">
-                  <div className="font-mono text-[10px] font-bold uppercase text-[#006600]">
+                <div className="sg-inset border-l-4 border-l-[#176d47] px-2.5 py-1.5">
+                  <div className="font-mono text-[12px] font-bold uppercase text-[#006600]">
                     Marked Fixed
                   </div>
                   <div className="mt-0.5 font-mono text-lg font-bold tabular-nums text-[#006600]">
                     {severityCounts.fixed}
                   </div>
                 </div>
-                <div className="win98-sunken-gray px-2.5 py-1.5">
-                  <div className="font-mono text-[10px] font-bold uppercase text-[#404040]">
+                <div className="sg-inset px-2.5 py-1.5">
+                  <div className="font-mono text-[12px] font-bold uppercase text-muted">
                     Est. Rework
                   </div>
                   <div className="mt-0.5 font-mono text-lg font-bold tabular-nums text-black">
@@ -1034,31 +1027,31 @@ export function PortalClientView({ token }: PortalClientViewProps) {
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
               <div className="space-y-4 lg:col-span-8">
                 {audit.aiReview ? (
-                  <fieldset className="win98-groupbox rounded-none p-3">
+                  <fieldset className="sg-group p-3">
                     <legend className="flex items-center gap-1.5 px-1 text-xs font-bold text-black">
-                      <Sparkles className="h-3.5 w-3.5 text-[#000080]" />
+                      <Sparkles className="h-3.5 w-3.5 text-ink" />
                       AI Lead Auditor Executive Brief
                     </legend>
                     <div className="mb-2 flex justify-end">
-                      <span className="win98-sunken-gray px-2 py-0.5 font-mono text-[10px] font-bold uppercase text-black">
+                      <span className="sg-inset px-2 py-0.5 font-mono text-[12px] font-bold uppercase text-black">
                         Downtime Risk: {audit.aiReview.downtimeRiskLevel}
                       </span>
                     </div>
-                    <div className="win98-sunken bg-white p-3 text-xs leading-relaxed text-black">
+                    <div className="sg-sheet bg-white p-3 text-xs leading-relaxed text-black">
                       {audit.aiReview.executiveSummary}
                     </div>
                     {audit.aiReview.architectureObservations.length > 0 ? (
                       <div className="mt-3">
-                        <h3 className="mb-1.5 font-mono text-[10px] font-bold uppercase text-[#404040]">
+                        <h3 className="mb-1.5 font-mono text-[12px] font-bold uppercase text-muted">
                           Architectural Observations
                         </h3>
-                        <ul className="win98-sunken divide-y divide-[#d4d4d4] bg-white text-xs text-black">
+                        <ul className="sg-sheet divide-y divide-line bg-white text-xs text-black">
                           {audit.aiReview.architectureObservations.map((obs, idx) => (
                             <li
                               key={idx}
                               className="flex items-start gap-2 px-2.5 py-2"
                             >
-                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-[#000080]" />
+                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 bg-carbon" />
                               <span className="leading-relaxed">{obs}</span>
                             </li>
                           ))}
@@ -1069,25 +1062,25 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                 ) : null}
 
                 {audit.aiReview?.fatChecklist?.length ? (
-                  <fieldset className="win98-groupbox rounded-none p-3">
+                  <fieldset className="sg-group p-3">
                     <legend className="flex items-center gap-1.5 px-1 text-xs font-bold text-black">
-                      <ClipboardCheck className="h-3.5 w-3.5 text-[#008000]" />
+                      <ClipboardCheck className="h-3.5 w-3.5 text-[#176d47]" />
                       Targeted FAT / Commissioning Test Checklist
                     </legend>
                     <div className="mb-2 flex justify-end">
-                      <span className="win98-sunken-gray px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums text-black">
+                      <span className="sg-inset px-2 py-0.5 font-mono text-[12px] font-bold tabular-nums text-black">
                         {Object.values(checkedFat).filter(Boolean).length} /{" "}
                         {audit.aiReview.fatChecklist.length} Verified
                       </span>
                     </div>
-                    <div className="win98-sunken divide-y divide-[#d4d4d4] bg-white">
+                    <div className="sg-sheet divide-y divide-line bg-white">
                       {audit.aiReview.fatChecklist.map((item, idx) => {
                         const checked = Boolean(checkedFat[idx]);
                         return (
                           <label
                             key={idx}
                             className={`flex cursor-pointer items-start gap-2.5 p-2.5 ${
-                              checked ? "bg-[#f0fff0]" : "bg-white hover:bg-[#ffffe1]"
+                              checked ? "bg-[#f0fff0]" : "bg-white hover:bg-tint"
                             }`}
                           >
                             <input
@@ -1099,33 +1092,33 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                                   [idx]: !prev[idx],
                                 }))
                               }
-                              className="mt-0.5 h-3.5 w-3.5 accent-[#000080]"
+                              className="mt-0.5 h-3.5 w-3.5 accent-rust"
                             />
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <span
                                   className={`text-xs font-bold ${
                                     checked
-                                      ? "text-[#404040] line-through"
+                                      ? "text-muted line-through"
                                       : "text-black"
                                   }`}
                                 >
                                   {item.item}
                                 </span>
                                 <span
-                                  className={`border px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
+                                  className={`border px-1.5 py-0.5 font-mono text-[12px] font-bold uppercase ${
                                     item.priority === "must-test"
                                       ? "border-[#800000] bg-[#fff0f0] text-[#990000]"
-                                      : "border-[#000080] bg-[#eef2ff] text-[#000080]"
+                                      : "border-ink bg-[#eef2ff] text-ink"
                                   }`}
                                 >
                                   {item.priority}
                                 </span>
-                                <span className="border border-[#808080] bg-[#efefef] px-1.5 py-0.5 font-mono text-[10px] text-[#202020]">
+                                <span className="border border-line bg-surface px-1.5 py-0.5 font-mono text-[12px] text-ink">
                                   {item.routine}
                                 </span>
                               </div>
-                              <p className="mt-1 text-[11px] leading-relaxed text-[#404040]">
+                              <p className="mt-1 text-[13px] leading-relaxed text-muted">
                                 {item.rationale}
                               </p>
                             </div>
@@ -1139,7 +1132,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
 
               {/* Right 4 cols */}
               <div className="space-y-4 lg:col-span-4">
-                <fieldset className="win98-groupbox rounded-none p-3">
+                <fieldset className="sg-group p-3">
                   <legend className="px-1 text-xs font-bold text-black">
                     Audit Domain Scores
                   </legend>
@@ -1148,12 +1141,12 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                       const score = audit.categoryScores[cat];
                       const barHex =
                         score >= 85
-                          ? "#008000"
+                          ? "#176d47"
                           : score >= 65
-                            ? "#000080"
+                            ? "#315e85"
                             : score >= 45
-                              ? "#cc6600"
-                              : "#cc0000";
+                              ? "#ad490d"
+                              : "#bc3025";
                       return (
                         <div key={cat}>
                           <div className="mb-1 flex items-center justify-between text-xs">
@@ -1164,12 +1157,12 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                               {score}%
                             </span>
                           </div>
-                          <div className="win98-sunken h-3.5 overflow-hidden bg-white p-[2px]">
+                          <div className="sg-sheet h-3.5 overflow-hidden bg-white p-[2px]">
                             <div
                               className="h-full"
                               style={{
                                 width: `${score}%`,
-                                backgroundImage: `repeating-linear-gradient(90deg, ${barHex} 0 8px, transparent 8px 10px)`,
+                                backgroundColor: barHex,
                               }}
                             />
                           </div>
@@ -1179,37 +1172,37 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                   </div>
                 </fieldset>
 
-                <fieldset className="win98-groupbox rounded-none p-3">
+                <fieldset className="sg-group p-3">
                   <legend className="px-1 text-xs font-bold text-black">
                     Analyzed PLC Scope
                   </legend>
                   <dl className="grid grid-cols-2 gap-2 text-xs">
-                    <div className="win98-sunken bg-white p-2">
-                      <dt className="text-[10px] font-bold uppercase text-[#404040]">
+                    <div className="sg-sheet bg-white p-2">
+                      <dt className="text-[12px] font-bold uppercase text-muted">
                         Routines / POUs
                       </dt>
                       <dd className="mt-0.5 font-mono text-base font-bold tabular-nums text-black">
                         {audit.project.metrics.totalRoutines}
                       </dd>
                     </div>
-                    <div className="win98-sunken bg-white p-2">
-                      <dt className="text-[10px] font-bold uppercase text-[#404040]">
+                    <div className="sg-sheet bg-white p-2">
+                      <dt className="text-[12px] font-bold uppercase text-muted">
                         Lines / Rungs
                       </dt>
                       <dd className="mt-0.5 font-mono text-base font-bold tabular-nums text-black">
                         {audit.project.metrics.totalLines}
                       </dd>
                     </div>
-                    <div className="win98-sunken bg-white p-2">
-                      <dt className="text-[10px] font-bold uppercase text-[#404040]">
+                    <div className="sg-sheet bg-white p-2">
+                      <dt className="text-[12px] font-bold uppercase text-muted">
                         Declared Tags
                       </dt>
                       <dd className="mt-0.5 font-mono text-base font-bold tabular-nums text-black">
                         {audit.project.metrics.totalTags}
                       </dd>
                     </div>
-                    <div className="win98-sunken bg-white p-2">
-                      <dt className="text-[10px] font-bold uppercase text-[#404040]">
+                    <div className="sg-sheet bg-white p-2">
+                      <dt className="text-[12px] font-bold uppercase text-muted">
                         Comment Coverage
                       </dt>
                       <dd className="mt-0.5 font-mono text-base font-bold tabular-nums text-black">
@@ -1222,23 +1215,23 @@ export function PortalClientView({ token }: PortalClientViewProps) {
             </div>
 
             {/* Interactive Findings Remediation Punchlist */}
-            <section className="win98-raised rounded-none">
-              <div className="win98-titlebar flex flex-wrap items-center justify-between gap-2 px-2 py-1 text-[11px]">
+            <section className="sg-panel">
+              <div className="sg-title flex flex-wrap items-center justify-between gap-2 px-2 py-1 text-[13px]">
                 <div className="flex items-center gap-1.5 font-bold">
-                  <ShieldAlert className="h-3.5 w-3.5 text-[#ffff80]" />
+                  <ShieldAlert className="h-3.5 w-3.5 text-[#ff8955]" />
                   <span>
                     Interactive Remediation Punchlist ({reportableFindings.length})
                   </span>
                 </div>
-                <span className="font-mono text-[10px] text-[#dce6ff]">
+                <span className="font-mono text-[12px] text-[#dce6ff]">
                   {fixedCount} fixed | {openCount} remaining
                 </span>
               </div>
 
               <div className="space-y-3 p-3">
                 {allowStatusUpdates ? (
-                  <div className="win98-tooltip flex items-center gap-2 px-2.5 py-1.5 text-xs text-black">
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#008000]" />
+                  <div className="sg-notice flex items-center gap-2 px-2.5 py-1.5 text-xs text-black">
+                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#176d47]" />
                     <span>
                       Mark items <strong>Fixed</strong> below to recalculate the audit
                       health score live and sync updates to the auditor.
@@ -1247,30 +1240,30 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                 ) : null}
 
                 {/* Filter Bar */}
-                <div className="win98-groupbox flex flex-wrap items-center gap-2 rounded-none p-2.5">
+                <div className="sg-group flex flex-wrap items-center gap-2 p-2.5">
                   <div className="relative min-w-[200px] flex-1">
-                    <Search className="pointer-events-none absolute left-2 top-2 h-3.5 w-3.5 text-[#404040]" />
+                    <Search className="pointer-events-none absolute left-2 top-2 h-3.5 w-3.5 text-muted" />
                     <input
                       type="text"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       placeholder="Search rule ID, routine, tag, or description..."
-                      className="win98-input w-full rounded-none py-1 pl-7 pr-2 text-xs text-black"
+                      className="sg-input w-full py-1 pl-7 pr-2 text-xs text-black"
                     />
                   </div>
 
                   <div className="flex flex-wrap items-center gap-1">
-                    <Filter className="mr-0.5 h-3.5 w-3.5 text-[#404040]" />
+                    <Filter className="mr-0.5 h-3.5 w-3.5 text-muted" />
                     {(["all", "critical", "high", "medium", "low"] as const).map(
                       (sev) => (
                         <button
                           key={sev}
                           type="button"
                           onClick={() => setSevFilter(sev)}
-                          className={`rounded-none px-2 py-1 font-mono text-[11px] font-bold uppercase ${
+                          className={`px-2 py-1 font-mono text-[13px] font-bold uppercase ${
                             sevFilter === sev
-                              ? "border-2 border-t-[#404040] border-l-[#404040] border-r-white border-b-white bg-[#000080] text-white"
-                              : "win98-btn text-black"
+                              ? "border border-ink rounded bg-carbon text-white"
+                              : "sg-btn text-black"
                           }`}
                         >
                           {sev}
@@ -1291,10 +1284,10 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                         key={st.id}
                         type="button"
                         onClick={() => setStatusFilter(st.id)}
-                        className={`rounded-none px-2.5 py-1 text-[11px] font-bold ${
+                        className={`px-2.5 py-1 text-[13px] font-bold ${
                           statusFilter === st.id
-                            ? "border-2 border-t-[#404040] border-l-[#404040] border-r-white border-b-white bg-[#000080] text-white"
-                            : "win98-btn text-black"
+                            ? "border border-ink rounded bg-carbon text-white"
+                            : "sg-btn text-black"
                         }`}
                       >
                         {st.label}
@@ -1305,7 +1298,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
 
                 {/* Findings Cards */}
                 {filteredFindings.length === 0 ? (
-                  <div className="win98-sunken bg-white p-8 text-center text-xs text-[#404040]">
+                  <div className="sg-sheet bg-white p-8 text-center text-xs text-muted">
                     No findings match the current filter criteria.
                   </div>
                 ) : (
@@ -1320,7 +1313,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                       return (
                         <article
                           key={f.id}
-                          className={`win98-raised relative rounded-none p-3.5 pl-5 ${
+                          className={`sg-panel relative p-3.5 pl-5 ${
                             isFixed ? "bg-[#e8f5e8]" : ""
                           }`}
                         >
@@ -1328,20 +1321,20 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                           <span
                             aria-hidden="true"
                             className={`absolute inset-y-0 left-0 w-2 ${
-                              isFixed ? "bg-[#008000]" : SEVERITY_ACCENT[f.severity]
+                              isFixed ? "bg-[#176d47]" : SEVERITY_ACCENT[f.severity]
                             }`}
                           />
 
                           {/* Finding Header */}
-                          <div className="flex flex-col justify-between gap-2.5 border-b border-[#808080] pb-3 shadow-[0_1px_0_#ffffff] sm:flex-row sm:items-start">
+                          <div className="flex flex-col justify-between gap-2.5 border-b border-line pb-3 sm:flex-row sm:items-start">
                             <div>
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <SeverityBadge severity={f.severity} />
-                                <span className="font-mono text-xs font-bold text-[#000080]">
+                                <span className="font-mono text-xs font-bold text-ink">
                                   {f.ruleId}
                                 </span>
                                 <span
-                                  className={`border px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase ${
+                                  className={`border px-1.5 py-0.5 font-mono text-[12px] font-bold uppercase ${
                                     f.source === "ai"
                                       ? "border-[#800080] bg-[#f8ecff] text-[#660066]"
                                       : "border-[#006666] bg-[#e6f7f7] text-[#004d4d]"
@@ -1349,7 +1342,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                                 >
                                   {f.source === "ai" ? "AI" : "STATIC"}
                                 </span>
-                                <span className="win98-sunken-gray px-1.5 py-0.5 text-[10px] font-bold text-black">
+                                <span className="sg-inset px-1.5 py-0.5 text-[12px] font-bold text-black">
                                   {CATEGORY_META[f.category].shortLabel}
                                 </span>
                                 <StatusBadge status={f.status} />
@@ -1357,9 +1350,9 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                               <h3 className="mt-1.5 text-sm font-bold text-black">
                                 {f.title}
                               </h3>
-                              <p className="mt-0.5 font-mono text-[11px] text-[#404040]">
+                              <p className="mt-0.5 font-mono text-[13px] text-muted">
                                 Routine:{" "}
-                                <span className="font-bold text-[#000080]">
+                                <span className="font-bold text-ink">
                                   {f.routineName}
                                 </span>
                                 {f.lineNumber ? ` | Line ${f.lineNumber}` : ""}
@@ -1384,15 +1377,15 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                                     })
                                   }
                                   className={`${
-                                    isFixed ? "win98-btn" : "win98-btn-primary"
-                                  } inline-flex items-center gap-1.5 rounded-none px-3 py-1.5 text-xs text-black`}
+                                    isFixed ? "sg-btn" : "sg-btn-primary"
+                                  } inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-black`}
                                 >
                                   {isSaving ? (
-                                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#000080]" />
+                                    <Loader2 className="h-3.5 w-3.5 animate-spin text-ink" />
                                   ) : isFixed ? (
                                     <RotateCcw className="h-3.5 w-3.5 text-[#993300]" />
                                   ) : (
-                                    <CheckCircle2 className="h-3.5 w-3.5 text-[#008000]" />
+                                    <CheckCircle2 className="h-3.5 w-3.5 text-[#176d47]" />
                                   )}
                                   {isFixed ? "Reopen Finding" : "Mark Fixed"}
                                 </button>
@@ -1402,28 +1395,28 @@ export function PortalClientView({ token }: PortalClientViewProps) {
 
                           {/* Finding Body */}
                           <div className="mt-3 space-y-2.5 text-xs leading-relaxed">
-                            <div className="win98-sunken bg-white p-2.5 text-black">
+                            <div className="sg-sheet bg-white p-2.5 text-black">
                               {f.description}
                             </div>
 
                             <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
-                              <fieldset className="win98-groupbox rounded-none p-2">
-                                <legend className="px-1 font-mono text-[10px] font-bold uppercase text-[#990000]">
+                              <fieldset className="sg-group p-2">
+                                <legend className="px-1 font-mono text-[12px] font-bold uppercase text-[#990000]">
                                   Operational / Safety Impact
                                 </legend>
-                                <div className="border-2 border-t-[#808080] border-l-[#808080] border-r-white border-b-white bg-[#fff0f0] p-2 text-[#5c0000]">
+                                <div className="border border-line rounded bg-[#fff0f0] p-2 text-[#5c0000]">
                                   {f.impact}
                                 </div>
                               </fieldset>
-                              <fieldset className="win98-groupbox rounded-none p-2">
-                                <legend className="flex items-center gap-1 px-1 font-mono text-[10px] font-bold uppercase text-[#006600]">
+                              <fieldset className="sg-group p-2">
+                                <legend className="flex items-center gap-1 px-1 font-mono text-[12px] font-bold uppercase text-[#006600]">
                                   <Wrench className="h-3 w-3" />
                                   Recommended Remediation
                                 </legend>
-                                <div className="border-2 border-t-[#808080] border-l-[#808080] border-r-white border-b-white bg-[#f0fff0] p-2 text-[#003d00]">
+                                <div className="border border-line rounded bg-[#f0fff0] p-2 text-[#003d00]">
                                   <p>{f.recommendation}</p>
                                   {f.standardRef ? (
-                                    <p className="mt-1 font-mono text-[10px] font-bold text-[#005500]">
+                                    <p className="mt-1 font-mono text-[12px] font-bold text-[#005500]">
                                       Reference: {f.standardRef}
                                     </p>
                                   ) : null}
@@ -1432,19 +1425,19 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                             </div>
 
                             {f.codeSnippet ? (
-                              <fieldset className="win98-groupbox rounded-none p-2">
-                                <legend className="px-1 font-mono text-[10px] font-bold uppercase text-[#990000]">
+                              <fieldset className="sg-group p-2">
+                                <legend className="px-1 font-mono text-[12px] font-bold uppercase text-[#990000]">
                                   Detected Logic Snippet
                                 </legend>
-                                <pre className="win98-sunken overflow-x-auto border-l-4 border-l-[#cc0000] bg-white p-2.5 font-mono text-xs text-black">
+                                <pre className="sg-sheet overflow-x-auto border-l-4 border-l-[#bc3025] bg-white p-2.5 font-mono text-xs text-black">
                                   {renderHighlightedPlc(f.codeSnippet)}
                                 </pre>
                               </fieldset>
                             ) : null}
 
                             {f.suggestedFixCode ? (
-                              <fieldset className="win98-groupbox rounded-none p-2">
-                                <legend className="px-1 font-mono text-[10px] font-bold uppercase text-[#006600]">
+                              <fieldset className="sg-group p-2">
+                                <legend className="px-1 font-mono text-[12px] font-bold uppercase text-[#006600]">
                                   Suggested PLC Refactor
                                 </legend>
                                 <div className="mb-1.5 flex justify-end">
@@ -1453,11 +1446,11 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                                     onClick={() =>
                                       handleCopyFix(f.id, f.suggestedFixCode!)
                                     }
-                                    className="win98-btn inline-flex items-center gap-1 rounded-none px-2 py-0.5 font-mono text-[10px] font-bold text-black"
+                                    className="sg-btn inline-flex items-center gap-1 px-2 py-0.5 font-mono text-[12px] font-bold text-black"
                                   >
                                     {copiedId === f.id ? (
                                       <>
-                                        <Check className="h-3 w-3 text-[#008000]" />{" "}
+                                        <Check className="h-3 w-3 text-[#176d47]" />{" "}
                                         Copied
                                       </>
                                     ) : (
@@ -1467,7 +1460,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                                     )}
                                   </button>
                                 </div>
-                                <pre className="win98-sunken overflow-x-auto border-l-4 border-l-[#008000] bg-white p-2.5 font-mono text-xs text-black">
+                                <pre className="sg-sheet overflow-x-auto border-l-4 border-l-[#176d47] bg-white p-2.5 font-mono text-xs text-black">
                                   {renderHighlightedPlc(f.suggestedFixCode)}
                                 </pre>
                               </fieldset>
@@ -1475,13 +1468,13 @@ export function PortalClientView({ token }: PortalClientViewProps) {
 
                             {/* Remediation Notes */}
                             {allowStatusUpdates ? (
-                              <fieldset className="win98-groupbox rounded-none p-2.5">
-                                <legend className="px-1 font-mono text-[10px] font-bold uppercase text-black">
+                              <fieldset className="sg-group p-2.5">
+                                <legend className="px-1 font-mono text-[12px] font-bold uppercase text-black">
                                   Integrator Remediation &amp; Auditor Notes
                                 </legend>
                                 {isSaved ? (
                                   <div className="mb-1 flex justify-end">
-                                    <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold text-[#008000]">
+                                    <span className="inline-flex items-center gap-1 font-mono text-[12px] font-bold text-[#176d47]">
                                       <Check className="h-3 w-3" /> Saved to audit
                                     </span>
                                   </div>
@@ -1497,7 +1490,7 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                                       }))
                                     }
                                     placeholder="Document your PLC revision, commit hash, FAT bench test result, or questions for the auditor..."
-                                    className="win98-input flex-1 rounded-none p-2 text-xs text-black"
+                                    className="sg-input flex-1 p-2 text-xs text-black"
                                   />
                                   <button
                                     type="button"
@@ -1507,20 +1500,20 @@ export function PortalClientView({ token }: PortalClientViewProps) {
                                         auditorNotes: draftNote,
                                       })
                                     }
-                                    className="win98-btn-primary inline-flex shrink-0 items-center justify-center gap-1.5 rounded-none px-3.5 py-1.5 text-xs text-black"
+                                    className="sg-btn-primary inline-flex shrink-0 items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs text-black"
                                   >
                                     {isSaving ? (
-                                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#000080]" />
+                                      <Loader2 className="h-3.5 w-3.5 animate-spin text-ink" />
                                     ) : (
-                                      <Save className="h-3.5 w-3.5 text-[#000080]" />
+                                      <Save className="h-3.5 w-3.5 text-ink" />
                                     )}
                                     Save Note
                                   </button>
                                 </div>
                               </fieldset>
                             ) : f.auditorNotes ? (
-                              <div className="win98-tooltip rounded-none p-2.5 text-xs text-black">
-                                <div className="font-mono text-[10px] font-bold uppercase text-[#000080]">
+                              <div className="sg-notice p-2.5 text-xs text-black">
+                                <div className="font-mono text-[12px] font-bold uppercase text-ink">
                                   Auditor Notes
                                 </div>
                                 <p className="mt-1">{f.auditorNotes}</p>
@@ -1537,12 +1530,12 @@ export function PortalClientView({ token }: PortalClientViewProps) {
           </main>
         )}
 
-        {/* Classic Win98 Status Bar Footer (hidden on print) */}
-        <footer className="no-print flex flex-wrap items-center justify-between gap-2 border-t border-[#808080] bg-[#c0c0c0] px-2 py-1 text-[11px] text-[#202020] shadow-[inset_0_1px_0_#ffffff]">
-          <span className="win98-sunken-gray px-2 py-0.5">
-            Powered by ScanGuard PLC 98 | {branding.companyName} ({branding.website})
+        {/* Studio Status Bar Footer (hidden on print) */}
+        <footer className="no-print flex flex-wrap items-center justify-between gap-2 border-t border-line bg-paper px-2 py-1 text-[13px] text-ink">
+          <span className="sg-inset px-2 py-0.5">
+            Powered by ScanGuard PLC | {branding.companyName} ({branding.website})
           </span>
-          <span className="win98-sunken-gray px-2 py-0.5">
+          <span className="sg-inset px-2 py-0.5">
             Independent PLC code audit — final on-machine safety validation remains
             under licensed PE / site safety responsibility.
           </span>

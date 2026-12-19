@@ -22,8 +22,8 @@ export function SavedAuditComparison({ audits }: { audits: AuditRecord[] }) {
   const review = choices.find((audit) => audit.id === reviewId);
 
   return (
-    <details className="win98-raised p-2 text-sm">
-      <summary className="cursor-pointer font-bold text-[#000080]">Compare saved audits</summary>
+    <details className="sg-panel p-2 text-sm">
+      <summary className="cursor-pointer font-bold text-ink">Compare saved audits</summary>
       <div className="mt-2 space-y-2">
         <p>
           Pick two revisions from all saved audits for the same client, project code and PLC platform.
@@ -33,7 +33,7 @@ export function SavedAuditComparison({ audits }: { audits: AuditRecord[] }) {
           <label className="min-w-0 font-bold">
             A · Baseline
             <select
-              className="win98-input mt-1 block w-full p-1 font-normal"
+              className="sg-input mt-1 block w-full p-1 font-normal"
               value={base?.id ?? ""}
               onChange={(event) => {
                 setBaseId(event.target.value);
@@ -47,7 +47,7 @@ export function SavedAuditComparison({ audits }: { audits: AuditRecord[] }) {
           <label className="min-w-0 font-bold">
             B · Candidate
             <select
-              className="win98-input mt-1 block w-full p-1 font-normal"
+              className="sg-input mt-1 block w-full p-1 font-normal"
               value={review?.id ?? ""}
               disabled={!choices.length}
               onChange={(event) => setReviewId(event.target.value)}

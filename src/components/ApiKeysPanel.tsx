@@ -172,36 +172,36 @@ export function ApiKeysPanel({
   const activeCount = keys.filter((k) => !k.revokedAt).length;
 
   return (
-    <section className="win98-raised rounded-none text-black">
-      {/* Win98 Title Bar */}
-      <div className="win98-titlebar flex flex-wrap items-center justify-between gap-2 px-2 py-1 text-[11px]">
+    <section className="sg-panel text-black">
+      {/* Studio Title Bar */}
+      <div className="sg-title flex flex-wrap items-center justify-between gap-2 px-2 py-1 text-[13px]">
         <div className="flex items-center gap-1.5 font-bold">
-          <KeyRound className="h-3.5 w-3.5 text-[#ffff80]" />
+          <KeyRound className="h-3.5 w-3.5 text-[#ff8955]" />
           <span>Scoped Integrator API Key Manager</span>
           {isSignedIn ? (
-            <span className="border border-black bg-[#008000] px-1.5 py-0 font-mono text-[10px] font-bold text-white">
+            <span className="border border-black bg-[#008000] px-1.5 py-0 font-mono text-[12px] font-bold text-white">
               {activeCount} ACTIVE
             </span>
           ) : null}
         </div>
         {isSignedIn && userEmail ? (
-          <span className="font-mono text-[10px] text-[#dce6ff]">{userEmail}</span>
+          <span className="font-mono text-[12px] text-[#dce6ff]">{userEmail}</span>
         ) : null}
       </div>
 
       <div className="p-3.5">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <p className="max-w-3xl text-xs leading-relaxed text-[#202020]">
+          <p className="max-w-3xl text-xs leading-relaxed text-ink">
             Issue revocable{" "}
-            <code className="border border-[#808080] bg-white px-1 py-0.5 font-mono text-[11px] font-bold text-[#000080]">
+            <code className="border border-line bg-white px-1 py-0.5 font-mono text-[13px] font-bold text-ink">
               sg_live_...
             </code>{" "}
             keys for system integrators &amp; CI pipelines calling{" "}
-            <code className="font-mono text-[11px] font-bold text-[#000080]">
+            <code className="font-mono text-[13px] font-bold text-ink">
               POST /api/v1/audit
             </code>{" "}
             via the{" "}
-            <code className="font-mono text-[11px] font-bold text-black">
+            <code className="font-mono text-[13px] font-bold text-black">
               x-api-key
             </code>{" "}
             header. Keys are stored as SHA-256 hashes only.
@@ -212,7 +212,7 @@ export function ApiKeysPanel({
               type="button"
               onClick={() => void loadKeys()}
               disabled={loading}
-              className="win98-btn inline-flex items-center gap-1.5 rounded-none px-2.5 py-1 text-xs font-bold text-black"
+              className="sg-btn inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-bold text-black"
             >
               <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
               Refresh
@@ -221,20 +221,20 @@ export function ApiKeysPanel({
         </div>
 
         {!supabaseConfigured ? (
-          <div className="win98-tooltip mt-3 flex flex-col items-start justify-between gap-2.5 rounded-none p-3 text-xs text-black sm:flex-row sm:items-center">
+          <div className="sg-notice mt-3 flex flex-col items-start justify-between gap-2.5 p-3 text-xs text-black sm:flex-row sm:items-center">
             <div className="flex items-start gap-2.5">
               <CloudOff className="mt-0.5 h-4 w-4 shrink-0 text-[#993300]" />
               <div>
                 <div className="font-bold text-black">
                   Supabase Not Configured (Local Mode)
                 </div>
-                <p className="mt-0.5 text-[11px] leading-relaxed text-[#202020]">
+                <p className="mt-0.5 text-[13px] leading-relaxed text-ink">
                   Configure{" "}
-                  <code className="font-mono font-bold text-[#000080]">
+                  <code className="font-mono font-bold text-ink">
                     NEXT_PUBLIC_SUPABASE_URL
                   </code>{" "}
                   and{" "}
-                  <code className="font-mono font-bold text-[#000080]">
+                  <code className="font-mono font-bold text-ink">
                     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
                   </code>{" "}
                   to issue per-integrator keys. You can still protect{" "}
@@ -251,16 +251,16 @@ export function ApiKeysPanel({
             </div>
           </div>
         ) : !isSignedIn ? (
-          <div className="win98-tooltip mt-3 flex flex-col items-start justify-between gap-3 rounded-none p-3 text-xs text-black sm:flex-row sm:items-center">
+          <div className="sg-notice mt-3 flex flex-col items-start justify-between gap-3 p-3 text-xs text-black sm:flex-row sm:items-center">
             <div className="flex items-start gap-2.5">
-              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-[#000080]" />
+              <Lock className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
               <div>
                 <div className="font-bold text-black">
                   Sign In to Issue Scoped Integrator API Keys
                 </div>
-                <p className="mt-0.5 text-[11px] text-[#202020]">
+                <p className="mt-0.5 text-[13px] text-ink">
                   Authenticate with Supabase to generate revocable{" "}
-                  <code className="font-mono font-bold text-[#000080]">
+                  <code className="font-mono font-bold text-ink">
                     sg_live_...
                   </code>{" "}
                   keys, track last-used timestamps, and auto-archive integrator API
@@ -272,7 +272,7 @@ export function ApiKeysPanel({
               <button
                 type="button"
                 onClick={onOpenAuth}
-                className="win98-btn-primary shrink-0 rounded-none px-3.5 py-1.5 text-xs text-black"
+                className="sg-btn-primary shrink-0 px-3.5 py-1.5 text-xs text-black"
               >
                 Sign In / Cloud Sync
               </button>
@@ -281,7 +281,7 @@ export function ApiKeysPanel({
         ) : (
           <div className="mt-3 space-y-3">
             {error ? (
-              <div className="flex items-start gap-2 border-2 border-t-[#808080] border-l-[#808080] border-r-white border-b-white bg-[#fff0f0] p-2.5 text-xs text-[#800000]">
+              <div className="flex items-start gap-2 border border-line rounded bg-[#fff0f0] p-2.5 text-xs text-[#800000]">
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#cc0000]" />
                 <span>{error}</span>
               </div>
@@ -289,7 +289,7 @@ export function ApiKeysPanel({
 
             {/* One-Time Key Reveal Banner */}
             {createdKey ? (
-              <div className="win98-tooltip rounded-none border-2 border-[#990000] p-3">
+              <div className="sg-notice border-2 border-[#990000] p-3">
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#800000]">
                     <AlertTriangle className="h-4 w-4 shrink-0 text-[#cc0000]" />
@@ -298,28 +298,28 @@ export function ApiKeysPanel({
                   <button
                     type="button"
                     onClick={() => setCreatedKey(null)}
-                    className="win98-btn flex h-5 w-5 items-center justify-center rounded-none p-0 text-black"
+                    className="sg-btn flex h-5 w-5 items-center justify-center p-0 text-black"
                     aria-label="Dismiss key reveal"
                   >
                     <X className="h-3 w-3" />
                   </button>
                 </div>
-                <p className="mt-1 text-[11px] text-black">
+                <p className="mt-1 text-[13px] text-black">
                   Key <strong className="font-bold">{createdKey.name}</strong> is active
                   immediately. Pass it as{" "}
-                  <code className="font-mono font-bold text-[#000080]">
+                  <code className="font-mono font-bold text-ink">
                     -H &quot;x-api-key: {createdKey.keyPrefix}...&quot;
                   </code>
                   .
                 </p>
                 <div className="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
-                  <code className="flex-1 overflow-x-auto border-2 border-t-[#808080] border-l-[#808080] border-r-white border-b-white bg-black px-2.5 py-1.5 font-mono text-xs text-[#00ff00]">
+                  <code className="flex-1 overflow-x-auto border border-line rounded bg-carbon px-2.5 py-1.5 font-mono text-xs text-[#e6ebdd]">
                     {createdKey.plainKey}
                   </code>
                   <button
                     type="button"
                     onClick={handleCopyPlainKey}
-                    className="win98-btn-primary inline-flex shrink-0 items-center justify-center gap-1.5 rounded-none px-3 py-1.5 text-xs text-black"
+                    className="sg-btn-primary inline-flex shrink-0 items-center justify-center gap-1.5 px-3 py-1.5 text-xs text-black"
                   >
                     {copiedPlainKey ? (
                       <>
@@ -346,16 +346,16 @@ export function ApiKeysPanel({
                 onChange={(e) => setNewKeyName(e.target.value)}
                 placeholder="Key label (e.g. Midwest Packaging Integrator CI, Pre-FAT Runner)"
                 maxLength={80}
-                className="win98-input flex-1 rounded-none px-2.5 py-1.5 text-xs text-black"
+                className="sg-input flex-1 px-2.5 py-1.5 text-xs text-black"
               />
               <button
                 type="submit"
                 disabled={creating || !newKeyName.trim()}
-                className="win98-btn-primary inline-flex items-center justify-center gap-1.5 rounded-none px-3.5 py-1.5 text-xs text-black"
+                className="sg-btn-primary inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 text-xs text-black"
               >
                 {creating ? (
                   <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#000080]" />{" "}
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-ink" />{" "}
                     Generating...
                   </>
                 ) : (
@@ -366,43 +366,43 @@ export function ApiKeysPanel({
               </button>
             </form>
 
-            {/* Classic Win98 ListView Keys Table */}
+            {/* Studio ListView Keys Table */}
             {loading && keys.length === 0 ? (
-              <div className="win98-sunken flex items-center justify-center gap-2 bg-white py-6 text-xs text-[#404040]">
-                <Loader2 className="h-4 w-4 animate-spin text-[#000080]" />
+              <div className="sg-sheet flex items-center justify-center gap-2 bg-white py-6 text-xs text-muted">
+                <Loader2 className="h-4 w-4 animate-spin text-ink" />
                 Loading scoped API keys...
               </div>
             ) : keys.length === 0 ? (
-              <div className="win98-sunken bg-white p-5 text-center text-xs text-[#404040]">
+              <div className="sg-sheet bg-white p-5 text-center text-xs text-muted">
                 No scoped API keys issued yet. Generate one above to authorize an
                 integrator or CI pipeline.
               </div>
             ) : (
-              <div className="win98-sunken overflow-x-auto bg-white">
+              <div className="sg-sheet overflow-x-auto bg-white">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
                     <tr>
-                      <th className="border-b border-r border-[#808080] bg-[#c0c0c0] px-3 py-1.5 font-sans text-[11px] font-bold text-black shadow-[inset_1px_1px_0_#ffffff]">
+                      <th className="border-b border-r border-line bg-paper px-3 py-1.5 font-sans text-[13px] font-bold text-black">
                         Name
                       </th>
-                      <th className="border-b border-r border-[#808080] bg-[#c0c0c0] px-3 py-1.5 font-sans text-[11px] font-bold text-black shadow-[inset_1px_1px_0_#ffffff]">
+                      <th className="border-b border-r border-line bg-paper px-3 py-1.5 font-sans text-[13px] font-bold text-black">
                         Key Prefix
                       </th>
-                      <th className="border-b border-r border-[#808080] bg-[#c0c0c0] px-3 py-1.5 font-sans text-[11px] font-bold text-black shadow-[inset_1px_1px_0_#ffffff]">
+                      <th className="border-b border-r border-line bg-paper px-3 py-1.5 font-sans text-[13px] font-bold text-black">
                         Last Used
                       </th>
-                      <th className="border-b border-r border-[#808080] bg-[#c0c0c0] px-3 py-1.5 font-sans text-[11px] font-bold text-black shadow-[inset_1px_1px_0_#ffffff]">
+                      <th className="border-b border-r border-line bg-paper px-3 py-1.5 font-sans text-[13px] font-bold text-black">
                         Created
                       </th>
-                      <th className="border-b border-r border-[#808080] bg-[#c0c0c0] px-3 py-1.5 font-sans text-[11px] font-bold text-black shadow-[inset_1px_1px_0_#ffffff]">
+                      <th className="border-b border-r border-line bg-paper px-3 py-1.5 font-sans text-[13px] font-bold text-black">
                         Status
                       </th>
-                      <th className="border-b border-[#808080] bg-[#c0c0c0] px-3 py-1.5 text-right font-sans text-[11px] font-bold text-black shadow-[inset_1px_1px_0_#ffffff]">
+                      <th className="border-b border-line bg-paper px-3 py-1.5 text-right font-sans text-[13px] font-bold text-black">
                         Action
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#d4d4d4]">
+                  <tbody className="divide-y divide-line">
                     {keys.map((k, idx) => {
                       const revoked = Boolean(k.revokedAt);
                       return (
@@ -410,38 +410,38 @@ export function ApiKeysPanel({
                           key={k.id}
                           className={
                             revoked
-                              ? "bg-[#f0f0f0] text-[#606060]"
+                              ? "bg-surface text-[#606060]"
                               : idx % 2 === 0
-                                ? "bg-white hover:bg-[#e8eef8]"
-                                : "bg-[#f7f7f7] hover:bg-[#e8eef8]"
+                                ? "bg-white hover:bg-paper"
+                                : "bg-[#f7f7f7] hover:bg-paper"
                           }
                         >
-                          <td className="border-r border-[#e0e0e0] px-3 py-2 font-bold text-black">
+                          <td className="border-r border-line px-3 py-2 font-bold text-black">
                             {k.name}
                           </td>
-                          <td className="border-r border-[#e0e0e0] px-3 py-2 font-mono font-semibold text-[#000080]">
+                          <td className="border-r border-line px-3 py-2 font-mono font-semibold text-ink">
                             {k.keyPrefix}••••••••
                           </td>
-                          <td className="border-r border-[#e0e0e0] px-3 py-2 font-mono text-[11px] text-[#404040]">
+                          <td className="border-r border-line px-3 py-2 font-mono text-[13px] text-muted">
                             {formatDate(k.lastUsedAt)}
                           </td>
-                          <td className="border-r border-[#e0e0e0] px-3 py-2 font-mono text-[11px] text-[#404040]">
+                          <td className="border-r border-line px-3 py-2 font-mono text-[13px] text-muted">
                             {formatDate(k.createdAt)}
                           </td>
-                          <td className="border-r border-[#e0e0e0] px-3 py-2">
+                          <td className="border-r border-line px-3 py-2">
                             {revoked ? (
-                              <span className="inline-flex items-center gap-1 border border-[#800000] bg-[#fff0f0] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#990000]">
+                              <span className="inline-flex items-center gap-1 border border-[#800000] bg-[#fff0f0] px-1.5 py-0.5 font-mono text-[12px] font-bold uppercase text-[#990000]">
                                 Revoked
                               </span>
                             ) : (
-                              <span className="inline-flex items-center gap-1 border border-[#006600] bg-[#e6ffe6] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#006600]">
+                              <span className="inline-flex items-center gap-1 border border-[#006600] bg-[#e6ffe6] px-1.5 py-0.5 font-mono text-[12px] font-bold uppercase text-[#006600]">
                                 <ShieldCheck className="h-3 w-3" /> Active
                               </span>
                             )}
                           </td>
                           <td className="px-3 py-2 text-right">
                             {revoked ? (
-                              <span className="font-mono text-[10px] text-[#606060]">
+                              <span className="font-mono text-[12px] text-[#606060]">
                                 {formatDate(k.revokedAt)}
                               </span>
                             ) : (
@@ -449,7 +449,7 @@ export function ApiKeysPanel({
                                 type="button"
                                 disabled={revokingId === k.id}
                                 onClick={() => void handleRevoke(k.id)}
-                                className="win98-btn inline-flex items-center gap-1 rounded-none px-2 py-0.5 text-[11px] font-bold text-[#990000]"
+                                className="sg-btn inline-flex items-center gap-1 px-2 py-0.5 text-[13px] font-bold text-[#990000]"
                               >
                                 {revokingId === k.id ? (
                                   <Loader2 className="h-3 w-3 animate-spin" />

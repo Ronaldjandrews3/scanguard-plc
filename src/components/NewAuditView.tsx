@@ -2,21 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import {
+  ArrowUpRight,
   BookOpen,
   Check,
   Code2,
   Copy,
-  Cpu,
-  FileCheck2,
   FileCode2,
   Files,
   FolderOpen,
-  Layers,
   Loader2,
   Play,
   Settings2,
   ShieldAlert,
-  ShieldCheck,
   Trash2,
   Upload,
   X,
@@ -61,49 +58,40 @@ const SUPPORTED_VENDORS: PlcPlatform[] = [
 interface VendorVisualStyle {
   swatch: string;
   tag: string;
-  bar: string;
 }
 
 const VENDOR_STYLES: Record<PlcPlatform, VendorVisualStyle> = {
   rockwell: {
     swatch: "bg-[#cc0000]",
     tag: "border-[#990000] bg-[#fff0f0] text-[#800000]",
-    bar: "bg-[#cc0000]",
   },
   siemens: {
     swatch: "bg-[#008080]",
     tag: "border-[#006666] bg-[#eef9f9] text-[#005555]",
-    bar: "bg-[#008080]",
   },
   beckhoff: {
     swatch: "bg-[#b85c00]",
     tag: "border-[#994d00] bg-[#fff5eb] text-[#7a3d00]",
-    bar: "bg-[#b85c00]",
   },
   codesys: {
-    swatch: "bg-[#000080]",
-    tag: "border-[#000080] bg-[#eef2ff] text-[#000080]",
-    bar: "bg-[#000080]",
+    swatch: "bg-carbon",
+    tag: "border-ink bg-[#eef2ff] text-ink",
   },
   schneider: {
     swatch: "bg-[#007a33]",
     tag: "border-[#006622] bg-[#edfaef] text-[#005522]",
-    bar: "bg-[#007a33]",
   },
   omron: {
     swatch: "bg-[#0055aa]",
     tag: "border-[#004488] bg-[#edf5ff] text-[#003d7a]",
-    bar: "bg-[#0055aa]",
   },
   mitsubishi: {
     swatch: "bg-[#800080]",
     tag: "border-[#660066] bg-[#faf0fa] text-[#660066]",
-    bar: "bg-[#800080]",
   },
   "generic-iec": {
     swatch: "bg-[#404040]",
-    tag: "border-[#606060] bg-[#efefef] text-[#222222]",
-    bar: "bg-[#404040]",
+    tag: "border-[#606060] bg-surface text-ink",
   },
 };
 
@@ -136,7 +124,7 @@ function getExtensionBadgeStyle(ext: string): { label: string; className: string
   if (lower === ".xml" || lower === ".exp") {
     return {
       label: ext.toUpperCase(),
-      className: "border-[#000080] bg-[#eef2ff] text-[#000080]",
+      className: "border-ink bg-[#eef2ff] text-ink",
     };
   }
   if (lower === ".st" || lower === ".il") {
@@ -147,7 +135,7 @@ function getExtensionBadgeStyle(ext: string): { label: string; className: string
   }
   return {
     label: ext ? ext.toUpperCase() : "TEXT",
-    className: "border-[#808080] bg-[#efefef] text-[#000000]",
+    className: "border-line bg-surface text-ink",
   };
 }
 
@@ -440,195 +428,110 @@ export function NewAuditView({
   const activeVendorMeta = selectedVendorGuide ? PLATFORM_CATALOG[selectedVendorGuide] : null;
   const activeVendorStyle = selectedVendorGuide ? VENDOR_STYLES[selectedVendorGuide] : null;
 
-  const capabilityMetrics = [
-    {
-      icon: Layers,
-      value: "7 PLC Ecosystems",
-      detail: "Rockwell, Siemens, TwinCAT, CODESYS, Schneider, Omron, Mitsubishi",
-    },
-    {
-      icon: ShieldCheck,
-      value: "25+ Static & AI Rules",
-      detail: "Double coils, AFI bypasses, scan watchdogs & IEC 61131-3 checks",
-    },
-    {
-      icon: FileCheck2,
-      value: "White-Label PDF & REST API",
-      detail: "Branded FAT reports, client share portals & CI/CD hooks",
-    },
-  ];
-
   return (
-    <div className="mx-auto max-w-[1320px] space-y-4 p-3 text-[#000000] sm:p-4">
-      {/* Top ScanGuard PLC 98 Banner Window */}
-      <section className="win98-window rounded-none bg-[#c0c0c0]">
-        <div className="win98-titlebar flex items-center justify-between gap-2 px-2 py-1 text-xs">
-          <div className="flex min-w-0 items-center gap-2">
-            <Cpu className="h-3.5 w-3.5 shrink-0 text-[#ffff00]" />
-            <span className="truncate font-bold tracking-tight text-[#ffffff]">
-              ScanGuard Audit Wizard — Multi-Platform PLC Analyzer
-            </span>
-          </div>
-          <span className="shrink-0 border border-[#ffffff]/40 bg-[#000080] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#ffffff]">
-            SCANGUARD PLC 98
-          </span>
-        </div>
-
-        <div className="space-y-3 p-3 sm:p-4">
-          <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-start">
-            {/* Left: Software Title & Concise 1998 Summary */}
-            <div className="max-w-2xl space-y-2">
-              <div className="flex items-start gap-2.5">
-                <div className="win98-raised flex h-10 w-10 shrink-0 items-center justify-center rounded-none bg-[#000080] text-[#ffffff]">
-                  <ShieldCheck className="h-5 w-5 text-[#ffff00]" />
-                </div>
-                <div>
-                  <h1 className="text-base font-bold leading-tight text-[#000000] sm:text-lg">
-                    ScanGuard PLC 98 — Independent Pre-FAT Code Audit Workbench
-                  </h1>
-                  <p className="mt-0.5 text-xs leading-snug text-[#222222]">
-                    Read-only static &amp; AI inspection for system integrators. Detect double
-                    coils, leftover{" "}
-                    <code className="border border-[#808080] bg-[#ffffff] px-1 py-0.5 font-mono text-[11px] font-bold text-[#800000]">
-                      AFI()
-                    </code>{" "}
-                    bypasses, scan-time watchdog loops, unguarded math faults, and IEC 61131-3
-                    gaps <strong className="font-bold text-[#000000]">before FAT/SAT</strong>.
-                  </p>
-                </div>
-              </div>
-
+    <div className="sg-start mx-auto max-w-[1320px] space-y-5">
+      <section>
+        <div className="sg-intro">
+          <div>
+            <div className="sg-label sg-kicker">Read-only analysis</div>
+            <h1>New PLC audit<span>.</span></h1>
+            <p>
+              Check exported logic for duplicate coils, test bypasses and unguarded
+              calculations before factory or site acceptance testing.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
               <a href="/compare" target="_blank" rel="noopener noreferrer"
-                className="win98-btn-primary inline-flex items-center gap-2 px-3 py-2 text-sm">
-                <Play className="h-4 w-4 text-[#000080]" />
-                Compare two Siemens revisions (demo in new tab)
+                className="sg-btn-primary inline-flex items-center gap-2 px-3 py-2.5 text-sm">
+                Compare two Siemens revisions
+                <ArrowUpRight size={16} />
               </a>
-
-              {/* Compact Recessed 3-Cell Capabilities Strip */}
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                {capabilityMetrics.map((metric) => {
-                  const Icon = metric.icon;
-                  return (
-                    <div
-                      key={metric.value}
-                      className="win98-sunken-gray flex items-start gap-2 rounded-none bg-[#c0c0c0] px-2.5 py-1.5"
-                    >
-                      <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#000080]" />
-                      <div className="min-w-0">
-                        <div className="text-[11px] font-bold leading-tight text-[#000000]">
-                          {metric.value}
-                        </div>
-                        <div className="mt-0.5 text-[10px] leading-tight text-[#333333]">
-                          {metric.detail}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <a href="/portal/demo" target="_blank" rel="noopener noreferrer"
+                className="sg-btn inline-flex items-center gap-2 px-3 py-2.5 text-sm">
+                Preview client report
+                <ArrowUpRight size={16} />
+              </a>
             </div>
-
-            {/* Right: Recessed AI Engine Telemetry Box */}
-            <div className="win98-sunken-gray flex flex-col gap-2 rounded-none bg-[#c0c0c0] p-2.5 lg:min-w-[275px]">
-              <div className="flex items-center justify-between gap-2 border-b border-[#808080] pb-1.5">
-                <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#000000]">
-                  AI Engine Mode
-                </span>
-                <button
-                  type="button"
-                  onClick={onOpenSettings}
-                  className="win98-btn inline-flex items-center gap-1 rounded-none px-2 py-0.5 text-[11px] font-bold text-[#000000]"
-                >
-                  <Settings2 className="h-3 w-3 text-[#000080]" /> Configure...
-                </button>
-              </div>
-              <div className="flex items-center gap-2">
-                <span
-                  aria-hidden="true"
-                  className={`inline-block h-2.5 w-2.5 shrink-0 rounded-none border border-[#000000] ${
-                    !aiConfig.enabled
-                      ? "bg-[#008000]"
-                      : hasLiveAiCredentials
-                        ? "bg-[#00a000]"
-                        : "bg-[#cc8800]"
-                  }`}
-                />
-                <span className="text-xs font-bold text-[#000000]">
-                  {!aiConfig.enabled
-                    ? "Air-Gapped Static Only"
-                    : hasLiveAiCredentials
-                      ? `Live API • ${AI_PROVIDER_CATALOG[aiConfig.provider].shortLabel}`
-                      : "AI Preview Mode (No Key Yet)"}
-                </span>
-              </div>
-              <div className="win98-sunken truncate rounded-none bg-[#ffffff] px-2 py-1 font-mono text-[11px] text-[#000000]">
-                {aiConfig.enabled ? aiConfig.model : "Zero external network calls"}
-              </div>
-            </div>
+            <a href="#samples" className="mt-4 inline-block text-sm font-bold underline underline-offset-4 lg:hidden">
+              Jump to sample projects
+            </a>
           </div>
-
-          {/* 7 Supported PLC Ecosystems Bar + Yellow Tooltip / Raised Export Guide Panel */}
-          <div className="border-t border-[#808080] pt-2.5 shadow-[inset_0_1px_0_#ffffff]">
+          <section className="sg-engine">
+            <div className="flex items-center justify-between gap-2">
+              <span className="sg-label">Analysis mode</span>
+              <button type="button" onClick={onOpenSettings}>
+                <Settings2 size={14} /> Configure
+              </button>
+            </div>
+            <div className="mt-3 flex items-center gap-2 font-bold">
+              <span
+                aria-hidden="true"
+                className={`size-2 shrink-0 ${
+                  !aiConfig.enabled || hasLiveAiCredentials ? "bg-[#7cdda4]" : "bg-[#ffb559]"
+                }`}
+              />
+              {!aiConfig.enabled
+                ? "Static only"
+                : hasLiveAiCredentials
+                  ? `Live API · ${AI_PROVIDER_CATALOG[aiConfig.provider].shortLabel}`
+                  : "AI preview · No key"}
+            </div>
+            <div className="mt-1 truncate font-mono text-xs text-[#d4d6ce]">
+              {aiConfig.enabled ? aiConfig.model : "No AI requests"}
+            </div>
+            <div className="mt-4 flex flex-wrap justify-between gap-2 border-t border-[#525650] pt-3 font-mono text-xs">
+              <span>25 static rules</span>
+              <span>7 PLC vendors</span>
+            </div>
+          </section>
+        </div>
+        <div className="sg-guides">
+          <div>
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#000000]">
-                <BookOpen className="h-3.5 w-3.5 text-[#000080]" />
-                Supported PLC Ecosystems (Export Guides):
+              <span className="sg-label mr-1 inline-flex items-center gap-1">
+                <BookOpen size={14} /> Export guides
               </span>
               {SUPPORTED_VENDORS.map((p) => {
                 const isSelected = selectedVendorGuide === p;
-                const style = VENDOR_STYLES[p];
                 return (
                   <button
                     key={p}
                     type="button"
                     aria-expanded={isSelected}
                     onClick={() => setSelectedVendorGuide((curr) => (curr === p ? null : p))}
-                    className={`rounded-none px-2 py-1 text-[11px] inline-flex items-center gap-1.5 ${
+                    className={`px-2 py-1 text-xs inline-flex items-center gap-1.5 ${
                       isSelected
-                        ? "win98-sunken !bg-[#000080] !text-[#ffffff] font-bold"
-                        : "win98-btn font-medium text-[#000000]"
+                        ? "sg-sheet !bg-carbon !text-white font-bold"
+                        : "sg-btn font-medium text-ink"
                     }`}
                   >
-                    <span
-                      className={`h-2 w-2 shrink-0 rounded-none border ${
-                        isSelected ? "border-[#ffffff]" : "border-[#000000]"
-                      } ${style.swatch}`}
-                    />
                     <span>{PLATFORM_CATALOG[p].label}</span>
-                    <span
-                      className={`font-mono text-[10px] ${
-                        isSelected ? "text-[#ffff99]" : "text-[#404040]"
-                      }`}
-                    >
-                      {PLATFORM_CATALOG[p].extensions.slice(0, 2).join(" ")}
-                    </span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Classic Yellow Win98 Tooltip / Export Instructions Callout */}
+            {/* Export Instructions Callout */}
             {selectedVendorGuide && activeVendorMeta && activeVendorStyle ? (
               <div
                 role="region"
                 aria-label={`${activeVendorMeta.label} IDE Export Instructions`}
-                className="win98-tooltip mt-2.5 rounded-none bg-[#ffffe1] p-3 text-[#000000]"
+                className="sg-notice mt-2.5 bg-tint p-3 text-ink"
               >
                 <div className="flex flex-wrap items-start justify-between gap-2 border-b border-[#c0b880] pb-2">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <span
-                        className={`inline-flex items-center gap-1 rounded-none border px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase ${activeVendorStyle.tag}`}
+                        className={`inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[12px] font-bold uppercase ${activeVendorStyle.tag}`}
                       >
                         <span
-                          className={`h-1.5 w-1.5 rounded-none ${activeVendorStyle.swatch}`}
+                          className={`h-1.5 w-1.5 ${activeVendorStyle.swatch}`}
                         />
                         Export Instructions
                       </span>
-                      <h3 className="text-xs font-bold text-[#000000]">
+                      <h3 className="text-xs font-bold text-ink">
                         {activeVendorMeta.label}
                       </h3>
-                      <span className="text-[11px] text-[#404040]">
+                      <span className="text-[13px] text-muted">
                         — {activeVendorMeta.vendor} ({activeVendorMeta.ide})
                       </span>
                     </div>
@@ -638,7 +541,7 @@ export function NewAuditView({
                     <button
                       type="button"
                       onClick={() => void handleCopyVendorGuide(selectedVendorGuide)}
-                      className="win98-btn inline-flex items-center gap-1 rounded-none px-2.5 py-1 text-[11px] font-bold text-[#000000]"
+                      className="sg-btn inline-flex items-center gap-1 px-2.5 py-1 text-[13px] font-bold text-ink"
                     >
                       {copiedGuideVendor === selectedVendorGuide ? (
                         <>
@@ -646,7 +549,7 @@ export function NewAuditView({
                         </>
                       ) : (
                         <>
-                          <Copy className="h-3 w-3 text-[#000080]" /> Copy Instructions
+                          <Copy className="h-3 w-3 text-ink" /> Copy Instructions
                         </>
                       )}
                     </button>
@@ -655,8 +558,8 @@ export function NewAuditView({
                       onClick={() => setPlatform(selectedVendorGuide)}
                       className={
                         platform === selectedVendorGuide
-                          ? "win98-btn-primary rounded-none px-2.5 py-1 text-[11px] font-bold text-[#006400]"
-                          : "win98-btn rounded-none px-2.5 py-1 text-[11px] font-bold text-[#000000]"
+                          ? "sg-btn-primary px-2.5 py-1 text-[13px] font-bold text-[#006400]"
+                          : "sg-btn px-2.5 py-1 text-[13px] font-bold text-ink"
                       }
                     >
                       {platform === selectedVendorGuide ? "Platform Selected ✓" : "Use Platform"}
@@ -666,36 +569,36 @@ export function NewAuditView({
                       aria-label="Close export instructions"
                       title="Close (Esc)"
                       onClick={() => setSelectedVendorGuide(null)}
-                      className="win98-btn inline-flex items-center justify-center rounded-none px-1.5 py-1 text-[11px] font-bold text-[#000000]"
+                      className="sg-btn inline-flex items-center justify-center px-1.5 py-1 text-[13px] font-bold text-ink"
                     >
                       <X className="h-3 w-3" />
                     </button>
                   </div>
                 </div>
 
-                <div className="mt-2 bg-[#ffffff] border border-[#808080] px-2.5 py-2 text-xs leading-relaxed text-[#000000]">
-                  <span className="mr-1.5 font-mono text-[10px] font-bold uppercase text-[#000080]">
+                <div className="mt-2 bg-white border border-line px-2.5 py-2 text-xs leading-relaxed text-ink">
+                  <span className="mr-1.5 font-mono text-[12px] font-bold uppercase text-ink">
                     Offline Export Steps:
                   </span>
                   {activeVendorMeta.exportHint}
                 </div>
 
-                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[13px]">
                   <div className="flex flex-wrap items-center gap-1">
-                    <span className="font-bold text-[#333333]">Accepted Extensions:</span>
+                    <span className="font-bold text-muted">Accepted Extensions:</span>
                     {activeVendorMeta.extensions.map((ext) => {
                       const extStyle = getExtensionBadgeStyle(ext);
                       return (
                         <span
                           key={ext}
-                          className={`rounded-none border px-1.5 py-0.5 font-mono text-[10px] font-bold ${extStyle.className}`}
+                          className={`border px-1.5 py-0.5 font-mono text-[12px] font-bold ${extStyle.className}`}
                         >
                           {ext}
                         </span>
                       );
                     })}
                   </div>
-                  <span className="font-mono text-[10px] text-[#404040]">
+                  <span className="font-mono text-[12px] text-muted">
                     100% Read-Only Offline Analysis • Press ESC to dismiss
                   </span>
                 </div>
@@ -709,35 +612,35 @@ export function NewAuditView({
       {errorMessage ? (
         <div
           role="alert"
-          className="win98-window rounded-none bg-[#c0c0c0]"
+          className="sg-window bg-paper"
         >
-          <div className="flex items-center gap-2 bg-[#800000] px-2 py-1 text-xs font-bold text-[#ffffff]">
-            <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-[#ffff00]" />
+          <div className="flex items-center gap-2 bg-[#800000] px-2 py-1 text-xs font-bold text-white">
+            <ShieldAlert className="h-3.5 w-3.5 shrink-0 text-[#ff8955]" />
             Audit Execution Error
           </div>
           <div className="flex items-start gap-3 p-3">
-            <div className="win98-sunken flex h-8 w-8 shrink-0 items-center justify-center rounded-none bg-[#fff0f0] text-[#cc0000]">
+            <div className="sg-sheet flex h-8 w-8 shrink-0 items-center justify-center bg-[#fff0f0] text-[#cc0000]">
               <ShieldAlert className="h-5 w-5" />
             </div>
-            <p className="text-xs leading-relaxed text-[#000000]">{errorMessage}</p>
+            <p className="text-xs leading-relaxed text-ink">{errorMessage}</p>
           </div>
         </div>
       ) : null}
 
       {/* Main Split: Left Wizard Form + Right Sample Integrator Projects Explorer */}
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+      <div className="sg-panels grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left Pane: 2 Etched GroupBoxes + Default Submit Button */}
         <form
           onSubmit={handleSubmit}
-          className="win98-raised space-y-4 rounded-none bg-[#c0c0c0] p-3.5 lg:col-span-7"
+          className="sg-panel space-y-4 bg-paper p-3.5 lg:col-span-7"
         >
           {/* GroupBox 1: Select PLC Project Export */}
-          <fieldset className="win98-groupbox rounded-none p-3">
-            <legend className="px-1.5 text-xs font-bold text-[#000000]">
-              1. Select PLC Project Export
+          <fieldset className="sg-group p-3">
+            <legend className="px-1.5 text-xs font-bold text-ink">
+              1. Select PLC project export
             </legend>
 
-            {/* Classic Win98 Property Sheet Tabs (File Upload / Paste Code) */}
+            {/* Studio Property Sheet Tabs (File Upload / Paste Code) */}
             <div className="mt-1">
               <div
                 role="tablist"
@@ -749,11 +652,11 @@ export function NewAuditView({
                   role="tab"
                   aria-selected={inputMode === "upload"}
                   onClick={() => setInputMode("upload")}
-                  className={`inline-flex items-center gap-1.5 rounded-none text-xs text-[#000000] ${
-                    inputMode === "upload" ? "win98-tab-active" : "win98-tab"
+                  className={`inline-flex items-center gap-1.5 text-xs text-ink ${
+                    inputMode === "upload" ? "sg-tab-active" : "sg-tab"
                   }`}
                 >
-                  <Upload className="h-3.5 w-3.5 text-[#000080]" />
+                  <Upload className="h-3.5 w-3.5 text-ink" />
                   File Upload
                 </button>
                 <button
@@ -761,17 +664,17 @@ export function NewAuditView({
                   role="tab"
                   aria-selected={inputMode === "paste"}
                   onClick={() => setInputMode("paste")}
-                  className={`inline-flex items-center gap-1.5 rounded-none text-xs text-[#000000] ${
-                    inputMode === "paste" ? "win98-tab-active" : "win98-tab"
+                  className={`inline-flex items-center gap-1.5 text-xs text-ink ${
+                    inputMode === "paste" ? "sg-tab-active" : "sg-tab"
                   }`}
                 >
-                  <Code2 className="h-3.5 w-3.5 text-[#000080]" />
+                  <Code2 className="h-3.5 w-3.5 text-ink" />
                   Paste Code
                 </button>
               </div>
 
               {/* Raised Tab Body */}
-              <div className="win98-raised rounded-none bg-[#c0c0c0] p-3">
+              <div className="sg-panel bg-paper p-3">
                 {inputMode === "upload" ? (
                   <div className="space-y-3">
                     {/* Sunken White Multi-File Batch Dropzone */}
@@ -782,13 +685,22 @@ export function NewAuditView({
                       }}
                       onDragLeave={() => setDragActive(false)}
                       onDrop={handleDrop}
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Browse PLC export files"
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          fileInputRef.current?.click();
+                        }
+                      }}
                       onClick={() => fileInputRef.current?.click()}
-                      className={`win98-sunken cursor-pointer rounded-none p-4 text-center transition-colors ${
+                      className={`sg-sheet cursor-pointer text-center transition-colors ${
                         dragActive
-                          ? "!bg-[#eef4ff]"
+                          ? "!bg-paper"
                           : loadedFiles.length > 0
                             ? "!bg-[#f6fff6]"
-                            : "bg-[#ffffff] hover:bg-[#f8faff]"
+                            : "bg-white hover:bg-[#f8faff]"
                       }`}
                     >
                       <input
@@ -806,15 +718,15 @@ export function NewAuditView({
                       />
 
                       <div
-                        className={`border border-dashed px-4 py-4 ${
+                        className={`p-5 ${
                           dragActive
-                            ? "border-[#000080] bg-[#e0ecff]"
+                            ? "bg-tint"
                             : loadedFiles.length > 0
-                              ? "border-[#008000]"
-                              : "border-[#808080]"
+                              ? "bg-[#f6fff6]"
+                              : ""
                         }`}
                       >
-                        <div className="mx-auto flex h-9 w-9 items-center justify-center border border-[#808080] bg-[#c0c0c0] text-[#000080]">
+                        <div className="mx-auto flex h-9 w-9 items-center justify-center border border-line bg-paper text-ink">
                           {loadedFiles.length > 1 ? (
                             <Files className="h-5 w-5" />
                           ) : (
@@ -829,8 +741,8 @@ export function NewAuditView({
                                 ? loadedFiles[0].name
                                 : `${loadedFiles.length} PLC files staged for batch audit`}
                             </p>
-                            <p className="mt-1 text-[11px] text-[#333333]">
-                              <span className="font-mono font-bold text-[#000000]">
+                            <p className="mt-1 text-[13px] text-muted">
+                              <span className="font-mono font-bold text-ink">
                                 {formatFileSize(totalBatchBytes)}
                               </span>{" "}
                               total — click or drop additional{" "}
@@ -840,21 +752,20 @@ export function NewAuditView({
                           </>
                         ) : (
                           <>
-                            <p className="mt-2 text-xs font-bold text-[#000000]">
+                            <p className="mt-2 text-xs font-bold text-ink">
                               {dragActive
                                 ? "Release mouse button to stage PLC project files"
-                                : "Drop PLC export files here, or click to browse disk"}
+                                : "Drop PLC export files here"}
                             </p>
-                            <p className="mt-1 text-[11px] text-[#404040]">
-                              Multi-file batch supported — select an entire folder of blocks to
-                              merge &amp; inspect in one pass.
+                            <p className="mt-1 text-[13px] text-muted">
+                              Choose one file or select several blocks to inspect together.
                             </p>
                             <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1">
                               {[".L5X", ".L5K", ".SCL", ".TcPOU", ".XML", ".ST", ".XEF"].map(
                                 (ext) => (
                                   <span
                                     key={ext}
-                                    className="border border-[#808080] bg-[#efefef] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#000000]"
+                                    className="border border-line bg-surface px-1.5 py-0.5 font-mono text-[12px] font-bold text-ink"
                                   >
                                     {ext}
                                   </span>
@@ -865,9 +776,9 @@ export function NewAuditView({
                         )}
 
                         <div className="mt-3">
-                          <span className="win98-btn inline-flex items-center gap-1.5 rounded-none px-3 py-1 text-[11px] font-bold text-[#000000]">
+                          <span className="sg-btn inline-flex items-center gap-1.5 px-3 py-1 text-[13px] font-bold text-ink">
                             <FolderOpen className="h-3.5 w-3.5 text-[#996600]" />
-                            Browse Files...
+                            Browse files
                           </span>
                         </div>
                       </div>
@@ -877,13 +788,13 @@ export function NewAuditView({
                     {loadedFiles.length > 0 ? (
                       <div className="space-y-1.5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2 text-[11px]">
-                            <span className="border border-[#006400] bg-[#edfaef] px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-[#006400]">
+                          <div className="flex items-center gap-2 text-[13px]">
+                            <span className="border border-[#006400] bg-[#edfaef] px-1.5 py-0.5 font-mono text-[12px] font-bold uppercase text-[#006400]">
                               {loadedFiles.length === 1
                                 ? "Single File"
                                 : `Batch (${loadedFiles.length} Files)`}
                             </span>
-                            <span className="font-mono text-[11px] tabular-nums text-[#333333]">
+                            <span className="font-mono text-[13px] tabular-nums text-muted">
                               Payload: {formatFileSize(sourceCode.length)}
                             </span>
                           </div>
@@ -891,37 +802,37 @@ export function NewAuditView({
                             <button
                               type="button"
                               onClick={() => fileInputRef.current?.click()}
-                              className="win98-btn rounded-none px-2 py-0.5 text-[11px] font-bold text-[#000000]"
+                              className="sg-btn px-2 py-0.5 text-[13px] font-bold text-ink"
                             >
                               + Add Files...
                             </button>
                             <button
                               type="button"
                               onClick={handleClearFiles}
-                              className="win98-btn inline-flex items-center gap-1 rounded-none px-2 py-0.5 text-[11px] text-[#800000]"
+                              className="sg-btn inline-flex items-center gap-1 px-2 py-0.5 text-[13px] text-[#800000]"
                             >
                               <Trash2 className="h-3 w-3" /> Clear
                             </button>
                           </div>
                         </div>
 
-                        <div className="win98-sunken max-h-44 overflow-y-auto rounded-none bg-[#ffffff]">
-                          <table className="w-full border-collapse text-left text-[11px]">
+                        <div className="sg-sheet max-h-44 overflow-y-auto bg-white">
+                          <table className="w-full border-collapse text-left text-[13px]">
                             <thead>
-                              <tr className="sticky top-0 bg-[#c0c0c0] text-[#000000]">
-                                <th className="w-8 border-b border-r border-[#808080] px-2 py-1 font-bold shadow-[inset_1px_1px_0_#ffffff]">
+                              <tr className="sticky top-0 bg-paper text-ink">
+                                <th className="w-8 border-b border-r border-line px-2 py-1 font-bold">
                                   #
                                 </th>
-                                <th className="border-b border-r border-[#808080] px-2 py-1 font-bold shadow-[inset_1px_1px_0_#ffffff]">
+                                <th className="border-b border-r border-line px-2 py-1 font-bold">
                                   File Name
                                 </th>
-                                <th className="w-16 border-b border-r border-[#808080] px-2 py-1 font-bold shadow-[inset_1px_1px_0_#ffffff]">
+                                <th className="w-16 border-b border-r border-line px-2 py-1 font-bold">
                                   Type
                                 </th>
-                                <th className="w-16 border-b border-r border-[#808080] px-2 py-1 text-right font-bold shadow-[inset_1px_1px_0_#ffffff]">
+                                <th className="w-16 border-b border-r border-line px-2 py-1 text-right font-bold">
                                   Size
                                 </th>
-                                <th className="w-20 border-b border-[#808080] px-2 py-1 text-right font-bold shadow-[inset_1px_1px_0_#ffffff]">
+                                <th className="w-20 border-b border-line px-2 py-1 text-right font-bold">
                                   Action
                                 </th>
                               </tr>
@@ -933,14 +844,14 @@ export function NewAuditView({
                                 return (
                                   <tr
                                     key={file.id}
-                                    className="border-b border-[#dfdfdf] bg-[#ffffff] hover:bg-[#eef4ff]"
+                                    className="border-b border-[#dfdfdf] bg-white hover:bg-paper"
                                   >
-                                    <td className="px-2 py-1 font-mono text-[10px] tabular-nums text-[#404040]">
+                                    <td className="px-2 py-1 font-mono text-[12px] tabular-nums text-muted">
                                       {String(idx + 1).padStart(2, "0")}
                                     </td>
-                                    <td className="max-w-[200px] truncate px-2 py-1 font-mono font-bold text-[#000000]">
+                                    <td className="max-w-[200px] truncate px-2 py-1 font-mono font-bold text-ink">
                                       <span className="inline-flex items-center gap-1.5">
-                                        <FileCode2 className="h-3.5 w-3.5 shrink-0 text-[#000080]" />
+                                        <FileCode2 className="h-3.5 w-3.5 shrink-0 text-ink" />
                                         <span className="truncate" title={file.name}>
                                           {file.name}
                                         </span>
@@ -948,12 +859,12 @@ export function NewAuditView({
                                     </td>
                                     <td className="px-2 py-1">
                                       <span
-                                        className={`inline-block rounded-none border px-1 py-0.5 font-mono text-[9px] font-bold ${extBadge.className}`}
+                                        className={`inline-block border px-1 py-0.5 font-mono text-[11px] font-bold ${extBadge.className}`}
                                       >
                                         {extBadge.label}
                                       </span>
                                     </td>
-                                    <td className="px-2 py-1 text-right font-mono text-[10px] tabular-nums text-[#333333]">
+                                    <td className="px-2 py-1 text-right font-mono text-[12px] tabular-nums text-muted">
                                       {formatFileSize(file.sizeBytes)}
                                     </td>
                                     <td className="px-2 py-1 text-right">
@@ -961,7 +872,7 @@ export function NewAuditView({
                                         type="button"
                                         aria-label={`Remove ${file.name}`}
                                         onClick={() => handleRemoveFile(file.id)}
-                                        className="win98-btn rounded-none px-1.5 py-0.5 text-[10px] font-bold text-[#800000]"
+                                        className="sg-btn px-1.5 py-0.5 text-[12px] font-bold text-[#800000]"
                                       >
                                         Remove
                                       </button>
@@ -974,9 +885,9 @@ export function NewAuditView({
                         </div>
 
                         {loadedFiles.length > 1 ? (
-                          <div className="win98-tooltip rounded-none px-2 py-1 font-mono text-[10px] text-[#000000]">
+                          <div className="sg-notice px-2 py-1 font-mono text-[12px] text-ink">
                             Batch output target:{" "}
-                            <strong className="font-bold text-[#000080]">{fileName}</strong>{" "}
+                            <strong className="font-bold text-ink">{fileName}</strong>{" "}
                             (merged with file-boundary headers).
                           </div>
                         ) : null}
@@ -988,7 +899,7 @@ export function NewAuditView({
                     <div>
                       <label
                         htmlFor="paste-filename"
-                        className="mb-1 block text-[11px] font-bold text-[#000000]"
+                        className="mb-1 block text-[13px] font-bold text-ink"
                       >
                         Source File Name:
                       </label>
@@ -998,13 +909,13 @@ export function NewAuditView({
                         value={fileName}
                         onChange={(e) => setFileName(e.target.value)}
                         placeholder="e.g., MainConveyor.L5X or FB_Mixer.scl"
-                        className="win98-input w-full rounded-none px-2 py-1.5 font-mono text-xs text-[#000000]"
+                        className="sg-input w-full px-2 py-1.5 font-mono text-xs text-ink"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="paste-source"
-                        className="mb-1 block text-[11px] font-bold text-[#000000]"
+                        className="mb-1 block text-[13px] font-bold text-ink"
                       >
                         PLC Source Code (L5X / L5K / SCL / TcPOU / Structured Text):
                       </label>
@@ -1014,7 +925,7 @@ export function NewAuditView({
                         value={sourceCode}
                         onChange={(e) => setSourceCode(e.target.value)}
                         placeholder="Paste Studio 5000 L5X/L5K, Siemens SCL, TwinCAT TcPOU, or IEC 61131-3 Structured Text here..."
-                        className="win98-input w-full rounded-none px-2 py-1.5 font-mono text-xs leading-relaxed text-[#000000]"
+                        className="sg-input w-full px-2 py-1.5 font-mono text-xs leading-relaxed text-ink"
                       />
                     </div>
                   </div>
@@ -1024,16 +935,16 @@ export function NewAuditView({
           </fieldset>
 
           {/* GroupBox 2: Integrator & Job Metadata */}
-          <fieldset className="win98-groupbox rounded-none p-3">
-            <legend className="px-1.5 text-xs font-bold text-[#000000]">
-              2. Integrator &amp; Job Metadata
+          <fieldset className="sg-group p-3">
+            <legend className="px-1.5 text-xs font-bold text-ink">
+              2. Project details
             </legend>
 
             <div className="mt-1 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <label
                   htmlFor="meta-integrator"
-                  className="mb-1 block text-[11px] font-bold text-[#000000]"
+                  className="mb-1 block text-[13px] font-bold text-ink"
                 >
                   System Integrator (Client):
                 </label>
@@ -1042,13 +953,13 @@ export function NewAuditView({
                   type="text"
                   value={integratorName}
                   onChange={(e) => setIntegratorName(e.target.value)}
-                  className="win98-input w-full rounded-none px-2 py-1.5 text-xs text-[#000000]"
+                  className="sg-input w-full px-2 py-1.5 text-xs text-ink"
                 />
               </div>
               <div>
                 <label
                   htmlFor="meta-plant"
-                  className="mb-1 block text-[11px] font-bold text-[#000000]"
+                  className="mb-1 block text-[13px] font-bold text-ink"
                 >
                   End-User Plant / Facility:
                 </label>
@@ -1057,13 +968,13 @@ export function NewAuditView({
                   type="text"
                   value={clientName}
                   onChange={(e) => setClientName(e.target.value)}
-                  className="win98-input w-full rounded-none px-2 py-1.5 text-xs text-[#000000]"
+                  className="sg-input w-full px-2 py-1.5 text-xs text-ink"
                 />
               </div>
               <div>
                 <label
                   htmlFor="meta-machine"
-                  className="mb-1 block text-[11px] font-bold text-[#000000]"
+                  className="mb-1 block text-[13px] font-bold text-ink"
                 >
                   Machine / Process Cell:
                 </label>
@@ -1072,13 +983,13 @@ export function NewAuditView({
                   type="text"
                   value={machineType}
                   onChange={(e) => setMachineType(e.target.value)}
-                  className="win98-input w-full rounded-none px-2 py-1.5 text-xs text-[#000000]"
+                  className="sg-input w-full px-2 py-1.5 text-xs text-ink"
                 />
               </div>
               <div>
                 <label
                   htmlFor="meta-jobcode"
-                  className="mb-1 block text-[11px] font-bold text-[#000000]"
+                  className="mb-1 block text-[13px] font-bold text-ink"
                 >
                   Project / Job Number:
                 </label>
@@ -1087,13 +998,13 @@ export function NewAuditView({
                   type="text"
                   value={projectCode}
                   onChange={(e) => setProjectCode(e.target.value)}
-                  className="win98-input w-full rounded-none px-2 py-1.5 font-mono text-xs text-[#000000]"
+                  className="sg-input w-full px-2 py-1.5 font-mono text-xs text-ink"
                 />
               </div>
               <div>
                 <label
                   htmlFor="meta-platform"
-                  className="mb-1 block text-[11px] font-bold text-[#000000]"
+                  className="mb-1 block text-[13px] font-bold text-ink"
                 >
                   PLC Platform:
                 </label>
@@ -1101,7 +1012,7 @@ export function NewAuditView({
                   id="meta-platform"
                   value={platform}
                   onChange={(e) => setPlatform(e.target.value as PlcPlatform | "auto")}
-                  className="win98-input w-full rounded-none px-2 py-1.5 text-xs text-[#000000]"
+                  className="sg-input w-full px-2 py-1.5 text-xs text-ink"
                 >
                   <option value="auto">Auto-Detect Platform (Recommended)</option>
                   {(Object.keys(PLATFORM_CATALOG) as PlcPlatform[]).map((p) => (
@@ -1114,7 +1025,7 @@ export function NewAuditView({
               <div>
                 <label
                   htmlFor="meta-stage"
-                  className="mb-1 block text-[11px] font-bold text-[#000000]"
+                  className="mb-1 block text-[13px] font-bold text-ink"
                 >
                   Commissioning Stage:
                 </label>
@@ -1122,7 +1033,7 @@ export function NewAuditView({
                   id="meta-stage"
                   value={auditStage}
                   onChange={(e) => setAuditStage(e.target.value as AuditStage)}
-                  className="win98-input w-full rounded-none px-2 py-1.5 text-xs text-[#000000]"
+                  className="sg-input w-full px-2 py-1.5 text-xs text-ink"
                 >
                   <option value="pre-fat">Pre-FAT (Shop Floor Gate)</option>
                   <option value="pre-sat">Pre-SAT (Site Commissioning)</option>
@@ -1135,12 +1046,12 @@ export function NewAuditView({
           </fieldset>
 
           {/* Wizard Footer & Bold Default Primary Action */}
-          <div className="flex flex-col items-stretch justify-between gap-2.5 border-t border-[#808080] pt-3 shadow-[inset_0_1px_0_#ffffff] sm:flex-row sm:items-center">
-            <div className="win98-sunken-gray rounded-none px-2.5 py-1.5 text-[11px] text-[#222222]">
+          <div className="flex flex-col items-stretch justify-between gap-2.5 border-t border-line pt-3 sm:flex-row sm:items-center">
+            <div className="sg-inset px-2.5 py-1.5 text-[13px] text-ink">
               {sourceCode.trim() ? (
                 <span>
                   Ready to analyze{" "}
-                  <strong className="font-mono text-[#000080]">
+                  <strong className="font-mono text-ink">
                     {fileName || "Uploaded_PLC_Logic.st"}
                   </strong>
                 </span>
@@ -1151,39 +1062,38 @@ export function NewAuditView({
             <button
               type="submit"
               disabled={isRunning || !sourceCode.trim()}
-              className="win98-btn-primary inline-flex items-center justify-center gap-2 rounded-none px-5 py-2 text-xs font-bold text-[#000000]"
+              className="sg-btn-primary inline-flex items-center justify-center gap-2 px-5 py-2 text-xs font-bold text-ink"
             >
               {isRunning && !runningSampleId ? (
                 <>
-                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#000080]" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-ink" />
                   Running Static + AI Audit...
                 </>
               ) : (
                 <>
-                  <Play className="h-3.5 w-3.5 fill-[#000080] text-[#000080]" />
+                  <Play className="h-3.5 w-3.5 fill-ink text-ink" />
                   {loadedFiles.length > 1
-                    ? `Run Batch PLC Audit (${loadedFiles.length} Files) >>`
-                    : "Run Full PLC Audit >>"}
+                    ? `Run Batch PLC Audit (${loadedFiles.length} Files)`
+                    : "Run Full PLC Audit"}
                 </>
               )}
             </button>
           </div>
         </form>
 
-        {/* Right Pane: Classic Win98 Explorer GroupBox — Sample Integrator Projects */}
-        <div className="win98-raised flex flex-col justify-between gap-3 rounded-none bg-[#c0c0c0] p-3.5 lg:col-span-5">
-          <fieldset className="win98-groupbox flex flex-1 flex-col rounded-none p-3">
-            <legend className="px-1.5 text-xs font-bold text-[#000000]">
-              Sample Integrator Projects ({SAMPLE_PLC_PROJECTS.length} Vendors)
+        {/* Right Pane: Studio Explorer GroupBox — Sample Integrator Projects */}
+        <div id="samples" className="sg-panel flex flex-col justify-between gap-3 bg-paper p-3.5 lg:col-span-5">
+          <fieldset className="sg-group flex flex-1 flex-col p-3">
+            <legend className="px-1.5 text-xs font-bold text-ink">
+              Sample projects ({SAMPLE_PLC_PROJECTS.length})
             </legend>
 
-            <p className="mb-2.5 text-[11px] leading-snug text-[#333333]">
-              Launch realistic multi-vendor PLC exports in one click to inspect static rules,
-              AI findings, and white-label PDF deliverables.
+            <p className="mb-2.5 text-[13px] leading-snug text-muted">
+              Run a sample to inspect findings and preview the client PDF.
             </p>
 
-            {/* Sunken White Explorer List of 6 Vendor Samples */}
-            <div className="win98-sunken flex-1 divide-y divide-[#d4d4d4] rounded-none bg-[#ffffff]">
+            {/* Vendor samples */}
+            <div className="sg-sheet flex-1 divide-y divide-line bg-white">
               {SAMPLE_PLC_PROJECTS.map((sample) => {
                 const vStyle = VENDOR_STYLES[sample.platform];
                 const sampleExt = getFileExtension(sample.fileName);
@@ -1192,33 +1102,29 @@ export function NewAuditView({
                 return (
                   <div
                     key={sample.id}
-                    className="relative p-2.5 pl-3 transition-colors hover:bg-[#eef4ff]"
+                    className="sg-sample relative p-3 transition-colors hover:bg-paper"
                   >
-                    <span
-                      aria-hidden="true"
-                      className={`absolute inset-y-0 left-0 w-1 ${vStyle.bar}`}
-                    />
 
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1">
                           <span
-                            className={`inline-flex items-center gap-1 rounded-none border px-1.5 py-0.5 font-mono text-[10px] font-bold ${vStyle.tag}`}
+                            className="inline-flex items-center gap-1.5 font-mono text-[11px] font-bold text-ink"
                           >
-                            <span className={`h-1.5 w-1.5 rounded-none ${vStyle.swatch}`} />
+                            <span className={`h-1.5 w-1.5 ${vStyle.swatch}`} />
                             {PLATFORM_CATALOG[sample.platform].label}
                           </span>
-                          <span className="border border-[#808080] bg-[#efefef] px-1 py-0.5 font-mono text-[9px] font-bold uppercase text-[#222222]">
+                          <span className="border border-line bg-surface px-1 py-0.5 font-mono text-[11px] font-bold uppercase text-ink">
                             {sample.auditStage}
                           </span>
                           {sampleExt ? (
-                            <span className="font-mono text-[10px] font-bold text-[#404040]">
+                            <span className="font-mono text-[12px] font-bold text-muted">
                               {sampleExt}
                             </span>
                           ) : null}
                         </div>
 
-                        <h3 className="mt-1 text-xs font-bold leading-snug text-[#000000]">
+                        <h3 className="mt-1 text-xs font-bold leading-snug text-ink">
                           {sample.title}
                         </h3>
                       </div>
@@ -1227,24 +1133,24 @@ export function NewAuditView({
                         type="button"
                         disabled={isRunning}
                         onClick={() => handleRunSample(sample)}
-                        className="win98-btn inline-flex shrink-0 items-center gap-1 rounded-none px-2.5 py-1 text-[11px] font-bold text-[#000000]"
+                        className="sg-btn inline-flex shrink-0 items-center gap-1 px-2.5 py-1 text-[13px] font-bold text-ink"
                       >
                         {isThisRunning ? (
-                          <Loader2 className="h-3 w-3 animate-spin text-[#000080]" />
+                          <Loader2 className="h-3 w-3 animate-spin text-ink" />
                         ) : (
-                          <Play className="h-3 w-3 fill-[#000080] text-[#000080]" />
+                          <Play className="h-3 w-3 fill-ink text-ink" />
                         )}
                         Audit
                       </button>
                     </div>
 
-                    <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-[#333333]">
+                    <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-muted">
                       {sample.summary}
                     </p>
 
-                    <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-[#e8e8e8] pt-1 font-mono text-[10px] text-[#404040]">
+                    <div className="mt-1.5 flex items-center justify-between gap-2 border-t border-[#e8e8e8] pt-1 font-mono text-[12px] text-muted">
                       <span className="truncate">{sample.integratorName}</span>
-                      <span className="shrink-0 truncate text-[#000080]">
+                      <span className="shrink-0 truncate text-ink">
                         {sample.fileName}
                       </span>
                     </div>
@@ -1254,13 +1160,11 @@ export function NewAuditView({
             </div>
           </fieldset>
 
-          {/* Yellow Win98 Tip Callout */}
-          <div className="win98-tooltip flex items-start gap-2 rounded-none bg-[#ffffe1] px-2.5 py-2 text-[11px] leading-snug text-[#000000]">
-            <BookOpen className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#000080]" />
+          {/* Yellow Studio Tip Callout */}
+          <div className="sg-notice flex items-start gap-2 bg-tint px-2.5 py-2 text-[13px] leading-snug text-ink">
+            <BookOpen className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink" />
             <div>
-              <strong className="font-bold">Integrator Tip:</strong> Click any of the 7 PLC
-              vendor buttons in the banner above to copy safe offline IDE export steps for your
-              clients.
+              <strong className="font-bold">Integrator Tip:</strong> Select a vendor under Export guides to copy its offline export steps.
             </div>
           </div>
         </div>

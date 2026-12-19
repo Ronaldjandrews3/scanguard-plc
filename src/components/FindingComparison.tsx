@@ -19,9 +19,9 @@ function Evidence({ change }: { change: FindingChange }) {
   const [label, style] = labels[change.kind];
   return (
     <details className="border-b border-[#ddd] last:border-0">
-      <summary className="cursor-pointer p-2 hover:bg-[#f0f6ff]">
+      <summary className="cursor-pointer p-2 hover:bg-paper">
         <span className={`inline-block min-w-24 px-1.5 py-0.5 font-bold ${style}`}>{label}</span>
-        <span className="ml-2 font-mono text-xs font-bold text-[#000080]">{finding.ruleId}</span>
+        <span className="ml-2 font-mono text-xs font-bold text-ink">{finding.ruleId}</span>
         <span className="mx-2 break-words">{finding.title}</span>
         <span className="inline-block font-mono text-xs">
           {"before" in change && `A · ${location(change.before)} `}
@@ -35,7 +35,7 @@ function Evidence({ change }: { change: FindingChange }) {
         </strong>
         <p>{finding.description}</p>
         {finding.codeSnippet && finding.category !== "ot-security" && (
-          <pre className="whitespace-pre-wrap border-l-4 border-[#000080] bg-white p-2">
+          <pre className="whitespace-pre-wrap border-l-4 border-ink bg-white p-2">
             {finding.codeSnippet}
           </pre>
         )}
@@ -53,11 +53,11 @@ export function FindingComparison({
 }) {
   const result = compareStaticFindings(before, after);
   return (
-    <div className="win98-sunken min-w-0 text-sm">
+    <div className="sg-sheet min-w-0 text-sm">
       <div
         role="status"
         aria-atomic="true"
-        className="flex flex-wrap items-center gap-x-5 gap-y-1 bg-[#000080] px-3 py-2 font-bold text-white"
+        className="flex flex-wrap items-center gap-x-5 gap-y-1 bg-carbon px-3 py-2 font-bold text-white"
       >
         <span className="font-mono">
           A · {result.baselineCount} &nbsp; B · {result.candidateCount}
